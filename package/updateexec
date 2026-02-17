@@ -645,6 +645,9 @@ Maps\Yuri's Revenge\2_Nexus_City_v3_release.png
 Maps\Yuri's Revenge\2_Nexus_City_v4_release.map
 Maps\Yuri's Revenge\2_Nexus_City_v4_release.png
 Resources\negotiation-failed.png
+INI\Map Code\Free For All.ini
+INI\Map Code\SFJ.ini
+INI\Map Code\Team Alliance.ini
 
 [DeleteFolder]
 Maps\Yuri's Revenge\CTF
