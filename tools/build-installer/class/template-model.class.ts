@@ -6,6 +6,7 @@ export class TemplateModel {
     outputDir!: string;
     setupIconFile!: string;
     licenseFile!: string;
+    innoResourcesDir!: string;
     outputBaseFilename!: string;
     installDeleteFiles!: string[];
     excludedInstallerFiles!: string;

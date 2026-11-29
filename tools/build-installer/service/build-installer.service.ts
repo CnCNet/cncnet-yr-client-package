@@ -90,6 +90,7 @@ export class BuildInstallerService {
             outputDir: this.getRuntimePath(this.constants.paths.repoPath, useWindowsPaths),
             setupIconFile: this.getRuntimePath(this.constants.paths.setupIconPath, useWindowsPaths),
             licenseFile: this.getRuntimePath(this.constants.paths.licenseFilePath, useWindowsPaths),
+            innoResourcesDir: this.getRuntimePath(this.constants.paths.innoResourcesPath, useWindowsPaths),
             outputBaseFilename: this.constants.outputBaseFilename,
             installDeleteFiles: await this.getInstallDeleteFiles(),
             excludedInstallerFiles: this.constants.excludedInstallerFiles.join(','),
