@@ -7,7 +7,7 @@
   "targets": {
     ".NETCoreApp,Version=v8.0": {},
     ".NETCoreApp,Version=v8.0/win-x86": {
-      "clientxna/3.0.0-tags-3-0-0-rc-1-0001": {
+      "clientxna/3.0.0": {
         "dependencies": {
           "ClientGUI": "1.0.0",
           "ClientUpdater": "1.0.0",
@@ -724,7 +724,7 @@
     }
   },
   "libraries": {
-    "clientxna/3.0.0-tags-3-0-0-rc-1-0001": {
+    "clientxna/3.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

@@ -6,7 +6,7 @@
   "compilationOptions": {},
   "targets": {
     ".NETCoreApp,Version=v8.0": {
-      "clientogl/3.0.0-tags-3-0-0-rc-1-0001": {
+      "clientogl/3.0.0": {
         "dependencies": {
           "ClientGUI": "1.0.0",
           "ClientUpdater": "1.0.0",
@@ -721,7 +721,7 @@
     }
   },
   "libraries": {
-    "clientogl/3.0.0-tags-3-0-0-rc-1-0001": {
+    "clientogl/3.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
