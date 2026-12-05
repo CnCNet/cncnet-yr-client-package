@@ -7,7 +7,14 @@
 
 [CustomMessages]
 InstallingApp=Installing %1, this may take several minutes...
-GameNotFound=Red Alert 2 Yuri's Revenge not found in %1 %nPlease select the right folder...%nNote: You need to have the game installed, Red Alert 2 is not freeware and therefore not included in this installer!
+DownloadGamePrompt=Red Alert 2 and Yuri's Revenge were not found in:%n%1%n%nDo you want Setup to download the free XWIS multiplayer edition of the game (about 395 MB) from the Internet Archive and install it into this folder?%n%nThis edition supports online multiplayer and skirmish only. The single-player campaigns are not included.%n%nChoose No to select a different folder instead.
+DownloadGameCaption=Downloading Red Alert 2 and Yuri's Revenge
+DownloadGameDescription=Downloading the XWIS multiplayer edition of the game. This may take several minutes...
+ExtractGameCaption=Installing Red Alert 2 and Yuri's Revenge
+ExtractGameDescription=Extracting the game files...
+DownloadGameFailed=The game could not be downloaded:%n%n%1%n%nCheck your internet connection and try again, or install Red Alert 2 and Yuri's Revenge yourself and select that folder.
+ExtractGameFailed=The game files could not be extracted:%n%n%1%n%nPlease try again, or install Red Alert 2 and Yuri's Revenge yourself and select that folder.
+NotEnoughSpace=There is not enough free disk space on %1 to download and install the game.%n%nAbout %2 MB is required.
 CheckFile=ra2md.mix
 GameRegEng=SOFTWARE\Westwood\Red Alert 2
 DefaultGamePathEng=C:\Westwood\RA2\
@@ -70,6 +77,9 @@ Source: version; DestDir: "{app}";
 Source: gamemd-spawn.exe; DestDir: "{app}";
 ; explicitly list "YRDiag.exe" file so that an error is thrown if it does not exist
 Source: YRDiag.exe; DestDir: "{app}"; Flags: ignoreversion
+; 7-Zip, only extracted to {tmp} when the game has to be downloaded (Inno's own extractor can't read NSIS installers)
+Source: "{{ innoResourcesDir }}\7zip\7z.exe"; Flags: dontcopy
+Source: "{{ innoResourcesDir }}\7zip\7z.dll"; Flags: dontcopy
 
 [Icons]
 Name: "{commondesktop}\Yuri's Revenge CnCNet"; Filename: "{app}\CnCNetYRLauncher.exe"; Check: not RunsOnWine
@@ -123,8 +133,30 @@ Root: HKCU; Subkey: Software\Wine\AppDefaults\gamemd-spawn.exe\DllOverrides; Val
 ;Root: HKLM; Subkey: Software\Westwood\Red Alert 2; ValueType: String; ValueName: Serial; ValueData: "{code:RandomString}"; Flags: createvalueifdoesntexist
 
 [Code]
+const
+  // XWIS multiplayer edition of RA2/YR, mirrored on the Internet Archive (same files Chrono Divide uses).
+  // The archives are NSIS installers; only the game data is extracted from them, the XWIS executables are not.
+  Ra2ArchiveUrl = 'https://archive.org/download/red-alert-2-multiplayer/Red-Alert-2-Multiplayer.exe';
+  Ra2ArchiveName = 'Red-Alert-2-Multiplayer.exe';
+  Ra2ArchiveSha256 = '5388c54d7d7b73060083563ff1926bca0d2663a76678b807e23e9a8d491441ce';
+  Ra2ArchiveFiles = 'ra2.mix language.mix multi.mix theme.mix BINKW32.DLL Blowfish.dll maps01.mix movies01.mix Taunts\*';
+  YrArchiveUrl = 'https://archive.org/download/yuris-revenge-multiplayer/Yuris-Revenge-Multiplayer.exe';
+  YrArchiveName = 'Yuris-Revenge-Multiplayer.exe';
+  YrArchiveSha256 = '28181e139b040c263490309ff9cef5bef77dadf1ecc938e6ef4298f46a2668ff';
+  YrArchiveFiles = 'ra2md.mix langmd.mix multimd.mix expandmd01.mix mapsmd03.mix movmd03.mix';
+  // The YR edition has no music; XWIS hosts it separately. Optional: the game runs without it.
+  YrMusicUrl = 'https://xwis.net/dl/thememd.mix';
+  YrMusicName = 'thememd.mix';
+  YrMusicSha256 = '8ac4ca1e48ce8f34cd1d5cf5b3a612dd045c97d320dcfd7d10c0c1e791dc19c5';
+  // Downloads (archives + music) and extracted game files, in MB, rounded up
+  DownloadSizeMB = 375;
+  ExtractedSizeMB = 830;
+
 var
   CustomPage: TWizardPage;
+  DownloadPage: TDownloadWizardPage;
+  ExtractPage: TOutputProgressWizardPage;
+  ExtractedCount, ExtractTotal: Integer;
 
 procedure InitializeWizard();
 var
@@ -138,7 +170,11 @@ begin
   Memo.ReadOnly := True;
   Memo.ScrollBars := ssVertical;
   Memo.WordWrap := True;
-  Memo.Text := 'Important info, please read!'#13#10#13#10'If you have installed Red Alert 2 and Yuri''s Revenge via the C&C The Ultimate Collection on Steam, please launch the game once before running the CnCNet installer so Steam can write the correct registry keys.'#13#10#13#10'This installer will also move Steams "installScript.vdf" to "Backup\installScript.vdf", this is done to ensure the correct compatibility flags are set for the CnCNet Client to function correctly.';
+  Memo.Text := 'Important info, please read!'#13#10#13#10'If you have installed Red Alert 2 and Yuri''s Revenge via the C&C The Ultimate Collection on Steam, please launch the game once before running the CnCNet installer so Steam can write the correct registry keys.'#13#10#13#10'This installer will also move Steams "installScript.vdf" to "Backup\installScript.vdf", this is done to ensure the correct compatibility flags are set for the CnCNet Client to function correctly.'#13#10#13#10'Don''t have the game? Choose an empty folder on the next page and Setup will offer to download the free XWIS multiplayer edition of Red Alert 2 and Yuri''s Revenge for you.';
+
+  DownloadPage := CreateDownloadPage(ExpandConstant('{cm:DownloadGameCaption}'), ExpandConstant('{cm:DownloadGameDescription}'), nil);
+  DownloadPage.ShowBaseNameInsteadOfUrl := True;
+  ExtractPage := CreateOutputProgressPage(ExpandConstant('{cm:ExtractGameCaption}'), ExpandConstant('{cm:ExtractGameDescription}'));
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -223,19 +259,179 @@ begin
   Result := gamepath;
 end;
 
+function HasSpaceForGame(const DestDir: String): Boolean;
+var
+  Free, Total, NeededDest, NeededTmp: Int64;
+  DestDrive, TmpDrive: String;
+begin
+  Result := True;
+  DestDrive := AddBackslash(ExtractFileDrive(DestDir));
+  TmpDrive := AddBackslash(ExtractFileDrive(ExpandConstant('{tmp}')));
+  NeededDest := ExtractedSizeMB;
+  NeededTmp := DownloadSizeMB;
+  if CompareText(DestDrive, TmpDrive) = 0 then
+  begin
+    NeededDest := NeededDest + NeededTmp;
+    NeededTmp := 0;
+  end;
+
+  if GetSpaceOnDisk64(DestDrive, Free, Total) and (Free div (1024 * 1024) < NeededDest) then
+  begin
+    SuppressibleMsgBox(FmtMessage(ExpandConstant('{cm:NotEnoughSpace}'), [DestDrive, IntToStr(NeededDest)]), mbError, MB_OK, IDOK);
+    Result := False;
+  end
+  else if (NeededTmp > 0) and GetSpaceOnDisk64(TmpDrive, Free, Total) and (Free div (1024 * 1024) < NeededTmp) then
+  begin
+    SuppressibleMsgBox(FmtMessage(ExpandConstant('{cm:NotEnoughSpace}'), [TmpDrive, IntToStr(NeededTmp)]), mbError, MB_OK, IDOK);
+    Result := False;
+  end;
+end;
+
+function DownloadGameArchives(): Boolean;
+begin
+  Result := False;
+  DownloadPage.Clear;
+  DownloadPage.Add(Ra2ArchiveUrl, Ra2ArchiveName, Ra2ArchiveSha256);
+  DownloadPage.Add(YrArchiveUrl, YrArchiveName, YrArchiveSha256);
+  DownloadPage.Show;
+  try
+    try
+      DownloadPage.Download;
+      Result := True;
+    except
+      if not DownloadPage.AbortedByUser then
+        SuppressibleMsgBox(FmtMessage(ExpandConstant('{cm:DownloadGameFailed}'), [GetExceptionMessage]), mbCriticalError, MB_OK, IDOK);
+    end;
+
+    if Result then
+    begin
+      DownloadPage.Clear;
+      DownloadPage.Add(YrMusicUrl, YrMusicName, YrMusicSha256);
+      try
+        DownloadPage.Download;
+      except
+        Log('Optional download of ' + YrMusicName + ' failed, continuing without it: ' + GetExceptionMessage);
+      end;
+    end;
+  finally
+    DownloadPage.Hide;
+  end;
+end;
+
+procedure OnExtractLog(const S: String; const Error, FirstLine: Boolean);
+begin
+  Log('7-Zip: ' + S);
+  // with -bb1, 7-Zip prints "- <path>" for each extracted file
+  if (not Error) and (Length(S) > 2) and (Copy(S, 1, 2) = '- ') then
+  begin
+    ExtractedCount := ExtractedCount + 1;
+    ExtractPage.SetText(ExpandConstant('{cm:ExtractGameDescription}'), Copy(S, 3, Length(S) - 2));
+    if ExtractedCount < ExtractTotal then
+      ExtractPage.SetProgress(ExtractedCount, ExtractTotal);
+  end;
+end;
+
+function ExtractGameArchive(const ArchiveName, Files, DestDir: String; var ErrorMsg: String): Boolean;
+var
+  ResultCode: Integer;
+  Archive: String;
+begin
+  Archive := ExpandConstant('{tmp}\') + ArchiveName;
+  // "<dir>\." so a root folder doesn't end the quoted argument with \"
+  Result := ExecAndLogOutput(ExpandConstant('{tmp}\7z.exe'),
+    'x -y -aoa -bb1 -bsp0 "-o' + AddBackslash(DestDir) + '." "' + Archive + '" ' + Files,
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode, @OnExtractLog);
+  if not Result then
+    ErrorMsg := ArchiveName + ': ' + SysErrorMessage(ResultCode)
+  else if ResultCode <> 0 then
+  begin
+    ErrorMsg := ArchiveName + ': 7-Zip exit code ' + IntToStr(ResultCode);
+    Result := False;
+  end;
+  DeleteFile(Archive);
+end;
+
+procedure CreatePlaceholderFile(const DestDir, FileName: String);
+begin
+  // The XWIS edition has no campaign movies/maps. Empty files with the same names satisfy the client's
+  // RequiredFiles check; the game never opens them outside of the campaign.
+  if not FileExists(AddBackslash(DestDir) + FileName) then
+    SaveStringToFile(AddBackslash(DestDir) + FileName, '', False);
+end;
+
+function CheckGameFile(const DestDir, FileName: String; var ErrorMsg: String): Boolean;
+begin
+  Result := FileExists(AddBackslash(DestDir) + FileName);
+  if not Result then
+    ErrorMsg := FileName + ' is missing after extraction.';
+end;
+
+function InstallGameFiles(const DestDir: String): Boolean;
+var
+  ErrorMsg, MusicFile: String;
+begin
+  ExtractTemporaryFile('7z.exe');
+  ExtractTemporaryFile('7z.dll');
+  ForceDirectories(DestDir);
+
+  ErrorMsg := '';
+  ExtractedCount := 0;
+  // 72 taunts + 8 RA2 files + 6 YR files
+  ExtractTotal := 86;
+  ExtractPage.SetProgress(0, ExtractTotal);
+  ExtractPage.Show;
+  try
+    Result := ExtractGameArchive(Ra2ArchiveName, Ra2ArchiveFiles, DestDir, ErrorMsg);
+    if Result then
+      Result := ExtractGameArchive(YrArchiveName, YrArchiveFiles, DestDir, ErrorMsg);
+
+    if Result then
+    begin
+      MusicFile := ExpandConstant('{tmp}\') + YrMusicName;
+      if FileExists(MusicFile) then
+      begin
+        if not CopyFile(MusicFile, AddBackslash(DestDir) + YrMusicName, False) then
+          Log('Could not copy ' + YrMusicName + ' to ' + DestDir);
+        DeleteFile(MusicFile);
+      end;
+
+      CreatePlaceholderFile(DestDir, 'MOVIES01.MIX');
+      CreatePlaceholderFile(DestDir, 'MOVIES02.MIX');
+      CreatePlaceholderFile(DestDir, 'movmd03.mix');
+      CreatePlaceholderFile(DestDir, 'MAPS01.MIX');
+      CreatePlaceholderFile(DestDir, 'MAPS02.MIX');
+
+      Result := CheckGameFile(DestDir, 'ra2.mix', ErrorMsg) and CheckGameFile(DestDir, 'ra2md.mix', ErrorMsg) and
+        CheckGameFile(DestDir, 'language.mix', ErrorMsg) and CheckGameFile(DestDir, 'langmd.mix', ErrorMsg) and
+        CheckGameFile(DestDir, 'multi.mix', ErrorMsg) and CheckGameFile(DestDir, 'multimd.mix', ErrorMsg) and
+        CheckGameFile(DestDir, 'expandmd01.mix', ErrorMsg) and CheckGameFile(DestDir, 'BINKW32.DLL', ErrorMsg);
+    end;
+  finally
+    ExtractPage.Hide;
+  end;
+
+  if not Result then
+    SuppressibleMsgBox(FmtMessage(ExpandConstant('{cm:ExtractGameFailed}'), [ErrorMsg]), mbCriticalError, MB_OK, IDOK);
+end;
+
+function DownloadAndInstallGame(const DestDir: String): Boolean;
+begin
+  Result := HasSpaceForGame(DestDir);
+  if Result then
+    Result := DownloadGameArchives();
+  if Result then
+    Result := InstallGameFiles(DestDir);
+end;
+
 function NextButtonClick(CurPage: Integer): Boolean;
 begin
-  if (CurPage = wpSelectDir) then
+  Result := True;
+  if (CurPage = wpSelectDir) and (not FileExists(AddBackslash(WizardDirValue) + ExpandConstant('{cm:CheckFile}'))) then
   begin
-    if (not FileExists(ExpandConstant('{app}\{cm:CheckFile}'))) then
-    begin
-      MsgBox(FmtMessage(ExpandConstant('{cm:GameNotFound}'), [WizardForm.DirEdit.Text]), mbConfirmation, MB_OK);
-      Result:=false;
-    end
-    else Result:=true;
-  end
-
-  else result:=true;
+    Result := False;
+    if SuppressibleMsgBox(FmtMessage(ExpandConstant('{cm:DownloadGamePrompt}'), [WizardDirValue]), mbConfirmation, MB_YESNO, IDNO) = IDYES then
+      Result := DownloadAndInstallGame(WizardDirValue) and FileExists(AddBackslash(WizardDirValue) + ExpandConstant('{cm:CheckFile}'));
+  end;
 end;
 
 function ChangeStatusLabel(AppName: String): Boolean;
