@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { writeFileSync } from 'fs';
+import { resolve } from 'path';
 import { Command } from 'commander';
 import { LadderMapsSyncService } from './service/ladder-maps-sync.service.js';
 
@@ -8,41 +10,67 @@ const program = new Command();
 program
   .name('ladder-maps-sync')
   .description('Synchronize ladder maps from CnCNet API to local client package')
-  .version('1.0.0')
-  .option('--ladder <name>', 'Sync specific ladder (e.g., blitz, ra2, yr, blitz-2v2)')
-  .option('--dry-run', 'Preview changes without making them')
-  .option('--force', 'Force redownload of all maps (not yet implemented)')
+  .version('2.0.0')
+  .option('--ladder <name>', 'Sync specific ladder (RA2, YR, blitz, blitz-2v2)')
+  .option('--dry-run', 'Preview changes without modifying the package (ZIPs are still fetched into .temp to show real filenames)')
+  .option('--report <file>', 'Write a JSON report of all actions and results to this file')
+  .option(
+    '--prune-orphans',
+    'Also delete untracked old copies that are only listed under ladder GameModes and are not in any pool. Review them in a dry run first.'
+  )
   .parse(process.argv);
 
 const options = program.opts();
 
 async function main() {
-  try {
-    const dryRun = options.dryRun || false;
-    const ladderFilter = options.ladder || null;
+  const dryRun = Boolean(options.dryRun);
+  const ladderFilter = options.ladder || null;
 
+  try {
     if (dryRun) {
       console.log('=== DRY RUN MODE ===');
-      console.log('No files will be modified. This is a preview only.\n');
+      console.log('No package files will be modified. This is a preview only.\n');
     }
 
     console.log('Starting Ladder Maps Sync...\n');
 
-    const syncService = new LadderMapsSyncService(dryRun);
+    const results = await new LadderMapsSyncService(dryRun, Boolean(options.pruneOrphans)).syncAllLadders(ladderFilter);
 
-    if (options.force) {
-      console.log('Note: Force mode is not yet implemented.\n');
+    const problems = [...results.entries()].filter(
+      ([, r]) => r.failedDownloads.length > 0 || r.errors.length > 0
+    );
+
+    if (options.report) {
+      const reportPath = resolve(process.env.INIT_CWD ?? process.cwd(), options.report);
+      const report = {
+        dryRun,
+        ladderFilter,
+        finishedAt: new Date().toISOString(),
+        success: problems.length === 0,
+        pools: Object.fromEntries(
+          [...results.entries()].map(([name, r]) => [name, { ...r, errors: r.errors.map((e) => e.message) }])
+        ),
+      };
+      writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n', 'utf-8');
+      console.log(`Report written to: ${reportPath}`);
     }
 
-    await syncService.syncAllLadders(ladderFilter);
-
-    if (dryRun) {
-      console.log('\n=== DRY RUN COMPLETE ===');
-      console.log('No files were modified. Run without --dry-run to apply changes.');
-    } else {
-      console.log('\nSync completed successfully!');
+    console.log('=== Summary ===');
+    for (const [name, r] of results) {
+      console.log(
+        `${name}: total=${r.totalMapsInLadder} upToDate=${r.existingMaps} adopted=${r.adoptedMaps} ` +
+          `new=${r.downloadedMaps} updated=${r.updatedMaps} deleted=${r.deletedMaps} ` +
+          `untracked=${r.untrackedMaps} orphans=${r.orphanFiles.length} pruned=${r.prunedMaps} ` +
+          `failed=${r.failedDownloads.length} errors=${r.errors.length}`
+      );
     }
 
+    if (problems.length > 0) {
+      console.error(`\n[FAILED] Problems in: ${problems.map(([n]) => n).join(', ')}. See the log above.`);
+      process.exit(1);
+    }
+
+    console.log(dryRun ? '\nDry run complete. Run without --dry-run to apply changes.' : '\nSync completed successfully!');
     process.exit(0);
   } catch (error) {
     console.error('\n[FATAL ERROR] Sync failed:', error instanceof Error ? error.message : String(error));

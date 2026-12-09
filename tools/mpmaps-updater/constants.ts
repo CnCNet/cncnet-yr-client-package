@@ -42,6 +42,9 @@ export function createConstants(workingDir: string) {
             'TeamStartMapping.*',
         ],
         maxWaypoints: 8,
+        // MPMaps.ini key of the directory whose top-level maps ladder-maps-sync manages
+        // (ladder-maps-sync config: settings.mapsDirectory)
+        ladderMapsDirKey: `Maps\\Yuri's Revenge`,
         updateExecSections: {
             deleteFile: 'Delete',
             deleteFolder: 'DeleteFolder',

@@ -43,7 +43,10 @@ export class MpMapsUpdaterService {
             process.exit(1);
         }
 
-        new MpMapsUpdaterService(values.workingDir).run().catch(console.error);
+        new MpMapsUpdaterService(values.workingDir).run().catch((error) => {
+            console.error(error);
+            process.exit(1);
+        });
     }
 
     /**
@@ -199,8 +202,7 @@ export class MpMapsUpdaterService {
 
         // Determine if this is a ladder map
         const mpMapsKey = mapIniFile.getMpMapsKey();
-        const filename = mpMapsKey.split(/[\\/]/).pop() || '';
-        const isLadderMap = (await this.detectMissingLadderGameMode(filename)) !== null;
+        const isLadderMap = (await this.getLadderGameModes(mpMapsKey)).desired.length > 0;
 
         // map files declare this as 'GameMode'. MPMaps.ini declares this as 'GameModes'.
         newSection['GameModes'] = gameMode.replace(/standard/gi, 'Battle');
@@ -219,8 +221,8 @@ export class MpMapsUpdaterService {
 
         await this.normalizeGameModes(newSection);
 
-        // Detect and append additional GameModes based on filename patterns
-        await this.detectLadderGameModes(mapIniFile, newSection);
+        // Apply ladder GameModes from ladder-maps-sync metadata
+        await this.applyLadderGameModes(mpMapsKey, newSection);
 
         // sort properties alphabetically;
         return Object.keys(newSection)
@@ -265,61 +267,89 @@ export class MpMapsUpdaterService {
     }
 
     /**
-     * Detects additional GameModes based on ladder maps metadata or filename patterns.
-     * This handles maps downloaded from ladder pools that don't have the correct GameMode in their file.
-     * For Blitz maps, replaces GameModes entirely instead of appending.
+     * Works out which ladder GameModes a map should have, from tools/ladder-maps-sync/ladder-maps-metadata.json.
+     *
+     * desired: GameModes of every ladder pool the map file belongs to.
+     * managed: GameModes of pools that ladder-maps-sync has synced. A managed GameMode on a map
+     *          that is not in that pool is stale and gets removed.
+     *
+     * Only top-level files in the ladder maps directory (constants.ladderMapsDirKey) are ladder-managed.
      */
-    private async detectLadderGameModes(mapIniFile: IniFile, section: IIniObjectSection): Promise<void> {
-        const mpMapsKey = mapIniFile.getMpMapsKey();
-        const filename = mpMapsKey.split(/[\\/]/).pop() || '';
-
-        // Get current GameModes as array
-        const gameModesValue = section['GameModes'];
-        const gameModes = typeof gameModesValue === 'string' ? gameModesValue.split(',').map(g => g.trim()) : [];
-
-        let ladderGameMode: string | null = null;
-
-        // First, try to get GameMode from ladder maps metadata
+    private async getLadderGameModes(mpMapsKey: string): Promise<{ desired: string[]; managed: Set<string> }> {
         const metadata = await this.loadLadderMapsMetadata();
-        if (metadata) {
-            const mapMetadata = metadata.maps[filename];
-            if (mapMetadata) {
-                ladderGameMode = mapMetadata.gameMode;
-                console.log(`  Detected ladder GameMode from metadata for '${filename}': ${ladderGameMode}`);
+        const separator = mpMapsKey.lastIndexOf('\\');
+        const dirKey = separator >= 0 ? mpMapsKey.slice(0, separator) : '';
+        const filename = mpMapsKey.slice(separator + 1);
+        const isLadderDir = dirKey.toLowerCase() === this.constants.ladderMapsDirKey.toLowerCase();
+
+        const managed = new Set<string>(
+            Object.values<any>(metadata?.syncedPools ?? {}).map((pool) => pool.gameMode as string),
+        );
+
+        const desired: string[] = [];
+        const entry = isLadderDir ? metadata?.maps?.[filename] : undefined;
+        if (entry?.pools) {
+            for (const pool of Object.values<any>(entry.pools)) {
+                if (!desired.includes(pool.gameMode)) {
+                    desired.push(pool.gameMode);
+                }
+            }
+        } else if (entry?.gameMode) {
+            desired.push(entry.gameMode); // v1 metadata
+        }
+
+        // Legacy filename fallback for Blitz pools that have never been synced
+        if (desired.length === 0 && isLadderDir) {
+            const fallback = /^blitz_.+_2v2$/i.test(filename) ? 'Blitz 2v2' : /^blitz_.+/i.test(filename) ? 'Blitz' : null;
+            if (fallback && !managed.has(fallback)) {
+                desired.push(fallback);
             }
         }
 
-        // Fallback to pattern matching for ladder maps (if metadata not found)
-        if (!ladderGameMode) {
-            // blitz_*_2v2 pattern
-            if (/^blitz_.+_2v2$/i.test(filename)) {
-                ladderGameMode = 'Blitz 2v2';
-            }
-            // blitz_* pattern (but NOT ending in _2v2)
-            else if (/^blitz_.+/i.test(filename) && !/2v2$/i.test(filename)) {
-                ladderGameMode = 'Blitz';
-            }
-            // \d+_* pattern (YR Ladder or RA2 Ladder) - ONLY if in metadata or explicitly marked
-            // NOTE: We no longer auto-detect {number}_{name} patterns to avoid false positives
-            // These should be tracked via metadata from ladder-maps-sync
+        return { desired, managed };
+    }
 
-            if (ladderGameMode) {
-                console.log(`  Detected ladder GameMode from filename pattern '${filename}': ${ladderGameMode}`);
+    /**
+     * Sets a section's ladder GameModes. Blitz maps get only their Blitz GameMode(s); other ladder
+     * maps keep their regular GameModes (Battle, ...) plus their ladder GameModes. Managed ladder
+     * GameModes the map no longer belongs to are removed.
+     * @returns true if GameModes changed
+     */
+    private async applyLadderGameModes(mpMapsKey: string, section: IIniObjectSection): Promise<boolean> {
+        const { desired, managed } = await this.getLadderGameModes(mpMapsKey);
+        const currentValue = typeof section['GameModes'] === 'string' ? section['GameModes'] : '';
+        const current = currentValue.split(',').map((g) => g.trim()).filter(Boolean);
+
+        let next: string[];
+        if (desired.length > 0 && desired.every((mode) => mode.startsWith('Blitz'))) {
+            next = [...desired];
+        } else {
+            next = current
+                .filter((mode) => !managed.has(mode) || desired.includes(mode))
+                .filter((mode, i, all) => all.indexOf(mode) === i);
+            for (const mode of desired) {
+                if (!next.includes(mode)) {
+                    next.push(mode);
+                }
             }
         }
 
-        // Apply the ladder GameMode if detected
-        if (ladderGameMode) {
-            // For Blitz maps, REPLACE GameModes entirely (don't append to Battle)
-            if (ladderGameMode.startsWith('Blitz')) {
-                section['GameModes'] = ladderGameMode;
-            }
-            // For other ladder maps (YR/RA2), append if not already present
-            else if (!gameModes.includes(ladderGameMode)) {
-                gameModes.push(ladderGameMode);
-                section['GameModes'] = gameModes.join(',');
-            }
+        if (next.length === 0) {
+            console.warn(
+                `  [WARN] '${mpMapsKey}' is not in any ladder pool and has no other GameModes; keeping '${currentValue}'`,
+            );
+            return false;
         }
+
+        if (next.length === current.length && next.every((mode, i) => mode === current[i])) {
+            return false; // unchanged (don't reformat spacing in hand-written values)
+        }
+
+        const nextValue = next.join(',');
+
+        section['GameModes'] = nextValue;
+        console.log(`  Updated '${mpMapsKey}' GameModes: '${currentValue}' -> '${nextValue}'`);
+        return true;
     }
 
     /**
@@ -403,9 +433,7 @@ export class MpMapsUpdaterService {
             let updated = false;
 
             // Determine if this is a ladder map
-            const filename = mpMapsKey.split(/[\\/]/).pop() || '';
-            const ladderGameMode = await this.detectMissingLadderGameMode(filename);
-            const isLadderMap = ladderGameMode !== null;
+            const isLadderMap = (await this.getLadderGameModes(mpMapsKey)).desired.length > 0;
 
             // Update Description if needed (clean it)
             const currentDescription = section['Description'];
@@ -417,28 +445,9 @@ export class MpMapsUpdaterService {
                 }
             }
 
-            // Update GameModes if ladder GameMode is missing or incorrect
-            const currentGameModes = typeof section['GameModes'] === 'string'
-                ? section['GameModes'].split(',').map(g => g.trim())
-                : [];
-
-            // Check if we need to add/replace with ladder GameMode
-            if (ladderGameMode) {
-                // For Blitz maps, REPLACE GameModes entirely (not append)
-                if (ladderGameMode.startsWith('Blitz')) {
-                    if (section['GameModes'] !== ladderGameMode) {
-                        section['GameModes'] = ladderGameMode;
-                        updated = true;
-                        console.log(`  Updated '${filename}' with GameMode: ${ladderGameMode}`);
-                    }
-                }
-                // For other ladder maps (YR/RA2), append if not already present
-                else if (!currentGameModes.includes(ladderGameMode)) {
-                    currentGameModes.push(ladderGameMode);
-                    section['GameModes'] = currentGameModes.join(',');
-                    updated = true;
-                    console.log(`  Updated '${filename}' with GameMode: ${ladderGameMode}`);
-                }
+            // Add/remove ladder GameModes according to ladder-maps-sync metadata
+            if (await this.applyLadderGameModes(mpMapsKey, section)) {
+                updated = true;
             }
 
             if (updated) {
@@ -452,33 +461,6 @@ export class MpMapsUpdaterService {
         } else {
             console.log('No existing maps needed updates');
         }
-    }
-
-    /**
-     * Detect ladder GameMode for a filename (without appending to existing GameModes)
-     * Returns the ladder GameMode if detected, null otherwise
-     */
-    private async detectMissingLadderGameMode(filename: string): Promise<string | null> {
-        // First, try to get GameMode from ladder maps metadata
-        const metadata = await this.loadLadderMapsMetadata();
-        if (metadata) {
-            const mapMetadata = metadata.maps[filename];
-            if (mapMetadata) {
-                return mapMetadata.gameMode;
-            }
-        }
-
-        // Fallback to pattern matching for ladder maps
-        // blitz_*_2v2 pattern
-        if (/^blitz_.+_2v2$/i.test(filename)) {
-            return 'Blitz 2v2';
-        }
-        // blitz_* pattern (but NOT ending in _2v2)
-        else if (/^blitz_.+/i.test(filename) && !/2v2$/i.test(filename)) {
-            return 'Blitz';
-        }
-
-        return null;
     }
 
     /**

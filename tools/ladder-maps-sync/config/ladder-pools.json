@@ -6,6 +6,7 @@
       "apiEndpoint": "https://ladder.cncnet.org/api/v1/qm/ladder/ra2/maps/public",
       "fileNamePattern": "{players}_{mapname}",
       "enabled": true,
+      "deleteRemovedMaps": false,
       "description": "Red Alert 2 Ladder Maps"
     },
     {
@@ -14,6 +15,7 @@
       "apiEndpoint": "https://ladder.cncnet.org/api/v1/qm/ladder/yr/maps/public",
       "fileNamePattern": "{players}_{mapname}",
       "enabled": true,
+      "deleteRemovedMaps": false,
       "description": "Yuri's Revenge Ladder Maps"
     },
     {
@@ -22,6 +24,7 @@
       "apiEndpoint": "https://ladder.cncnet.org/api/v1/qm/ladder/blitz/maps/public",
       "fileNamePattern": "blitz_{mapname}",
       "enabled": true,
+      "deleteRemovedMaps": true,
       "description": "Blitz 1v1 Ladder Maps"
     },
     {
@@ -30,6 +33,7 @@
       "apiEndpoint": "https://ladder.cncnet.org/api/v1/qm/ladder/blitz-2v2/maps/public",
       "fileNamePattern": "blitz_{mapname}_2v2",
       "enabled": true,
+      "deleteRemovedMaps": true,
       "description": "Blitz 2v2 Ladder Maps"
     }
   ],

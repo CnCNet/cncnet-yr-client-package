@@ -7,6 +7,15 @@ import type { MapDownloadService } from './map-download.service.js';
 import type { MapHashService } from './map-hash.service.js';
 import { ImageOptimizerService, type ImageOptimizationOptions } from './image-optimizer.service.js';
 
+/** A ladder map downloaded and verified in the temp directory, not yet installed */
+export interface PreparedMap {
+  hash: string;
+  /** Extracted .map file in the temp directory */
+  tempMapFile: string;
+  /** Filename (without extension) generated from the pool's naming pattern */
+  generatedName: string;
+}
+
 export class MapExtractionService {
   private readonly imageOptimizer: ImageOptimizerService;
 
@@ -20,160 +29,118 @@ export class MapExtractionService {
     private readonly maxRetries: number,
     private readonly retryDelayMs: number,
     private readonly timeoutMs: number,
-    private readonly imageOptimizationSettings: ImageOptimizationOptions,
+    imageOptimizationSettings: ImageOptimizationOptions,
     private readonly dryRun: boolean = false
   ) {
     this.imageOptimizer = new ImageOptimizerService(imageOptimizationSettings);
   }
 
-  async extractAndNameMap(
-    hash: string,
-    mapName: string,
-    imageHash: string,
-    ladderPool: LadderPoolConfig
-  ): Promise<string> {
-    if (this.dryRun) {
-      // In dry-run mode, just simulate the operation
-      const extractedName = this.extractMapName(mapName);
-      let sanitizedName = this.sanitizeMapName(extractedName);
-
-      // Additional check: if sanitized name starts with a number followed by underscore, remove it
-      if (/^\d+_/.test(sanitizedName)) {
-        sanitizedName = sanitizedName.replace(/^\d+_/, '');
-      }
-
-      const finalFileName = this.generateFileName(
-        ladderPool.fileNamePattern,
-        2, // Default to 2 players for dry-run
-        sanitizedName
-      );
-
-      console.log(`    [DRY RUN] Would download ZIP: ${this.mapDatabaseUrl}/${hash}.zip`);
-      console.log(`    [DRY RUN] Would extract and process map file`);
-      console.log(`    [DRY RUN] Final filename: ${finalFileName}.map`);
-      console.log(`    [DRY RUN] Would copy to: ${join(this.mapsDirectory, finalFileName + '.map')}`);
-
-      if (imageHash) {
-        console.log(`    [DRY RUN] Would download image: ${this.mapImageBaseUrl}/${imageHash}.png`);
-      }
-
-      return finalFileName;
-    }
-
+  /**
+   * Downloads the map ZIP into the temp directory, extracts it, verifies the hash and
+   * works out the filename. Runs in dry-run mode too (it only writes to the temp directory),
+   * so the preview shows real filenames.
+   */
+  async prepare(hash: string, apiMapName: string, ladderPool: LadderPoolConfig): Promise<PreparedMap> {
     const tempDownloadsDir = join(this.tempDirectory, 'downloads');
     const tempExtractedDir = join(this.tempDirectory, 'extracted', hash);
-
-    // Create temp directories
     await mkdir(tempDownloadsDir, { recursive: true });
     await mkdir(tempExtractedDir, { recursive: true });
 
-    // 1. Download ZIP to temp
     const zipPath = join(tempDownloadsDir, `${hash}.zip`);
     const zipUrl = `${this.mapDatabaseUrl}/${hash}.zip`;
-
     console.log(`    Downloading ZIP: ${zipUrl}`);
-    await this.downloadService.downloadFile(
-      zipUrl,
-      zipPath,
-      this.maxRetries,
-      this.retryDelayMs,
-      this.timeoutMs
-    );
+    await this.downloadService.downloadFile(zipUrl, zipPath, this.maxRetries, this.retryDelayMs, this.timeoutMs);
 
-    // 2. Extract ZIP to temp
-    console.log(`    Extracting to: ${tempExtractedDir}`);
-    const extractedFiles = await this.extractZip(zipPath, tempExtractedDir);
-    const mapFile = extractedFiles.find((f) => f.endsWith('.map'));
-
+    const extractedFiles = this.extractZip(zipPath, tempExtractedDir);
+    const mapFile = extractedFiles.find((f) => f.toLowerCase().endsWith('.map'));
     if (!mapFile) {
       throw new Error(`No .map file found in ZIP for hash ${hash}`);
     }
 
-    console.log(`    Original filename: ${mapFile.split(/[\\/]/).pop()}`);
-
-    // 3. Verify extracted file hash
-    const extractedHash = await this.hashService.computeFileHash(mapFile);
-    if (extractedHash !== hash) {
-      throw new Error(`Hash mismatch for ${mapName}: expected ${hash}, got ${extractedHash}`);
+    if (!(await this.hashService.matchesHash(mapFile, hash))) {
+      const actual = await this.hashService.computeFileHash(mapFile);
+      throw new Error(`Hash mismatch for ${apiMapName}: expected ${hash}, got ${actual}`);
     }
 
-    // 4. Parse map file
-    const mapContent = await readFile(mapFile, 'utf-8');
-    const mapIni = parseIni(mapContent);
-
-    // 5. Extract player count
+    // js-ini rejects section headers followed by a comment, e.g. "[E1] ; GI 20% slower"
+    const content = (await readFile(mapFile, 'utf-8')).replace(/^(\s*\[[^\]\r\n]*\])[ \t]*;[^\r\n]*/gm, '$1');
+    const mapIni = parseIni(content) as any;
     const playerCount = this.extractPlayerCount(mapIni);
+    const generatedName = this.buildFileName(ladderPool, playerCount, this.chooseNameSource(apiMapName, mapIni.Basic?.Name));
 
-    // 6. Extract and sanitize map name
-    const rawMapName = mapIni.Basic?.Name || mapName;
-    const extractedName = this.extractMapName(rawMapName);
-    let sanitizedName = this.sanitizeMapName(extractedName);
+    return { hash, tempMapFile: mapFile, generatedName };
+  }
 
-    // Additional check: if sanitized name starts with a number followed by underscore,
-    // it means the extraction didn't catch it - remove it now
-    if (/^\d+_/.test(sanitizedName)) {
-      sanitizedName = sanitizedName.replace(/^\d+_/, '');
+  /**
+   * Copies a prepared map (and its preview image) into the maps directory as <finalFileName>.map.
+   * In dry-run mode only logs what would happen.
+   */
+  async install(prepared: PreparedMap, finalFileName: string, imageHash: string | null): Promise<void> {
+    const destPath = join(this.mapsDirectory, `${finalFileName}.map`);
+    const imageUrl = imageHash ? `${this.mapImageBaseUrl}/${imageHash}.png` : null;
+
+    if (this.dryRun) {
+      console.log(`    [DRY RUN] Would write: ${destPath}`);
+      if (imageUrl) {
+        console.log(`    [DRY RUN] Would download image: ${imageUrl}`);
+      }
+      return;
     }
 
-    // 7. Generate final filename
-    const finalFileName = this.generateFileName(
-      ladderPool.fileNamePattern,
-      playerCount,
-      sanitizedName
-    );
+    await copyFile(prepared.tempMapFile, destPath);
+    console.log(`    Wrote: ${destPath}`);
 
-    console.log(`    Final filename: ${finalFileName}.map`);
-
-    // 8. Copy to maps directory
-    const destPath = join(this.mapsDirectory, `${finalFileName}.map`);
-    await copyFile(mapFile, destPath);
-    console.log(`    Copied to: ${destPath}`);
-
-    // 9. Download preview image
-    if (imageHash) {
+    if (imageUrl) {
       try {
-        const imageUrl = `${this.mapImageBaseUrl}/${imageHash}.png`;
         const imagePath = join(this.mapsDirectory, `${finalFileName}.png`);
-
-        console.log(`    Downloading image: ${imageUrl}`);
-        await this.downloadService.downloadFile(
-          imageUrl,
-          imagePath,
-          this.maxRetries,
-          this.retryDelayMs,
-          this.timeoutMs
-        );
-        console.log(`    Saved image to: ${imagePath}`);
-
-        // Optimize the image
+        await this.downloadService.downloadFile(imageUrl, imagePath, this.maxRetries, this.retryDelayMs, this.timeoutMs);
         await this.imageOptimizer.optimizeImage(imagePath);
       } catch (error) {
         console.warn(
-          `    [WARN] Failed to download preview image for ${mapName}:`,
+          `    [WARN] Failed to download preview image ${imageUrl}:`,
           error instanceof Error ? error.message : String(error)
         );
       }
     }
-
-    // 10. Log temp directories
-    console.log(`    Temp download: ${zipPath}`);
-    console.log(`    Temp extract: ${tempExtractedDir}`);
-
-    return finalFileName;
   }
 
-  private async extractZip(zipPath: string, destDir: string): Promise<string[]> {
+  private extractZip(zipPath: string, destDir: string): string[] {
     const zip = new AdmZip(zipPath);
-    const extractedFiles: string[] = [];
-
     zip.extractAllTo(destDir, true);
+    return zip.getEntries().map((entry) => join(destDir, entry.entryName));
+  }
 
-    const zipEntries = zip.getEntries();
-    for (const entry of zipEntries) {
-      extractedFiles.push(join(destDir, entry.entryName));
+  /**
+   * The ladder API name is what players see and matches the existing hand-made filenames
+   * (e.g. "Prime Blitz" -> blitz_prime). Use the map's [Basic] Name only when the API name
+   * looks like a filename or hash (e.g. "goldvall.map", "2_across_the_frost", "dawn_3e1a...").
+   */
+  private chooseNameSource(apiMapName: string, basicName: unknown): string {
+    const api = String(apiMapName ?? '').trim();
+    const looksLikeFilename = /\.(map|mpr|yrm)$/i.test(api) || /[0-9a-f]{32,}/i.test(api) || (/_/.test(api) && !/\s/.test(api));
+    if (api && !looksLikeFilename) {
+      return api;
+    }
+    return typeof basicName === 'string' && basicName.trim() ? basicName : api;
+  }
+
+  private buildFileName(ladderPool: LadderPoolConfig, playerCount: number, rawMapName: string): string {
+    const extractedName = this.extractMapName(rawMapName);
+    let sanitizedName = this.sanitizeMapName(extractedName);
+
+    // If the sanitized name still starts with a number followed by underscore,
+    // the player-count extraction didn't catch it - remove it now
+    if (/^\d+_/.test(sanitizedName)) {
+      sanitizedName = sanitizedName.replace(/^\d+_/, '');
     }
 
-    return extractedFiles;
+    if (!sanitizedName) {
+      throw new Error(`Map name '${rawMapName}' is empty after sanitization`);
+    }
+
+    return ladderPool.fileNamePattern
+      .replace('{players}', playerCount.toString())
+      .replace('{mapname}', sanitizedName);
   }
 
   private extractPlayerCount(mapIni: any): number {
@@ -193,11 +160,10 @@ export class MapExtractionService {
   }
 
   private extractMapName(rawName: string): string {
-    // Remove player count prefix in various formats:
-    // [2] Map Name, (4) Map Name, 2 - Map Name, 2_map_name, etc.
-    let cleaned = rawName;
+    // Drop a trailing file extension some authors put in [Basic]->Name (e.g. "XEB1.map")
+    let cleaned = String(rawName).trim().replace(/\.(map|mpr|yrm)$/i, '');
 
-    // Remove patterns like: [2], (2), [2] -, (2) -, 2-, 2), 2], etc.
+    // Remove player count prefixes: [2] Map Name, (4) Map Name, 2 - Map Name, ...
     cleaned = cleaned.replace(/^[\[\(]?\d+[\]\)\-\s:]+\s*/g, '');
 
     // Remove number at start followed by underscore (e.g., "2_map_name" -> "map_name")
@@ -218,30 +184,22 @@ export class MapExtractionService {
     // Remove all occurrences of "2v2" (will be added as suffix for 2v2 maps)
     cleaned = cleaned.replace(/[\s\-_]*2v2[\s\-_]*/gi, ' ');
 
-    // Remove version annotations (v1, v2, v11.3, v12.8, etc.)
-    cleaned = cleaned.replace(/[\s\-_]*v\d+(\.\d+)*[\s\-_]*/gi, ' ');
+    // Remove version annotations (v1, v2, v9b, v11.3, v12.8, etc.)
+    cleaned = cleaned.replace(/[\s\-_]*\bv\d+(\.\d+)*[a-z]?\b[\s\-_]*/gi, ' ');
 
-    // Trim and collapse whitespace
+    // Remove bare trailing version numbers and dates ("Surge 11.9", "Quick Sand 8.3", "Momento 2024-10-06")
+    cleaned = cleaned.replace(/\s+\d+\.\d+(\.\d+)*\s*$/, ' ').replace(/\s+\d{4}-\d{2}-\d{2}\s*$/, ' ');
+
+    // Remove housekeeping suffixes ("Carnival_fixed", "Campgrounds (no preview)")
+    cleaned = cleaned.replace(/\([^)]*preview[^)]*\)/gi, ' ').replace(/[\s_\-]+fixed\s*$/i, ' ');
+
     cleaned = cleaned.trim();
 
-    // Standard sanitization
-    return (
-      cleaned
-        .replace(/\s+/g, '_') // Spaces to underscores
-        .replace(/[^a-z0-9_\-\.]/g, '') // Remove special chars
-        .replace(/_+/g, '_') // Collapse multiple underscores
-        .replace(/^_+|_+$/g, '') // Trim underscores from edges
-        .replace(/^-+|-+$/g, '') // Trim dashes from edges
-    );
-  }
-
-  private generateFileName(
-    pattern: string,
-    playerCount: number,
-    sanitizedMapName: string
-  ): string {
-    return pattern
-      .replace('{players}', playerCount.toString())
-      .replace('{mapname}', sanitizedMapName);
+    return cleaned
+      .replace(/[\s.]+/g, '_') // Spaces and dots to underscores (dots would break extensions)
+      .replace(/[^a-z0-9_\-]/g, '') // Remove special chars
+      .replace(/_+/g, '_') // Collapse multiple underscores
+      .replace(/^_+|_+$/g, '') // Trim underscores from edges
+      .replace(/^-+|-+$/g, ''); // Trim dashes from edges
   }
 }

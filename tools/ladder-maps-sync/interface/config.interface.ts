@@ -4,6 +4,13 @@ export interface LadderPoolConfig {
   apiEndpoint: string;
   fileNamePattern: string;
   enabled: boolean;
+  /**
+   * What happens to a map file that leaves this pool and is in no other pool:
+   * true  = delete the .map/.png (ladder-only modes such as Blitz)
+   * false = keep the file and only stop tracking it, so mpmaps-updater removes this
+   *         pool's GameMode but the map stays playable in its other modes (RA2/YR ladders)
+   */
+  deleteRemovedMaps: boolean;
   description?: string;
 }
 
