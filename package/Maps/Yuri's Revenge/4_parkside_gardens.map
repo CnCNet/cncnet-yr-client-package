@@ -1,7 +1,3 @@
-; Map created with FinalAlert 2(tm) Mission Editor
-; Get it at http://www.westwood.com
-; note that all comments were truncated
-
 [Header]
 Width=90
 Height=92
@@ -17,6 +13,8 @@ Waypoint7=0,0
 Waypoint8=0,0
 NumberStartingPoints=4
 
+[GAPOWR]
+BuildTimeMultiplier=0.75
 
 [Preview]
 Size=0,0,194,100
@@ -643,7 +641,7 @@ PlayerControl=no
 
 [Basic]
 Name=[4] Parkside Gardens
-Author=Author Not Set
+Author=Lucifer
 Percent=0
 GameMode=standard
 HomeCell=98
@@ -666,7 +664,9 @@ CarryOverMoney=0.000000
 AltNextScenario=
 MultiplayerOnly=1
 IceGrowthEnabled=no
+TeamStartMapping0=A,A,B,B
 VeinGrowthEnabled=no
+TeamStartMapping0Name=2v2 (TvsB)
 TiberiumGrowthEnabled=yes
 IgnoreGlobalAITriggers=no
 TiberiumDeathToVisceroid=no

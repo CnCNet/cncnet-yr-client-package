@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "lastSync": "2026-12-10T03:08:16.311Z",
+  "lastSync": "2026-12-10T03:39:20.891Z",
   "syncedPools": {
     "blitz": {
       "gameMode": "Blitz"
@@ -10,6 +10,9 @@
     },
     "RA2": {
       "gameMode": "RA2 Ladder"
+    },
+    "ra2-2v2": {
+      "gameMode": "RA2 Pro 2v2"
     },
     "YR": {
       "gameMode": "YR Ladder"
@@ -600,6 +603,42 @@
       "originalName": "Yin Yang Precaptured",
       "adopted": true
     },
+    "4_arctic_circle": {
+      "hash": "0853ef60726e13cf1148d57ef0e441c92b24bb56",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3537,
+          "qmMapId": 5125,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:12.418Z",
+      "originalName": "Arctic Circle"
+    },
+    "4_barrens": {
+      "hash": "3a3ecc17b497ef71bed4155420aed4cc43668c8d",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3620,
+          "qmMapId": 5126,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:12.675Z",
+      "originalName": "Barrens"
+    },
+    "4_bridgehead": {
+      "hash": "8d28cdcb2b1e17b5d50c2437356315af9d361afe",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3621,
+          "qmMapId": 5127,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:12.934Z",
+      "originalName": "Bridgehead"
+    },
     "4_caverns_v410": {
       "hash": "2f11a7459c9951fbfd6b5bbd73cccd7cf9b0bf5c",
       "pools": {
@@ -607,6 +646,11 @@
           "mapId": 1380,
           "qmMapId": 5078,
           "gameMode": "RA2 Ladder"
+        },
+        "ra2-2v2": {
+          "mapId": 3327,
+          "qmMapId": 5093,
+          "gameMode": "RA2 Pro 2v2"
         },
         "YR": {
           "mapId": 680,
@@ -621,6 +665,11 @@
     "4_country_swing_le": {
       "hash": "11787c14911652661a2023ec36421f5bdcbcc888",
       "pools": {
+        "ra2-2v2": {
+          "mapId": 3328,
+          "qmMapId": 5096,
+          "gameMode": "RA2 Pro 2v2"
+        },
         "YR": {
           "mapId": 655,
           "qmMapId": 4325,
@@ -638,6 +687,11 @@
           "mapId": 1775,
           "qmMapId": 5079,
           "gameMode": "RA2 Ladder"
+        },
+        "ra2-2v2": {
+          "mapId": 3298,
+          "qmMapId": 5097,
+          "gameMode": "RA2 Pro 2v2"
         },
         "YR": {
           "mapId": 1774,
@@ -682,6 +736,11 @@
           "qmMapId": 5080,
           "gameMode": "RA2 Ladder"
         },
+        "ra2-2v2": {
+          "mapId": 3308,
+          "qmMapId": 5098,
+          "gameMode": "RA2 Pro 2v2"
+        },
         "YR": {
           "mapId": 681,
           "qmMapId": 4328,
@@ -691,6 +750,18 @@
       "downloadedAt": "2026-12-09T22:51:34.987Z",
       "originalName": "4_desert_island_le_v108",
       "adopted": true
+    },
+    "4_destructure": {
+      "hash": "a8d602b0458b1aac3b35d92e36952a7907b45b6e",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3538,
+          "qmMapId": 5099,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:13.466Z",
+      "originalName": "Destructure"
     },
     "4_distant_quasar": {
       "hash": "7f496ead3cc793c47c6ee3218d19953038582f16",
@@ -705,6 +776,18 @@
       "originalName": "Distant Quasar (Jan 2023)",
       "adopted": true
     },
+    "4_distant_quasar_ra2_2v2": {
+      "hash": "32b1aac88e0fa582be847f9adfe8be27a73fd86b",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3622,
+          "qmMapId": 5128,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:13.725Z",
+      "originalName": "Distant Quasar"
+    },
     "4_divide_and_conquer": {
       "hash": "b7d13fa9706265523ada6a123c4038d8cca5869c",
       "pools": {
@@ -718,6 +801,18 @@
       "originalName": "4_divide_and_conquer.map",
       "adopted": true
     },
+    "4_divide_and_conquer_ra2_2v2": {
+      "hash": "05b56247e5aa249b9780c9a9df7ccc66c8bea5ae",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3623,
+          "qmMapId": 5129,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:13.936Z",
+      "originalName": "Divide and Conquer"
+    },
     "4_dorado_descent_v301": {
       "hash": "b8acc906f300442a1ca6939f0b1585baa6fa9ec1",
       "pools": {
@@ -725,6 +820,11 @@
           "mapId": 1384,
           "qmMapId": 5081,
           "gameMode": "RA2 Ladder"
+        },
+        "ra2-2v2": {
+          "mapId": 3295,
+          "qmMapId": 5100,
+          "gameMode": "RA2 Pro 2v2"
         },
         "YR": {
           "mapId": 684,
@@ -735,6 +835,18 @@
       "downloadedAt": "2026-12-09T22:51:34.988Z",
       "originalName": "4_dorado_descent_v301",
       "adopted": true
+    },
+    "4_dusk_ravine": {
+      "hash": "8852fa5fa11ca4eb360b9e902227b09234dd3eaf",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3624,
+          "qmMapId": 5130,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:14.161Z",
+      "originalName": "Dusk Ravine"
     },
     "4_earthcore": {
       "hash": "3703d0d28ddd6de7372ea38e2a69a92ff4c002ec",
@@ -759,6 +871,31 @@
       },
       "downloadedAt": "2026-12-09T22:51:34.991Z",
       "originalName": "4_face_down_le.map",
+      "adopted": true
+    },
+    "4_fjord": {
+      "hash": "68657090cb6b765dbaef376d727d9bc235f4b803",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3331,
+          "qmMapId": 5101,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:14.407Z",
+      "originalName": "4 Fjord"
+    },
+    "4_genies_wish": {
+      "hash": "4a7fdf2143b93e1116ab5a305b347d24f9c2a201",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3625,
+          "qmMapId": 5131,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:14.656Z",
+      "originalName": "Genies Wish",
       "adopted": true
     },
     "4_golden_state_valley_2-4": {
@@ -799,6 +936,18 @@
       "originalName": "Heck Freezes Over new spot",
       "adopted": true
     },
+    "4_heck_freezes_over_with_ore": {
+      "hash": "b8e05586d1d383222484f2e1f8ce9e5d926492fc",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3305,
+          "qmMapId": 5104,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:14.777Z",
+      "originalName": "Heck Freezes Over with Ore"
+    },
     "4_heck_with_gems": {
       "hash": "69df31512cbebe38de68a889e0316094ea4b8db8",
       "pools": {
@@ -812,6 +961,18 @@
       "originalName": "Heck Freezes Over Gems",
       "adopted": true
     },
+    "4_heck_with_gems_ra2_2v2": {
+      "hash": "06ca67c5a0c31949c1afd931d47978e633fa0376",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3325,
+          "qmMapId": 5103,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:14.711Z",
+      "originalName": "Heck with Gems fixed"
+    },
     "4_hidden_dragon": {
       "hash": "d73f4f0cf3aa4bcf622627fc85e3c376c80883b6",
       "pools": {
@@ -823,6 +984,31 @@
       },
       "downloadedAt": "2026-12-09T22:51:36.634Z",
       "originalName": "Hidden Dragon"
+    },
+    "4_hidden_dragon_ra2_2v2": {
+      "hash": "59642f08d24aed00d45b1cf86a8c4d87390bdeb6",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3626,
+          "qmMapId": 5132,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:15.000Z",
+      "originalName": "Hidden Dragon"
+    },
+    "4_interstellar": {
+      "hash": "ce3aa3535e2aed4fdc5937e2b1935fca215d6369",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3323,
+          "qmMapId": 5105,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:15.085Z",
+      "originalName": "Interstellar",
+      "adopted": true
     },
     "4_jungle_of_vietnam_2-4": {
       "hash": "df42c124fd1510b44dfb5a5797a3de2c734e8361",
@@ -849,6 +1035,43 @@
       "originalName": "4_jungle_of_vietnam_le.map",
       "adopted": true
     },
+    "4_jungle_of_vietnam_yr_le": {
+      "hash": "3348731d5906e2b5d7709a374d03105555e47352",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3544,
+          "qmMapId": 5107,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:15.555Z",
+      "originalName": "Jungle of Vietnam YR LE"
+    },
+    "4_kwos_prime": {
+      "hash": "04cb233c31b18aac7f2e69f49a8c46fe33c4079c",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3627,
+          "qmMapId": 5133,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:15.821Z",
+      "originalName": "Kwos Prime"
+    },
+    "4_lake_island": {
+      "hash": "a2ac7bbe5453f27d1b37e72f8245b8f324bb2546",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3311,
+          "qmMapId": 5108,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:15.906Z",
+      "originalName": "Lake Island (Jan 2023)",
+      "adopted": true
+    },
     "4_montana_dmz_le": {
       "hash": "14486db097fdae778a0bd4dadeaad541f33117c0",
       "pools": {
@@ -856,6 +1079,11 @@
           "mapId": 1349,
           "qmMapId": 5084,
           "gameMode": "RA2 Ladder"
+        },
+        "ra2-2v2": {
+          "mapId": 3291,
+          "qmMapId": 5109,
+          "gameMode": "RA2 Pro 2v2"
         }
       },
       "downloadedAt": "2026-12-09T22:51:34.988Z",
@@ -887,6 +1115,31 @@
       "downloadedAt": "2026-12-09T22:51:37.783Z",
       "originalName": "Official Tournament Map D PE"
     },
+    "4_official_tournamnet_map_d": {
+      "hash": "1927c003df8f38784a2651e457c5164d3b26edd6",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3628,
+          "qmMapId": 5134,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:16.120Z",
+      "originalName": "Official Tournamnet Map D"
+    },
+    "4_parkside_gardens": {
+      "hash": "787804f0cd49732b85b3293825fd99a807d66cf1",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3629,
+          "qmMapId": 5135,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:16.330Z",
+      "originalName": "Parkside Gardens",
+      "adopted": true
+    },
     "4_pioneer_peak_precaptured": {
       "hash": "c6d05159b66d4541ecd4940ea70334f4007c49c2",
       "pools": {
@@ -903,6 +1156,11 @@
     "4_red_valley": {
       "hash": "bc13f0a739e9b10b7859bb6e493f5893b18706b4",
       "pools": {
+        "ra2-2v2": {
+          "mapId": 3309,
+          "qmMapId": 5110,
+          "gameMode": "RA2 Pro 2v2"
+        },
         "YR": {
           "mapId": 2647,
           "qmMapId": 4343,
@@ -911,6 +1169,132 @@
       },
       "downloadedAt": "2026-12-09T22:51:34.991Z",
       "originalName": "Red valley (jan 2023)",
+      "adopted": true
+    },
+    "4_river_rampage_le_2v2": {
+      "hash": "e986ad962bbd86f160fb0cabed071b1bd0666ffd",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3303,
+          "qmMapId": 5111,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:11.828Z",
+      "originalName": "River Rampage LE 2v2",
+      "adopted": true
+    },
+    "4_road_fighter": {
+      "hash": "914e54bd3f0807bd6abf50d1131182cfb6dae1c8",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3539,
+          "qmMapId": 5112,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:16.602Z",
+      "originalName": "Road Fighter"
+    },
+    "4_scorpion_trail": {
+      "hash": "0086b527132f66f4b46e92286871cc1c3e745afe",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3543,
+          "qmMapId": 5113,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:16.833Z",
+      "originalName": "Scorpion Trail"
+    },
+    "4_sector_9": {
+      "hash": "3d63859207a0ebae80c0b4f36fbacbab7a6c811d",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3329,
+          "qmMapId": 5114,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:17.041Z",
+      "originalName": "Sector 9 v.02",
+      "adopted": true
+    },
+    "4_skirmish_park": {
+      "hash": "fbf64d2320f3508c7b1bae1836a550dfd80247d8",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3332,
+          "qmMapId": 5115,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:17.193Z",
+      "originalName": "Skirmish Park",
+      "adopted": true
+    },
+    "4_snow_patrol_le": {
+      "hash": "d4a721b6d2ef59014f81cb4da64b7ec2e00932f6",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3574,
+          "qmMapId": 5116,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:17.418Z",
+      "originalName": "Snow Patrol LE"
+    },
+    "4_snowdrop": {
+      "hash": "f2c2694d24ae7ed774941c333e29fcb69b4e1b70",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3510,
+          "qmMapId": 5117,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:17.691Z",
+      "originalName": "Snowdrop v2",
+      "adopted": true
+    },
+    "4_street_dispute": {
+      "hash": "6ef71d3aa73e8338205d84c84ad789d7ea84db55",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3540,
+          "qmMapId": 5119,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:18.007Z",
+      "originalName": "Street Dispute"
+    },
+    "4_stronghold": {
+      "hash": "ef07a1957eacc3a5b621f9d0c42ed42628d7b496",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3314,
+          "qmMapId": 5120,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:11.829Z",
+      "originalName": "Stronghold",
+      "adopted": true
+    },
+    "4_sunset_riders": {
+      "hash": "02bda47fff03c0dbd6af61b8f6d33d15098c8bc7",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3322,
+          "qmMapId": 5121,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:18.231Z",
+      "originalName": "Sunset Riders",
       "adopted": true
     },
     "4_tiburon_le": {
@@ -925,6 +1309,31 @@
       "downloadedAt": "2026-12-09T22:51:39.658Z",
       "originalName": "Tiburon LE"
     },
+    "4_tour_of_egypt": {
+      "hash": "505144bb15081227f2fc8db1b2f378207cf4756e",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3630,
+          "qmMapId": 5137,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:18.474Z",
+      "originalName": "Tour of Egypt"
+    },
+    "4_tutankhamun": {
+      "hash": "d2597762e49ed73447814122269d037bbcef1feb",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3313,
+          "qmMapId": 5122,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:19.842Z",
+      "originalName": "Tutankhamun",
+      "adopted": true
+    },
     "4_wetland_park": {
       "hash": "808ade25c3b73a51675428684eb0da22b817ce65",
       "pools": {
@@ -937,6 +1346,31 @@
       "downloadedAt": "2026-12-09T22:51:38.715Z",
       "originalName": "Wetland Park"
     },
+    "4_wood_market": {
+      "hash": "176669f6034beaae5933a4cda05298244d134422",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3631,
+          "qmMapId": 5138,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:20.058Z",
+      "originalName": "Wood Market"
+    },
+    "4_yin_yang_le": {
+      "hash": "645bf834a8f42915793ede62fa602e4b6ec69600",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3632,
+          "qmMapId": 5139,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:20.281Z",
+      "originalName": "Yin Yang LE",
+      "adopted": true
+    },
     "6_tour_of_egypt_ra2": {
       "hash": "02a1cc92df1334d99a34cab92fb6f12763170f9e",
       "pools": {
@@ -948,6 +1382,19 @@
       },
       "downloadedAt": "2026-12-09T22:51:38.515Z",
       "originalName": "Tour of Egypt (RA2)"
+    },
+    "8_cliffs_of_mongolia": {
+      "hash": "5dcb8878cee80e8b4ef174f58c9bd633b214272c",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3316,
+          "qmMapId": 5094,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:13.158Z",
+      "originalName": "Cliffs of Mongolia",
+      "adopted": true
     },
     "blitz_arctic_poppa_zone_2v2": {
       "hash": "1fae241eceb0f41ec14c0cc98ba1f6d1e4b9e863",
@@ -1154,22 +1601,15 @@
           "mapId": 3515,
           "qmMapId": 4859,
           "gameMode": "Blitz"
-        }
-      },
-      "downloadedAt": "2026-12-09T22:51:49.177Z",
-      "originalName": "Darmok"
-    },
-    "blitz_darmok_2v2": {
-      "hash": "2dffafc965453e412a0b1431f3abde6650e8c299",
-      "pools": {
+        },
         "blitz-2v2": {
           "mapId": 3501,
           "qmMapId": 4996,
           "gameMode": "Blitz 2v2"
         }
       },
-      "downloadedAt": "2026-05-30T13:06:04.144Z",
-      "originalName": "Darmok v2 - blitz-2v2"
+      "downloadedAt": "2026-12-09T22:51:49.177Z",
+      "originalName": "Darmok"
     },
     "blitz_dawn_of_peril_le_2v2": {
       "hash": "3e80d9c44473a47928f51eea154bf46da5bee849",
@@ -2255,6 +2695,11 @@
           "qmMapId": 5086,
           "gameMode": "RA2 Ladder"
         },
+        "ra2-2v2": {
+          "mapId": 3285,
+          "qmMapId": 5095,
+          "gameMode": "RA2 Pro 2v2"
+        },
         "YR": {
           "mapId": 21,
           "qmMapId": 4324,
@@ -2263,6 +2708,19 @@
       },
       "downloadedAt": "2026-12-09T22:51:34.987Z",
       "originalName": "coldest.map",
+      "adopted": true
+    },
+    "jungleof": {
+      "hash": "3daa7723f4635e8b3545e7c1281243c784d2f31a",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3304,
+          "qmMapId": 5106,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:11.826Z",
+      "originalName": "Jungle of Vietnam",
       "adopted": true
     },
     "tourofegypt": {
@@ -2289,6 +2747,19 @@
       },
       "downloadedAt": "2026-12-09T22:51:34.987Z",
       "originalName": "xeb1.map",
+      "adopted": true
+    },
+    "xmp01t4": {
+      "hash": "3408d95f805db3710d910206669e856e7216e588",
+      "pools": {
+        "ra2-2v2": {
+          "mapId": 3287,
+          "qmMapId": 5118,
+          "gameMode": "RA2 Pro 2v2"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:39:11.829Z",
+      "originalName": "xmp01t4.map",
       "adopted": true
     },
     "xpacific": {

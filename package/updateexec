@@ -315,8 +315,6 @@ Maps\Yuri's Revenge\2_glowing_waters_precap.png
 Maps\Yuri's Revenge\6_serve_the_hour.map
 Maps\Yuri's Revenge\6_serve_the_hour.png
 rulesmd.ini
-Maps\Yuri's Revenge\4_fjord.map
-Maps\Yuri's Revenge\4_fjord.png
 Maps\Yuri's Revenge\2_hells_runway.map
 Maps\Yuri's Revenge\2_hells_runway.png
 Maps\Yuri's Revenge\2_kelvas_prime_ii.map
@@ -711,6 +709,10 @@ Maps\Yuri's Revenge\blitz_phasing_worlds_2v2.map
 Maps\Yuri's Revenge\blitz_phasing_worlds_2v2.png
 Maps\Yuri's Revenge\4_pacific_heights.map
 Maps\Yuri's Revenge\4_pacific_heights.png
+Maps\Yuri's Revenge\blitz_darmok_2v2.map
+Maps\Yuri's Revenge\blitz_darmok_2v2.png
+Maps\Yuri's Revenge\2_mount_olympus_le_.map
+Maps\Yuri's Revenge\2_mount_olympus_le_.png
 
 [DeleteFolder]
 Maps\Yuri's Revenge\CTF
