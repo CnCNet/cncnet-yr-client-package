@@ -4,7 +4,7 @@ Keeps the client's Quick Match ladder maps in `package/Maps/Yuri's Revenge/` ide
 map pools served by the CnCNet ladder API, then runs `mpmaps-updater` so `package/INI/MPMaps.ini`
 lists each map under the right ladder GameModes.
 
-Pools (see `config/ladder-pools.json`): `RA2`, `YR`, `blitz`, `blitz-2v2`.
+Pools (see `config/ladder-pools.json`): `RA2`, `YR`, `ra2-2v2` (GameMode `RA2 Pro 2v2`), `blitz`, `blitz-2v2`.
 
 ## Usage
 
@@ -16,7 +16,7 @@ cd tools/ladder-maps-sync
 npx tsx index.ts --dry-run                      # preview every pool, change nothing in package/
 npx tsx index.ts --dry-run --report out.json    # same, plus a JSON report of every action
 npx tsx index.ts                                # apply
-npx tsx index.ts --ladder blitz                 # one pool only (RA2, YR, blitz, blitz-2v2)
+npx tsx index.ts --ladder blitz                 # one pool only (RA2, YR, ra2-2v2, blitz, blitz-2v2)
 npx tsx index.ts --prune-orphans                # also delete orphaned old copies (see below)
 ```
 
@@ -63,7 +63,7 @@ started from.
      `_<pool>` is appended (**rename-collision**).
 4. **Removed maps**: a file that left the pool loses that membership. If it's in no pool any more:
    - `deleteRemovedMaps: true` (Blitz pools) → `.map`/`.png` deleted;
-   - `deleteRemovedMaps: false` (RA2/YR) → file kept, just untracked (it stays playable in
+   - `deleteRemovedMaps: false` (RA2, YR, ra2-2v2) → file kept, just untracked (it stays playable in
      Battle etc.; mpmaps-updater drops the ladder GameMode).
 
    A pool with failed downloads skips this step (and pruning): the failed map may be the new
@@ -86,12 +86,16 @@ comment lines, the `[Digest]`, `[Preview]` and `[PreviewPack]` sections and the 
 `Name`, `Author`, `NextScenario` and `AltNextScenario`. Same fingerprint = same playable map.
 
 - Before installing a new file, the sync reuses a local file with the same fingerprint (step 3).
+- Two tracked files with exactly the same hash (e.g. Blitz and Blitz 2v2 listing the same upload under
+  two map IDs) are merged: the first in filename order serves both pools (**share**), the other is
+  deleted (**delete**, "identical copy of ...").
 - After every run, groups of top-level files with the same fingerprint, where at least one is
   tracked, are reported per pool as `[DUPLICATE]` (report: `duplicates`):
-  - `kind: "pools"`: different pools serve different files of the same map (e.g. RA2 and YR each
-    with their own copy). The client needs each exact file, so only the ladder admins can fix it,
-    by using one file in all pools.
-  - `kind: "local"`: one file is untracked. Delete it, or move the ladder file onto it (copy the
+  - `kind: "pools"`: every file is tracked and each has a different exact hash: different pools
+    serve different files of the same map (e.g. RA2 serves a CRLF copy of YR's LF original). The QM
+    client needs each exact file, so only the ladder admins can fix it, by using one file in all pools.
+  - `kind: "local"`: one file is untracked (or two tracked files share a hash and weren't merged,
+    e.g. with `--ladder`). Delete the untracked file, or move the ladder file onto it (copy the
     ladder file over it, delete the tracked file, re-run the sync: it adopts the copy by hash).
 
 Duplicates don't fail the run.
@@ -115,15 +119,19 @@ selected pools' files are checked.
 
 ## Filenames
 
-| Pool      | Pattern                | Example                     |
-|-----------|------------------------|-----------------------------|
-| RA2 / YR  | `{players}_{mapname}`  | `2_arabian_oasis.map`       |
-| Blitz     | `blitz_{mapname}`      | `blitz_boom.map`            |
-| Blitz 2v2 | `blitz_{mapname}_2v2`  | `blitz_caladan_2v2.map`     |
+| Pool               | Pattern                | Example                 |
+|--------------------|------------------------|-------------------------|
+| RA2 / YR / ra2-2v2 | `{players}_{mapname}`  | `2_arabian_oasis.map`   |
+| Blitz              | `blitz_{mapname}`      | `blitz_boom.map`        |
+| Blitz 2v2          | `blitz_{mapname}_2v2`  | `blitz_caladan_2v2.map` |
+
+ra2-2v2 shares the RA2/YR pattern on purpose: the client's hand-made 2v2 copies already use those
+names, so a new version replaces them in place. A name taken by a different RA2/YR version of the map
+gets `_ra2_2v2` (**rename-collision**).
 
 `{mapname}` comes from the ladder API name (falling back to the map's `[Basic] Name` when the API
 name looks like a filename or hash), lowercased, with player-count prefixes, `blitz`, `2v2`,
-version numbers (`v2`, `v11.3`, `11.9`), trailing dates and dots removed. `{players}` comes from the
+version numbers (`v2`, `v.02`, `v11.3`, `11.9`), trailing dates (`2024-10-06`, `(Jan 2023)`) and dots removed. `{players}` comes from the
 map file. Existing files are never renamed: updates, including new versions of a map (see *How a sync
 works*), keep the current filename.
 

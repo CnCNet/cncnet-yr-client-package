@@ -19,6 +19,15 @@
       "description": "Yuri's Revenge Ladder Maps"
     },
     {
+      "name": "ra2-2v2",
+      "gameMode": "RA2 Pro 2v2",
+      "apiEndpoint": "https://ladder.cncnet.org/api/v1/qm/ladder/ra2-2v2/maps/public",
+      "fileNamePattern": "{players}_{mapname}",
+      "enabled": true,
+      "deleteRemovedMaps": false,
+      "description": "Red Alert 2 2v2 Ladder Maps"
+    },
+    {
       "name": "blitz",
       "gameMode": "Blitz",
       "apiEndpoint": "https://ladder.cncnet.org/api/v1/qm/ladder/blitz/maps/public",

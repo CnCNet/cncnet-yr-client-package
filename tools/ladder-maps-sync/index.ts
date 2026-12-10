@@ -11,7 +11,7 @@ program
   .name('ladder-maps-sync')
   .description('Synchronize ladder maps from CnCNet API to local client package')
   .version('2.0.0')
-  .option('--ladder <name>', 'Sync specific ladder (RA2, YR, blitz, blitz-2v2)')
+  .option('--ladder <name>', 'Sync specific ladder (RA2, YR, ra2-2v2, blitz, blitz-2v2)')
   .option('--dry-run', 'Preview changes without modifying the package (ZIPs are still fetched into .temp to show real filenames)')
   .option('--report <file>', 'Write a JSON report of all actions and results to this file')
   .option(

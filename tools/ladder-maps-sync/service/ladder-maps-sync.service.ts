@@ -296,6 +296,9 @@ export class LadderMapsSyncService {
       // The entry's hash is the exact file the ladder serves. A file shared by several pools can only
       // hold one of them, so a pool whose hash differs (even only in line endings) is not up to date.
       if (entry.hash === map.hash && fileExists && (await this.mapHashService.matchesHash(path, map.hash))) {
+        if (await this.mergeIntoSharedFile(run, map, currentFile)) {
+          return null;
+        }
         this.metadata.addMembership(currentFile, pool.name, mapId, map.id, pool.gameMode, map.hash, map.map.name, false);
         result.existingMaps++;
         return null;
@@ -346,6 +349,51 @@ export class LadderMapsSyncService {
     }
 
     return this.adoptOrQueue(run, map, null);
+  }
+
+  /**
+   * Two tracked files with exactly the same hash are the same bytes, so one file can serve every pool
+   * (e.g. Blitz and Blitz 2v2 listing the same map under two map IDs). Moves this pool's membership
+   * to the first such file in filename order, and deletes `currentFile` if no pool uses it any more.
+   * @returns true if the membership was moved
+   */
+  private async mergeIntoSharedFile(run: PoolRun, map: LadderMap, currentFile: string): Promise<boolean> {
+    const { pool, result } = run;
+    const shared = this.index
+      .findAll(map.hash)
+      .find((file) => !this.deletedFiles.has(file) && this.metadata.get(file)?.hash === map.hash && existsSync(this.mapPath(file)));
+    if (!shared || shared === currentFile) {
+      return false;
+    }
+
+    const remaining = this.metadata.removeMembership(currentFile, pool.name);
+    this.metadata.addMembership(shared, pool.name, map.map.id, map.id, pool.gameMode, map.hash, map.map.name, false);
+    const otherPools = Object.keys(this.metadata.get(shared)!.pools).filter((p) => p !== pool.name);
+    this.log(run, {
+      type: 'share',
+      pool: pool.name,
+      mapName: map.map.name,
+      file: `${shared}.map`,
+      detail: `identical to ${currentFile}.map; one file now serves ${[...otherPools, pool.name].join(', ')}`,
+    });
+    result.adoptedMaps++;
+
+    if (remaining === 0) {
+      if (!this.dryRun) {
+        await this.deleteMapFiles(currentFile);
+      }
+      this.deletedFiles.add(currentFile);
+      this.index.remove(currentFile);
+      this.log(run, {
+        type: 'delete',
+        pool: pool.name,
+        mapName: map.map.name,
+        file: `${currentFile}.map`,
+        detail: `identical copy of ${shared}.map`,
+      });
+      result.deletedMaps++;
+    }
+    return true;
   }
 
   /**
@@ -544,10 +592,14 @@ export class LadderMapsSyncService {
       if (!run) {
         continue; // only untracked files: not the sync's business
       }
+      // 'pools' only when every file is tracked and each holds a different exact hash: then no single
+      // file can serve all pools. Same-hash files can share one file, so the client can fix them.
+      const hashes = live.map((file) => this.metadata.get(file)?.hash);
+      const distinct = hashes.every((hash) => hash !== undefined) && new Set(hashes).size === hashes.length;
       run.result.duplicates.push({
         files: live.map((file) => `${file}.map`),
         pools,
-        kind: Object.values(pools).every((p) => p.length > 0) ? 'pools' : 'local',
+        kind: distinct ? 'pools' : 'local',
       });
     }
   }
