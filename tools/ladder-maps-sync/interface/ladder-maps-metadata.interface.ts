@@ -2,8 +2,13 @@
  * Membership of a map file in one ladder pool
  */
 export interface LadderPoolMembership {
-  /** Map ID from the ladder API for this pool (stable identifier for tracking updates) */
+  /** Map ID from the ladder API (map.id). One per map file; kept when a pool is cloned. */
   mapId: number;
+  /**
+   * The pool entry's ID in the ladder API (LadderMap.id). Kept when admins swap the entry to a new
+   * version of the map, so a new mapId in the same entry is an update of this file.
+   */
+  qmMapId?: number;
   /** Ladder GameMode in MPMaps.ini (e.g., "Blitz", "Blitz 2v2", "YR Ladder", "RA2 Ladder") */
   gameMode: string;
 }
