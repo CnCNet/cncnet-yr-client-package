@@ -20,7 +20,7 @@
   ],
   "scripts": {
     "csf-converter": "npm run start --workspace csf-converter --",
-    "ladder-maps-sync": "npm run start --workspace ladder-maps-sync",
+    "ladder-maps-sync": "npm run start --workspace ladder-maps-sync --",
     "map-name-case-fix": "npm run start --workspace map-name-case-fix -- --workingDir ../../package",
     "mpmaps-updater": "npm run start --workspace mpmaps-updater -- --workingDir ../../package",
     "mix-packer": "npm run start --workspace mix-packer -- --inDir ../../game-assets --outDir ../../package",

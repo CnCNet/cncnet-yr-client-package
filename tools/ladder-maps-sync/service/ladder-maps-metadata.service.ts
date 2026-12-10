@@ -1,23 +1,28 @@
 import { readFile, writeFile, mkdir } from 'fs/promises';
 import { existsSync } from 'fs';
 import { join, dirname } from 'path';
-import type { LadderMapsMetadataFile, LadderMapMetadata } from '../interface/ladder-maps-metadata.interface.js';
+import type {
+  LadderMapsMetadataFile,
+  LadderMapMetadata,
+  LegacyLadderMapMetadataV1,
+} from '../interface/ladder-maps-metadata.interface.js';
+import { TOOL_DIR } from '../paths.js';
 
 /**
- * Service for managing ladder maps metadata
- * This metadata helps mpmaps-updater distinguish ladder maps from user/custom maps
+ * Service for managing ladder maps metadata (tools/ladder-maps-sync/ladder-maps-metadata.json).
+ * mpmaps-updater reads this file to decide which ladder GameModes each map gets in MPMaps.ini.
  */
 export class LadderMapsMetadataService {
   private readonly metadataPath: string;
   private metadata: LadderMapsMetadataFile | null = null;
+  private dirty = false;
 
-  constructor(packageDir: string) {
-    // Store metadata in tools/ladder-maps-sync/ directory
-    this.metadataPath = join(packageDir, '..', 'tools', 'ladder-maps-sync', 'ladder-maps-metadata.json');
+  constructor(metadataPath: string = join(TOOL_DIR, 'ladder-maps-metadata.json')) {
+    this.metadataPath = metadataPath;
   }
 
   /**
-   * Load metadata from file, or create empty metadata if file doesn't exist
+   * Load metadata from file (migrating v1 to v2), or create empty metadata if the file doesn't exist
    */
   async load(): Promise<LadderMapsMetadataFile> {
     if (this.metadata) {
@@ -25,143 +30,222 @@ export class LadderMapsMetadataService {
     }
 
     if (existsSync(this.metadataPath)) {
-      const content = await readFile(this.metadataPath, 'utf-8');
-      this.metadata = JSON.parse(content);
+      const raw = JSON.parse(await readFile(this.metadataPath, 'utf-8'));
+      this.metadata = this.migrate(raw);
     } else {
       this.metadata = this.createEmptyMetadata();
+      this.dirty = true;
     }
 
     return this.metadata;
   }
 
   /**
-   * Save metadata to file
+   * Save metadata to file. Does nothing when nothing changed, so a sync with
+   * no ladder changes leaves the file (and git) untouched.
+   * @returns true if the file was written
    */
-  async save(): Promise<void> {
+  async save(): Promise<boolean> {
     if (!this.metadata) {
       throw new Error('No metadata to save. Call load() first.');
     }
 
-    // Update lastSync timestamp
+    if (!this.dirty) {
+      return false;
+    }
+
     this.metadata.lastSync = new Date().toISOString();
 
-    // Ensure directory exists
+    // Sort keys so diffs stay stable regardless of processing order
+    this.metadata.maps = sortKeys(this.metadata.maps);
+    for (const entry of Object.values(this.metadata.maps)) {
+      entry.pools = sortKeys(entry.pools);
+    }
+    this.metadata.syncedPools = sortKeys(this.metadata.syncedPools);
+
     await mkdir(dirname(this.metadataPath), { recursive: true });
-
-    // Write with pretty formatting for readability
-    const content = JSON.stringify(this.metadata, null, 2);
-    await writeFile(this.metadataPath, content, 'utf-8');
+    await writeFile(this.metadataPath, JSON.stringify(this.metadata, null, 2) + '\n', 'utf-8');
+    this.dirty = false;
+    return true;
   }
 
-  /**
-   * Add or update a map entry
-   */
-  async addOrUpdateMap(
-    filename: string,
-    hash: string,
-    mapId: number,
-    gameMode: string,
-    ladder: string,
-    originalName?: string
-  ): Promise<void> {
-    const metadata = await this.load();
-
-    // Remove .map extension if present
-    const mapKey = filename.replace(/\.map$/i, '');
-
-    metadata.maps[mapKey] = {
-      hash,
-      mapId,
-      gameMode,
-      ladder,
-      downloadedAt: new Date().toISOString(),
-      originalName,
-    };
+  /** All entries (key = filename without .map) */
+  entries(): [string, LadderMapMetadata][] {
+    return Object.entries(this.requireLoaded().maps);
   }
 
-  /**
-   * Remove a map entry
-   */
-  async removeMap(filename: string): Promise<void> {
-    const metadata = await this.load();
-    const mapKey = filename.replace(/\.map$/i, '');
-    delete metadata.maps[mapKey];
+  get(filename: string): LadderMapMetadata | null {
+    return this.requireLoaded().maps[toKey(filename)] || null;
   }
 
-  /**
-   * Get metadata for a specific map
-   */
-  async getMapMetadata(filename: string): Promise<LadderMapMetadata | null> {
-    const metadata = await this.load();
-    const mapKey = filename.replace(/\.map$/i, '');
-    return metadata.maps[mapKey] || null;
-  }
-
-  /**
-   * Get all maps for a specific ladder
-   */
-  async getMapsForLadder(ladder: string): Promise<Record<string, LadderMapMetadata>> {
-    const metadata = await this.load();
-    const result: Record<string, LadderMapMetadata> = {};
-
-    for (const [key, mapMeta] of Object.entries(metadata.maps)) {
-      if (mapMeta.ladder === ladder) {
-        result[key] = mapMeta;
+  /** Find the file that holds a pool's map, by that pool's map ID */
+  findByPoolMapId(pool: string, mapId: number): string | null {
+    for (const [key, entry] of this.entries()) {
+      if (entry.pools[pool]?.mapId === mapId) {
+        return key;
       }
     }
-
-    return result;
-  }
-
-  /**
-   * Check if a map is tracked as a ladder map
-   */
-  async isLadderMap(filename: string): Promise<boolean> {
-    const mapMeta = await this.getMapMetadata(filename);
-    return mapMeta !== null;
-  }
-
-  /**
-   * Find map filename by mapId
-   */
-  async findMapByMapId(mapId: number): Promise<string | null> {
-    const metadata = await this.load();
-
-    for (const [filename, mapMeta] of Object.entries(metadata.maps)) {
-      if (mapMeta.mapId === mapId) {
-        return filename;
-      }
-    }
-
     return null;
   }
 
-  /**
-   * Check if map metadata exists (for deletion safety)
-   */
-  hasMap(filename: string): boolean {
-    if (!this.metadata) {
-      return false;
+  /** Find the file that holds a pool entry (LadderMap.id), whatever map ID it currently has */
+  findByPoolQmMapId(pool: string, qmMapId: number): string | null {
+    for (const [key, entry] of this.entries()) {
+      if (entry.pools[pool]?.qmMapId === qmMapId) {
+        return key;
+      }
     }
-    const mapKey = filename.replace(/\.map$/i, '');
-    return mapKey in this.metadata.maps;
+    return null;
+  }
+
+  /** Files that are members of a pool */
+  entriesForPool(pool: string): [string, LadderMapMetadata][] {
+    return this.entries().filter(([, entry]) => pool in entry.pools);
   }
 
   /**
-   * Get the path to the metadata file (for reference)
+   * Add a pool membership to a file, creating the entry if needed.
+   * If the entry exists with a different hash, the hash is updated (the file content changed).
    */
+  addMembership(
+    filename: string,
+    pool: string,
+    mapId: number,
+    qmMapId: number,
+    gameMode: string,
+    hash: string,
+    originalName: string,
+    adopted: boolean
+  ): void {
+    const maps = this.requireLoaded().maps;
+    const key = toKey(filename);
+    const entry = maps[key];
+
+    if (!entry) {
+      maps[key] = {
+        hash,
+        pools: { [pool]: { mapId, qmMapId, gameMode } },
+        downloadedAt: new Date().toISOString(),
+        originalName,
+        ...(adopted ? { adopted: true } : {}),
+      };
+      this.dirty = true;
+      return;
+    }
+
+    if (entry.hash !== hash) {
+      entry.hash = hash;
+      entry.downloadedAt = new Date().toISOString();
+      entry.originalName = originalName;
+      this.dirty = true;
+    }
+
+    const existing = entry.pools[pool];
+    if (!existing || existing.mapId !== mapId || existing.qmMapId !== qmMapId || existing.gameMode !== gameMode) {
+      entry.pools[pool] = { mapId, qmMapId, gameMode };
+      this.dirty = true;
+    }
+  }
+
+  /**
+   * Remove a pool membership from a file.
+   * @returns the number of pools the file still belongs to (the entry is removed when 0)
+   */
+  removeMembership(filename: string, pool: string): number {
+    const maps = this.requireLoaded().maps;
+    const key = toKey(filename);
+    const entry = maps[key];
+    if (!entry) {
+      return 0;
+    }
+
+    if (pool in entry.pools) {
+      delete entry.pools[pool];
+      this.dirty = true;
+    }
+
+    const remaining = Object.keys(entry.pools).length;
+    if (remaining === 0) {
+      delete maps[key];
+      this.dirty = true;
+    }
+    return remaining;
+  }
+
+  /** Remove an entry entirely */
+  removeEntry(filename: string): void {
+    const maps = this.requireLoaded().maps;
+    const key = toKey(filename);
+    if (key in maps) {
+      delete maps[key];
+      this.dirty = true;
+    }
+  }
+
+  /** Record that a pool has been fully synced, so mpmaps-updater manages its GameMode */
+  markPoolSynced(pool: string, gameMode: string): void {
+    const synced = this.requireLoaded().syncedPools;
+    if (synced[pool]?.gameMode !== gameMode) {
+      synced[pool] = { gameMode };
+      this.dirty = true;
+    }
+  }
+
   getMetadataPath(): string {
     return this.metadataPath;
   }
 
-  /**
-   * Create empty metadata structure
-   */
+  private requireLoaded(): LadderMapsMetadataFile {
+    if (!this.metadata) {
+      throw new Error('Metadata not loaded. Call load() first.');
+    }
+    return this.metadata;
+  }
+
+  private migrate(raw: any): LadderMapsMetadataFile {
+    if (raw?.version === '2.0') {
+      raw.syncedPools ??= {};
+      raw.maps ??= {};
+      return raw as LadderMapsMetadataFile;
+    }
+
+    // v1: one pool per entry. Pools that appear in v1 entries were synced by the tool.
+    const migrated: LadderMapsMetadataFile = {
+      version: '2.0',
+      lastSync: raw?.lastSync ?? new Date().toISOString(),
+      syncedPools: {},
+      maps: {},
+    };
+
+    for (const [key, legacy] of Object.entries<LegacyLadderMapMetadataV1>(raw?.maps ?? {})) {
+      migrated.maps[key] = {
+        hash: legacy.hash,
+        pools: { [legacy.ladder]: { mapId: legacy.mapId, gameMode: legacy.gameMode } },
+        downloadedAt: legacy.downloadedAt,
+        originalName: legacy.originalName,
+      };
+      migrated.syncedPools[legacy.ladder] = { gameMode: legacy.gameMode };
+    }
+
+    this.dirty = true;
+    console.log(`  Migrated ladder maps metadata from v${raw?.version ?? '?'} to v2.0`);
+    return migrated;
+  }
+
   private createEmptyMetadata(): LadderMapsMetadataFile {
     return {
-      version: '1.0',
+      version: '2.0',
       lastSync: new Date().toISOString(),
+      syncedPools: {},
       maps: {},
     };
   }
+}
+
+function toKey(filename: string): string {
+  return filename.replace(/\.map$/i, '');
+}
+
+function sortKeys<T>(obj: Record<string, T>): Record<string, T> {
+  return Object.fromEntries(Object.entries(obj).sort(([a], [b]) => a.localeCompare(b)));
 }

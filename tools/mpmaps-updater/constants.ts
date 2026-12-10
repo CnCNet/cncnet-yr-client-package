@@ -42,6 +42,15 @@ export function createConstants(workingDir: string) {
             'TeamStartMapping.*',
         ],
         maxWaypoints: 8,
+        // MPMaps.ini key of the directory whose top-level maps ladder-maps-sync manages
+        // (ladder-maps-sync config: settings.mapsDirectory)
+        ladderMapsDirKey: `Maps\\Yuri's Revenge`,
+        // Map files (RA2 era) declare GameModes the client doesn't have. Lowercase name -> client GameMode.
+        // ('standard' -> 'Battle' is applied separately.) Other unknown GameModes of ladder maps are dropped.
+        gameModeNames: {
+            meatgrind: 'Meat Grinder',
+            navalwar: 'Naval War',
+        } as Record<string, string>,
         updateExecSections: {
             deleteFile: 'Delete',
             deleteFolder: 'DeleteFolder',

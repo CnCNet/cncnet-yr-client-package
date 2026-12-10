@@ -1,470 +1,928 @@
-import { readdir, readFile, unlink, mkdir } from 'fs/promises';
-import { join, dirname } from 'path';
+import { readdir, readFile, unlink, writeFile } from 'fs/promises';
+import { join } from 'path';
 import { existsSync } from 'fs';
 import { parse as parseIni } from 'js-ini';
 import { execSync } from 'child_process';
 import type { LadderMap } from '../interface/ladder-map.interface.js';
-import type { LocalMapFile } from '../interface/local-map-file.interface.js';
-import type { SyncResult } from '../interface/sync-result.interface.js';
+import type { SyncAction, SyncResult } from '../interface/sync-result.interface.js';
 import type { LadderPoolConfig, LadderMapsConfig } from '../interface/config.interface.js';
 import { LadderApiService } from './ladder-api.service.js';
 import { MapDownloadService } from './map-download.service.js';
 import { MapHashService } from './map-hash.service.js';
-import { MapExtractionService } from './map-extraction.service.js';
+import { MapExtractionService, type PreparedMap } from './map-extraction.service.js';
 import { ConfigService } from './config.service.js';
 import { LadderMapsMetadataService } from './ladder-maps-metadata.service.js';
+import { GitAttributesService } from './git-attributes.service.js';
+import { REPO_ROOT, TOOLS_DIR } from '../paths.js';
+
+/** Line-ending handling of the ladder map files (phase 5), for the summary and the report */
+export interface LineEndingsResult {
+  /** Files (without .map) stored byte-exact through a -text rule in .gitattributes */
+  byteExact: string[];
+  /** Files newly given a -text rule by this run */
+  added: string[];
+  /** Files whose -text rule was removed by this run */
+  removed: string[];
+  /** Files whose working copy was rewritten with the original line endings (no download needed) */
+  rewritten: string[];
+  /** Tracked files whose content matches neither their metadata hash nor any line-ending form of it */
+  mismatched: string[];
+}
+
+/** Work left for phase 2 (downloads) after phase 1 (matching) */
+interface PendingMap {
+  pool: LadderPoolConfig;
+  map: LadderMap;
+  /** 'update' rewrites `file` in place; 'new' installs a new file */
+  kind: 'update' | 'new';
+  /** update: file to rewrite. new: preferred filename (e.g. the pool's old, now missing, file) */
+  file: string | null;
+  /** update: why the file is rewritten (for the log/report) */
+  reason?: string;
+}
+
+interface PoolRun {
+  pool: LadderPoolConfig;
+  maps: LadderMap[];
+  result: SyncResult;
+}
+
+/**
+ * Maps content hashes of top-level .map files to their filenames (without extension).
+ * Each file found on disk is indexed under its raw, LF and CRLF hashes, so it matches the ladder
+ * API's hash whatever line endings git checked it out with.
+ */
+class LocalMapIndex {
+  private readonly byHash = new Map<string, string[]>();
+  /** file -> content fingerprint (see MapHashService.fingerprint) */
+  private readonly fingerprints = new Map<string, string>();
+
+  static async build(mapsDir: string, hashService: MapHashService): Promise<LocalMapIndex> {
+    const index = new LocalMapIndex();
+    const files = (await readdir(mapsDir)).filter((f) => f.toLowerCase().endsWith('.map')).sort();
+    for (const file of files) {
+      const name = file.slice(0, -4);
+      for (const hash of new Set(await hashService.computeHashVariants(join(mapsDir, file)))) {
+        index.add(hash, name);
+      }
+      index.fingerprints.set(name, await hashService.computeFingerprint(join(mapsDir, file)));
+    }
+    return index;
+  }
+
+  /** Files whose content has this hash (in any line-ending form), in filename order */
+  findAll(hash: string): string[] {
+    return this.byHash.get(hash) ?? [];
+  }
+
+  /** Files that are the same playable map (same fingerprint), in filename order */
+  findByFingerprint(fingerprint: string): string[] {
+    return [...this.fingerprints].filter(([, fp]) => fp === fingerprint).map(([file]) => file).sort();
+  }
+
+  /** Groups of two or more files with the same fingerprint */
+  duplicateGroups(): string[][] {
+    const groups = new Map<string, string[]>();
+    for (const [file, fp] of this.fingerprints) {
+      groups.set(fp, [...(groups.get(fp) ?? []), file]);
+    }
+    return [...groups.values()].filter((files) => files.length > 1).map((files) => files.sort());
+  }
+
+  /** Records that the file now holds exactly this content */
+  set(file: string, hash: string, fingerprint: string): void {
+    this.remove(file);
+    this.add(hash, file);
+    this.fingerprints.set(file, fingerprint);
+  }
+
+  remove(file: string): void {
+    this.fingerprints.delete(file);
+    for (const [hash, names] of this.byHash) {
+      const rest = names.filter((name) => name !== file);
+      if (rest.length === 0) {
+        this.byHash.delete(hash);
+      } else if (rest.length !== names.length) {
+        this.byHash.set(hash, rest);
+      }
+    }
+  }
+
+  private add(hash: string, file: string): void {
+    const names = this.byHash.get(hash) ?? [];
+    if (!names.includes(file)) {
+      names.push(file);
+      names.sort();
+    }
+    this.byHash.set(hash, names);
+  }
+}
 
 export class LadderMapsSyncService {
-  private readonly ladderApiService: LadderApiService;
-  private readonly mapDownloadService: MapDownloadService;
-  private readonly mapHashService: MapHashService;
-  private readonly configService: ConfigService;
-  private readonly dryRun: boolean;
+  private readonly ladderApiService = new LadderApiService();
+  private readonly mapDownloadService = new MapDownloadService();
+  private readonly mapHashService = new MapHashService();
+  private readonly configService = new ConfigService();
+  private readonly metadata = new LadderMapsMetadataService();
 
-  constructor(dryRun: boolean = false) {
-    this.ladderApiService = new LadderApiService();
-    this.mapDownloadService = new MapDownloadService(dryRun);
-    this.mapHashService = new MapHashService();
-    this.configService = new ConfigService();
-    this.dryRun = dryRun;
-  }
+  private mapsDir = '';
+  private index!: LocalMapIndex;
+  private extraction!: MapExtractionService;
+  private apiByPool = new Map<string, LadderMap[]>();
+  private readonly deletedFiles = new Set<string>();
+  /** Files installed in this run -> the downloaded map in the temp directory (what a dry run would write) */
+  private readonly installed = new Map<string, string>();
+  private readonly reportedOrphans = new Set<string>();
+  /** GameModes of the pools fetched successfully in this run */
+  private fetchedGameModes = new Set<string>();
+  private mapsDirectory = '';
+  private lineEndings: LineEndingsResult = { byteExact: [], added: [], removed: [], rewritten: [], mismatched: [] };
+
+  constructor(
+    private readonly dryRun: boolean = false,
+    private readonly pruneOrphans: boolean = false
+  ) {}
 
   async syncAllLadders(ladderFilter: string | null = null): Promise<Map<string, SyncResult>> {
     const config = await this.configService.loadConfig();
-    const results = new Map<string, SyncResult>();
+    await this.metadata.load();
 
-    // Initialize metadata service (points to package/ directory)
-    const packageDir = join(process.cwd(), '..', '..', 'package');
-    const metadataService = new LadderMapsMetadataService(packageDir);
-    await metadataService.load();
-
-    let enabledLadders = this.configService.getEnabledLadderPools(config);
-
-    // Filter by ladder name if specified
+    let pools = this.configService.getEnabledLadderPools(config);
     if (ladderFilter) {
-      const filteredLadders = enabledLadders.filter(
-        (pool) => pool.name.toLowerCase() === ladderFilter.toLowerCase()
-      );
-
-      if (filteredLadders.length === 0) {
-        const availableLadders = enabledLadders.map((p) => p.name).join(', ');
+      const filtered = pools.filter((p) => p.name.toLowerCase() === ladderFilter.toLowerCase());
+      if (filtered.length === 0) {
         throw new Error(
-          `Ladder '${ladderFilter}' not found or not enabled. Available ladders: ${availableLadders}`
+          `Ladder '${ladderFilter}' not found or not enabled. Available ladders: ${pools.map((p) => p.name).join(', ')}`
         );
       }
-
-      enabledLadders = filteredLadders;
+      pools = filtered;
       console.log(`Filtering to specific ladder: ${ladderFilter}\n`);
     }
 
+    this.mapsDirectory = config.settings.mapsDirectory.replace(/\\/g, '/').replace(/\/+$/, '');
+    this.mapsDir = join(REPO_ROOT, this.mapsDirectory);
+    if (!existsSync(this.mapsDir)) {
+      throw new Error(`Maps directory not found: ${this.mapsDir}`);
+    }
+
+    this.extraction = new MapExtractionService(
+      this.mapDownloadService,
+      this.mapHashService,
+      config.settings.mapDatabaseUrl,
+      config.settings.mapImageBaseUrl,
+      join(REPO_ROOT, config.settings.tempDirectory),
+      this.mapsDir,
+      config.settings.download.maxRetries,
+      config.settings.download.retryDelayMs,
+      config.settings.download.timeoutMs,
+      config.settings.imageOptimization,
+      this.dryRun
+    );
+
     console.log('\n=== Ladder Maps Sync ===\n');
-    console.log(`Found ${enabledLadders.length} enabled ladder pool(s)\n`);
+    console.log(`Pools: ${pools.map((p) => `${p.name} (${p.gameMode})`).join(', ')}\n`);
 
-    for (const ladderPool of enabledLadders) {
-      console.log(`\n--- Syncing ladder: ${ladderPool.name} (GameMode: ${ladderPool.gameMode}) ---`);
-      const result = await this.syncLadder(ladderPool, config, metadataService);
-      results.set(ladderPool.name, result);
+    // Fetch every selected pool up front: shared files need the other pools' hashes.
+    const runs: PoolRun[] = [];
+    for (const pool of pools) {
+      const result = emptyResult();
+      runs.push({ pool, maps: [], result });
+      console.log(`--- Fetching ${pool.name} ---`);
+      try {
+        const maps = await this.ladderApiService.fetchLadderMaps(
+          pool.apiEndpoint,
+          config.settings.download.maxRetries,
+          config.settings.download.retryDelayMs,
+          config.settings.download.timeoutMs
+        );
+        if (maps.length === 0) {
+          // Treating this as an empty pool would delete or untrack every map in it.
+          throw new Error(`API returned 0 maps for ${pool.name}; refusing to sync this pool`);
+        }
+        runs[runs.length - 1].maps = maps;
+        result.totalMapsInLadder = maps.length;
+        this.apiByPool.set(pool.name, maps);
+      } catch (error) {
+        result.errors.push(toError(error));
+        console.error(`  [ERROR] ${toError(error).message}`);
+      }
+    }
+    const fetched = runs.filter((r) => r.result.errors.length === 0);
+    this.fetchedGameModes = new Set(fetched.map((r) => r.pool.gameMode));
 
-      this.printSyncResult(ladderPool.name, result);
+    console.log('\n--- Indexing local maps ---');
+    this.index = await LocalMapIndex.build(this.mapsDir, this.mapHashService);
+
+    // Phase 1: match API maps to local files (up to date / adopt / share), decide updates.
+    const pending: PendingMap[] = [];
+    for (const run of fetched) {
+      console.log(`\n--- Matching ${run.pool.name} ---`);
+      for (const map of run.maps) {
+        const next = await this.matchMap(run, map);
+        if (next) {
+          pending.push(next);
+        }
+      }
     }
 
-    // Save metadata after all ladders are synced
-    if (!this.dryRun) {
-      console.log('\n--- Saving ladder maps metadata ---');
-      await metadataService.save();
-      console.log(`  Metadata saved to: ${metadataService.getMetadataPath()}`);
+    // Phase 2: downloads (after every pool had a chance to adopt existing files).
+    for (const run of fetched) {
+      const work = pending.filter((p) => p.pool === run.pool);
+      if (work.length > 0) {
+        console.log(`\n--- Downloading ${run.pool.name} (${work.length}) ---`);
+      }
+      for (const item of work) {
+        await this.installMap(run, item);
+      }
     }
 
-    // Run MPMaps updater once after all ladders are synced
-    if (!this.dryRun) {
-      console.log('\n--- Running MPMaps updater ---');
-      await this.runMpMapsUpdater();
+    // Phase 3: maps that left a pool.
+    for (const run of fetched) {
+      console.log(`\n--- Checking removed maps: ${run.pool.name} ---`);
+      await this.removeLeftMaps(run);
+    }
+
+    // Phase 4: MPMaps.ini listings that mpmaps-updater will drop, and orphaned old copies.
+    const mpMapsIni = await this.loadMpMapsIni(join(REPO_ROOT, config.settings.mpMapsIniPath));
+    const mapsKeyPrefix = config.settings.mapsDirectory.replace(/^package[\\/]/, '').replace(/\//g, '\\') + '\\';
+    for (const run of fetched) {
+      await this.findStaleListings(run, mpMapsIni, mapsKeyPrefix);
+    }
+    this.findDuplicates(fetched);
+
+    // Phase 5: keep LF / mixed line ending maps byte-exact in git.
+    console.log('\n--- Line endings ---');
+    await this.syncLineEndings();
+
+    for (const run of fetched) {
+      if (run.result.failedDownloads.length === 0) {
+        this.metadata.markPoolSynced(run.pool.name, run.pool.gameMode);
+      }
+    }
+
+    const results = new Map(runs.map((r) => [r.pool.name, r.result]));
+    for (const run of runs) {
+      this.printSyncResult(run.pool.name, run.result);
+    }
+
+    if (this.dryRun) {
+      console.log('\n--- Metadata / MPMaps updater ---');
+      console.log('  [DRY RUN] Would save metadata and run: npm run mpmaps-updater');
     } else {
-      console.log('\n--- MPMaps updater ---');
-      console.log('  [DRY RUN] Would run: npm run mpmaps-updater');
+      console.log('\n--- Saving ladder maps metadata ---');
+      const written = await this.metadata.save();
+      console.log(written ? `  Metadata saved to: ${this.metadata.getMetadataPath()}` : '  Metadata unchanged');
+
+      console.log('\n--- Running MPMaps updater ---');
+      this.runMpMapsUpdater();
     }
 
     console.log('\n=== Sync Complete ===\n');
-
     return results;
   }
 
-  private async syncLadder(
-    ladderPool: LadderPoolConfig,
-    config: LadderMapsConfig,
-    metadataService: LadderMapsMetadataService
-  ): Promise<SyncResult> {
-    const result: SyncResult = {
-      totalMapsInLadder: 0,
-      existingMaps: 0,
-      downloadedMaps: 0,
-      updatedMaps: 0,
-      deletedMaps: 0,
-      failedDownloads: [],
-      errors: [],
-    };
+  /** Phase 1 for one API map. Returns pending download work, or null when resolved. */
+  private async matchMap(run: PoolRun, map: LadderMap): Promise<PendingMap | null> {
+    const { pool, result } = run;
+    const mapId = map.map.id;
+    const currentFile = this.metadata.findByPoolMapId(pool.name, mapId);
 
-    try {
-      // 1. Fetch ladder maps from API
-      console.log(`  Fetching maps from API...`);
-      const ladderMaps = await this.ladderApiService.fetchLadderMaps(
-        ladderPool.apiEndpoint,
-        config.settings.download.maxRetries,
-        config.settings.download.retryDelayMs,
-        config.settings.download.timeoutMs
-      );
-      result.totalMapsInLadder = ladderMaps.length;
+    if (currentFile) {
+      const path = this.mapPath(currentFile);
+      const fileExists = existsSync(path);
 
-      // 2. Get local map files
-      const mapsDir = join(process.cwd(), '..', '..', config.settings.mapsDirectory);
-      const localMaps = await this.getLocalMapFiles(mapsDir);
+      const entry = this.metadata.get(currentFile)!;
 
-      // 3. Load MPMaps.ini and get maps for this game mode
-      const mpMapsIniPath = join(process.cwd(), '..', '..', config.settings.mpMapsIniPath);
-      const mpMapsIni = await this.loadMPMapsIni(mpMapsIniPath);
-      const ladderManagedMaps = this.getMapsForGameMode(mpMapsIni, ladderPool.gameMode);
+      // The entry's hash is the exact file the ladder serves. A file shared by several pools can only
+      // hold one of them, so a pool whose hash differs (even only in line endings) is not up to date.
+      if (entry.hash === map.hash && fileExists && (await this.mapHashService.matchesHash(path, map.hash))) {
+        if (await this.mergeIntoSharedFile(run, map, currentFile)) {
+          return null;
+        }
+        this.metadata.addMembership(currentFile, pool.name, mapId, map.id, pool.gameMode, map.hash, map.map.name, false);
+        result.existingMaps++;
+        return null;
+      }
 
-      console.log(`  Found ${Object.keys(ladderManagedMaps).length} existing ${ladderPool.gameMode} maps`);
-
-      // Create map extraction service
-      const tempDir = join(process.cwd(), '..', '..', config.settings.tempDirectory);
-      const mapExtractionService = new MapExtractionService(
-        this.mapDownloadService,
-        this.mapHashService,
-        config.settings.mapDatabaseUrl,
-        config.settings.mapImageBaseUrl,
-        tempDir,
-        mapsDir,
-        config.settings.download.maxRetries,
-        config.settings.download.retryDelayMs,
-        config.settings.download.timeoutMs,
-        config.settings.imageOptimization,
-        this.dryRun
+      const otherPools = Object.keys(entry.pools).filter((p) => p !== pool.name);
+      const othersAgree = otherPools.every(
+        (p) => this.apiByPool.get(p)?.find((m) => m.map.id === entry.pools[p].mapId)?.hash === map.hash
       );
 
-      // Create set of ladder map hashes for quick lookup
-      const ladderMapHashes = new Set(ladderMaps.map((m) => m.hash));
-
-      // 4. Process each ladder map
-      console.log(`  Processing ${ladderMaps.length} ladder maps...`);
-      for (const ladderMap of ladderMaps) {
-        // Find existing map by mapId in metadata (stable identifier)
-        const existingFilename = await metadataService.findMapByMapId(ladderMap.map.id);
-        let localMap: LocalMapFile | null = null;
-
-        if (existingFilename) {
-          // Find the local file
-          localMap = localMaps.find(m => m.filename === `${existingFilename}.map`) || null;
-          if (localMap && !localMap.hash) {
-            // Compute hash if not already computed
-            try {
-              localMap.hash = await this.mapHashService.computeFileHash(localMap.fullPath);
-            } catch {
-              localMap = null; // Treat as non-existent if we can't read it
-            }
-          }
-        }
-
-        if (localMap && localMap.hash === ladderMap.hash) {
-          // Map exists and hash matches - up to date
-          // Still track it in metadata so mpmaps-updater knows it's a ladder map
-          if (!this.dryRun) {
-            await metadataService.addOrUpdateMap(
-              localMap.filename.replace('.map', ''),
-              ladderMap.hash,
-              ladderMap.map.id,
-              ladderPool.gameMode,
-              ladderPool.name,
-              ladderMap.map.name
-            );
-          }
-          result.existingMaps++;
-        } else if (localMap && localMap.hash !== ladderMap.hash) {
-          // Hash mismatch - map was updated
-          const logPrefix = this.dryRun ? '[DRY RUN] Would update' : '[UPDATE]';
-          console.log(
-            `  ${logPrefix} ${ladderMap.map.name} (${localMap.hash?.substring(0, 8)}... -> ${ladderMap.hash.substring(0, 8)}...)`
-          );
-          try {
-            // Download and verify new map first before deleting old one
-            const finalFileName = await mapExtractionService.extractAndNameMap(
-              ladderMap.hash,
-              ladderMap.map.name,
-              ladderMap.map.image_hash,
-              ladderPool
-            );
-
-            // Only delete old map after successful download
-            if (!this.dryRun) {
-              await this.deleteMapFiles(localMap);
-              // Remove old metadata entry (will be replaced with new one below)
-              await metadataService.removeMap(localMap.filename);
-            }
-
-            // Track metadata for this ladder map
-            if (!this.dryRun) {
-              await metadataService.addOrUpdateMap(
-                finalFileName,
-                ladderMap.hash,
-                ladderMap.map.id,
-                ladderPool.gameMode,
-                ladderPool.name,
-                ladderMap.map.name
-              );
-            }
-
-            result.updatedMaps++;
-          } catch (error) {
-            if (!this.dryRun) {
-              result.failedDownloads.push({
-                hash: ladderMap.hash,
-                mapName: ladderMap.map.name,
-                error: error instanceof Error ? error.message : String(error),
-              });
-            }
-          }
-        } else {
-          // Map doesn't exist - download it
-          const logPrefix = this.dryRun ? '[DRY RUN] Would download' : '[NEW]';
-          console.log(`  ${logPrefix} ${ladderMap.map.name} (${ladderMap.hash.substring(0, 8)}...)`);
-          try {
-            const finalFileName = await mapExtractionService.extractAndNameMap(
-              ladderMap.hash,
-              ladderMap.map.name,
-              ladderMap.map.image_hash,
-              ladderPool
-            );
-
-            // Track metadata for this ladder map
-            if (!this.dryRun) {
-              await metadataService.addOrUpdateMap(
-                finalFileName,
-                ladderMap.hash,
-                ladderMap.map.id,
-                ladderPool.gameMode,
-                ladderPool.name,
-                ladderMap.map.name
-              );
-            }
-
-            result.downloadedMaps++;
-          } catch (error) {
-            if (!this.dryRun) {
-              result.failedDownloads.push({
-                hash: ladderMap.hash,
-                mapName: ladderMap.map.name,
-                error: error instanceof Error ? error.message : String(error),
-              });
-            }
-          }
-        }
+      if (fileExists && othersAgree) {
+        return { pool, map, kind: 'update', file: currentFile };
       }
 
-      // 5. Detect and remove maps that are no longer in the ladder pool
-      console.log(`  Checking for removed maps...`);
-      for (const localMap of localMaps) {
-        // Compute hash if not already computed
-        if (!localMap.hash) {
-          try {
-            localMap.hash = await this.mapHashService.computeFileHash(localMap.fullPath);
-          } catch {
-            continue; // Skip if we can't read the file
-          }
-        }
-
-        // Check if this map's hash is in the ladder
-        if (!ladderMapHashes.has(localMap.hash)) {
-          // Only delete maps that are explicitly tracked in ladder metadata for this ladder pool
-          const mapFilename = localMap.filename.replace('.map', '');
-          const mapMetadata = await metadataService.getMapMetadata(mapFilename);
-
-          // Check if this map belongs to this ladder pool and is tracked in metadata
-          const belongsToLadder = mapMetadata && mapMetadata.ladder === ladderPool.name;
-
-          if (belongsToLadder) {
-            const logPrefix = this.dryRun ? '[DRY RUN] Would delete' : '[DELETE]';
-            console.log(`  ${logPrefix} ${localMap.filename} (removed from ladder)`);
-            if (!this.dryRun) {
-              await this.deleteMapFiles(localMap);
-              // Remove from metadata
-              await metadataService.removeMap(localMap.filename);
-            }
-            result.deletedMaps++;
-          }
-        }
-      }
-    } catch (error) {
-      result.errors.push(error as Error);
-      console.error(`  [ERROR] Sync failed:`, error instanceof Error ? error.message : String(error));
-    }
-
-    return result;
-  }
-
-  private async getLocalMapFiles(mapsDir: string): Promise<LocalMapFile[]> {
-    if (!existsSync(mapsDir)) {
-      return [];
-    }
-
-    const files = await readdir(mapsDir);
-    return files
-      .filter((f) => f.endsWith('.map'))
-      .map((filename) => ({
-        filename,
-        fullPath: join(mapsDir, filename),
-        exists: true,
-      }));
-  }
-
-  private async findLocalMapByHash(
-    hash: string,
-    localMaps: LocalMapFile[],
-    hashService: MapHashService
-  ): Promise<LocalMapFile | null> {
-    // First try filename-based check
-    const byFilename = localMaps.find((m) => m.filename.includes(hash));
-    if (byFilename) {
-      byFilename.hash = hash;
-      return byFilename;
-    }
-
-    // Fall back to content-based hash computation
-    for (const localMap of localMaps) {
-      try {
-        const computedHash = await hashService.computeFileHash(localMap.fullPath);
-        localMap.hash = computedHash;
-        if (computedHash === hash) {
-          return localMap;
-        }
-      } catch {
-        continue;
-      }
-    }
-
-    return null;
-  }
-
-  private async loadMPMapsIni(mpMapsIniPath: string): Promise<any> {
-    if (!existsSync(mpMapsIniPath)) {
-      return {};
-    }
-
-    const iniContent = await readFile(mpMapsIniPath, 'utf-8');
-    return parseIni(iniContent);
-  }
-
-  private getMapsForGameMode(mpMapsIni: any, gameMode: string): Record<string, any> {
-    const maps: Record<string, any> = {};
-
-    for (const [key, section] of Object.entries(mpMapsIni)) {
-      // Skip non-map sections
-      if (
-        key === 'MultiMaps' ||
-        key === 'GameModes' ||
-        key.includes('Forced') ||
-        typeof section !== 'object' ||
-        section === null
-      ) {
-        continue;
-      }
-
-      // Check if this map belongs to the target game mode
-      const gameModes = (section as any).GameModes as string | undefined;
-      if (gameModes) {
-        // Split on commas and compare trimmed tokens for exact equality
-        const gameModeList = gameModes.split(',').map(gm => gm.trim());
-        if (gameModeList.includes(gameMode)) {
-          maps[key] = section;
-        }
-      }
-    }
-
-    return maps;
-  }
-
-  private async deleteMapFiles(localMap: LocalMapFile): Promise<void> {
-    const basePath = localMap.fullPath.replace('.map', '');
-
-    // Delete .map file
-    if (existsSync(localMap.fullPath)) {
-      await unlink(localMap.fullPath);
-    }
-
-    // Delete .png file if it exists
-    const imagePath = `${basePath}.png`;
-    if (existsSync(imagePath)) {
-      await unlink(imagePath);
-    }
-  }
-
-  private async runMpMapsUpdater(): Promise<void> {
-    try {
-      console.log(`  Running npm run mpmaps-updater from tools directory...`);
-
-      // Run from the tools directory (parent of ladder-maps-sync)
-      execSync('npm run mpmaps-updater', {
-        cwd: join(process.cwd(), '..'),
-        stdio: 'inherit',
+      // The file is gone, or other pools still need its current content: stop using it for this pool.
+      this.metadata.removeMembership(currentFile, pool.name);
+      this.log(run, {
+        type: 'detach',
+        pool: pool.name,
+        mapName: map.map.name,
+        file: `${currentFile}.map`,
+        detail: fileExists ? `still used by ${otherPools.join(', ')} with different content` : 'file missing on disk',
       });
 
-      console.log(`  MPMaps.ini updated successfully`);
-    } catch (error) {
-      console.error(
-        `  [ERROR] Failed to run MPMaps updater:`,
-        error instanceof Error ? error.message : String(error)
-      );
-      throw error;
-    }
-  }
-
-  private matchesLadderPattern(filename: string, ladderPool: LadderPoolConfig): boolean {
-    // Remove .map extension
-    const baseName = filename.replace('.map', '');
-
-    // Check if the filename matches the ladder's pattern
-    const pattern = ladderPool.fileNamePattern;
-
-    // For patterns with {players}_{mapname}
-    if (pattern.includes('{players}')) {
-      // Match: <number>_<anything>
-      return /^\d+_.+/.test(baseName);
-    }
-
-    // For blitz patterns
-    if (pattern.startsWith('blitz_')) {
-      if (pattern.endsWith('_2v2')) {
-        // Match: blitz_<anything>_2v2
-        return /^blitz_.+_2v2$/.test(baseName);
-      } else {
-        // Match: blitz_<anything> but NOT ending in _2v2
-        return /^blitz_.+/.test(baseName) && !baseName.endsWith('_2v2');
+      if (!fileExists && otherPools.length === 0) {
+        return this.adoptOrQueue(run, map, currentFile);
       }
     }
 
-    return false;
+    // Content already on disk (shared with another pool, or an untracked copy): no download needed.
+    if (this.findUsableFile(map.hash)) {
+      return this.adoptOrQueue(run, map, null);
+    }
+
+    // A new map ID in a pool entry we track: admins swapped the entry to a new version of the map.
+    // Rewrite the old version's file in place, unless another pool still needs its content.
+    const slotFile = this.metadata.findByPoolQmMapId(pool.name, map.id);
+    const slotEntry = slotFile ? this.metadata.get(slotFile) : null;
+    if (slotFile && slotEntry && existsSync(this.mapPath(slotFile)) && this.isLeavingAllPools(slotEntry)) {
+      const oldId = slotEntry.pools[pool.name].mapId;
+      return {
+        pool,
+        map,
+        kind: 'update',
+        file: slotFile,
+        reason: `new version in pool entry ${map.id} (map ID ${oldId} -> ${mapId}), filename kept`,
+      };
+    }
+
+    return this.adoptOrQueue(run, map, null);
+  }
+
+  /**
+   * Two tracked files with exactly the same hash are the same bytes, so one file can serve every pool
+   * (e.g. Blitz and Blitz 2v2 listing the same map under two map IDs). Moves this pool's membership
+   * to the first such file in filename order, and deletes `currentFile` if no pool uses it any more.
+   * @returns true if the membership was moved
+   */
+  private async mergeIntoSharedFile(run: PoolRun, map: LadderMap, currentFile: string): Promise<boolean> {
+    const { pool, result } = run;
+    const shared = this.index
+      .findAll(map.hash)
+      .find((file) => !this.deletedFiles.has(file) && this.metadata.get(file)?.hash === map.hash && existsSync(this.mapPath(file)));
+    if (!shared || shared === currentFile) {
+      return false;
+    }
+
+    const remaining = this.metadata.removeMembership(currentFile, pool.name);
+    this.metadata.addMembership(shared, pool.name, map.map.id, map.id, pool.gameMode, map.hash, map.map.name, false);
+    const otherPools = Object.keys(this.metadata.get(shared)!.pools).filter((p) => p !== pool.name);
+    this.log(run, {
+      type: 'share',
+      pool: pool.name,
+      mapName: map.map.name,
+      file: `${shared}.map`,
+      detail: `identical to ${currentFile}.map; one file now serves ${[...otherPools, pool.name].join(', ')}`,
+    });
+    result.adoptedMaps++;
+
+    if (remaining === 0) {
+      if (!this.dryRun) {
+        await this.deleteMapFiles(currentFile);
+      }
+      this.deletedFiles.add(currentFile);
+      this.index.remove(currentFile);
+      this.log(run, {
+        type: 'delete',
+        pool: pool.name,
+        mapName: map.map.name,
+        file: `${currentFile}.map`,
+        detail: `identical copy of ${shared}.map`,
+      });
+      result.deletedMaps++;
+    }
+    return true;
+  }
+
+  /**
+   * A local file that can serve this hash: a tracked file whose hash is exactly this one (shared with
+   * another pool), otherwise an untracked file with this content in any line-ending form (adopted;
+   * phase 5 restores the original line endings). A tracked file with the same content but a
+   * different hash can't be shared: it must keep the bytes its own pools' hash describes.
+   */
+  private findUsableFile(hash: string): string | null {
+    const files = this.index.findAll(hash);
+    return (
+      files.find((file) => this.metadata.get(file)?.hash === hash) ??
+      files.find((file) => !this.metadata.get(file)) ??
+      null
+    );
+  }
+
+  /** Use an existing local file with identical content, otherwise queue a download. */
+  private adoptOrQueue(run: PoolRun, map: LadderMap, preferredFile: string | null): PendingMap | null {
+    const { pool, result } = run;
+    const localFile = this.findUsableFile(map.hash);
+
+    if (localFile) {
+      const tracked = this.metadata.get(localFile);
+      const otherPools = tracked ? Object.keys(tracked.pools).filter((p) => p !== pool.name) : [];
+      this.metadata.addMembership(localFile, pool.name, map.map.id, map.id, pool.gameMode, map.hash, map.map.name, !tracked);
+      this.log(run, {
+        type: tracked ? 'share' : 'adopt',
+        pool: pool.name,
+        mapName: map.map.name,
+        file: `${localFile}.map`,
+        detail: tracked
+          ? `same file as ${otherPools.join(', ') || 'existing entry'}`
+          : 'existing untracked file with identical content',
+      });
+      result.adoptedMaps++;
+      return null;
+    }
+
+    return { pool, map, kind: 'new', file: preferredFile };
+  }
+
+  /** Phase 2 for one queued map. */
+  private async installMap(run: PoolRun, item: PendingMap): Promise<void> {
+    const { pool, result } = run;
+    const { map } = item;
+
+    // Another pool may have written this exact content earlier in phase 2 (maps shared by RA2 and YR).
+    const alreadyWritten = this.findUsableFile(map.hash);
+    if (alreadyWritten && (item.kind === 'new' || alreadyWritten === item.file)) {
+      this.adoptOrQueue(run, map, null);
+      return;
+    }
+
+    try {
+      const prepared = await this.extraction.prepare(map.hash, map.map.name, pool);
+
+      if (item.kind === 'update') {
+        const file = item.file!;
+        await this.writeMap(prepared, file, map);
+        this.metadata.addMembership(file, pool.name, map.map.id, map.id, pool.gameMode, map.hash, map.map.name, false);
+        this.log(run, {
+          type: 'update',
+          pool: pool.name,
+          mapName: map.map.name,
+          file: `${file}.map`,
+          detail: item.reason ?? 'content changed, filename kept',
+        });
+        result.updatedMaps++;
+        return;
+      }
+
+      // The same playable map may already be on disk under another name with a different exact hash
+      // (e.g. a stock map whose [Basic] Name differs). Installing it again would list the map twice.
+      const fingerprint = await this.mapHashService.computeFingerprint(prepared.tempMapFile);
+      const duplicate = this.findDuplicateTarget(fingerprint);
+      if (duplicate) {
+        const owner = this.metadata.get(duplicate);
+        const oldIds = owner ? Object.entries(owner.pools).map(([p, m]) => `${p} ${m.mapId}`).join(', ') : '';
+        await this.writeMap(prepared, duplicate, map, fingerprint, { keepExistingImage: true });
+        this.metadata.addMembership(duplicate, pool.name, map.map.id, map.id, pool.gameMode, map.hash, map.map.name, !owner);
+        this.log(run, {
+          type: owner ? 'update' : 'replace-duplicate',
+          pool: pool.name,
+          mapName: map.map.name,
+          file: `${duplicate}.map`,
+          detail: owner
+            ? `same map as retired ${duplicate}.map (was map ID ${oldIds}, now ${map.map.id}), filename kept`
+            : `same map as untracked ${duplicate}.map (only labels/preview differ); replaced with the ladder file instead of adding a duplicate`,
+        });
+        if (owner) {
+          result.updatedMaps++;
+        } else {
+          result.downloadedMaps++;
+        }
+        return;
+      }
+
+      let target = item.file ?? prepared.generatedName;
+      let type: SyncAction['type'] = 'new';
+      let detail: string | undefined;
+      let preexisting = false;
+
+      if (this.mapExists(target)) {
+        const owner = this.metadata.get(target);
+        if (!owner) {
+          // Untracked file with the generated name: almost always an older local copy of this map.
+          type = 'replace-untracked';
+          detail = 'overwrote untracked file with the same name (content differed)';
+          preexisting = true;
+        } else if (this.isLeavingAllPools(owner)) {
+          // A new version of a map comes from the API as a new map ID. The old version's file has
+          // the same generated name and no pool wants its content any more: rewrite it in place.
+          // Its old memberships are dropped in phase 3 (or replaced below for this pool).
+          const oldIds = Object.entries(owner.pools).map(([p, m]) => `${p} ${m.mapId}`).join(', ');
+          await this.writeMap(prepared, target, map);
+          this.metadata.addMembership(target, pool.name, map.map.id, map.id, pool.gameMode, map.hash, map.map.name, false);
+          this.log(run, {
+            type: 'update',
+            pool: pool.name,
+            mapName: map.map.name,
+            file: `${target}.map`,
+            detail: `new version (was map ID ${oldIds}, now ${map.map.id}), filename kept`,
+          });
+          result.updatedMaps++;
+          return;
+        } else {
+          const alt = `${target}_${pool.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+          if (this.mapExists(alt) || this.metadata.get(alt)) {
+            throw new Error(`Name collision: ${target}.map and ${alt}.map are both taken by other maps`);
+          }
+          type = 'rename-collision';
+          detail = `${target}.map belongs to ${Object.keys(owner.pools).join(', ')}; used ${alt}.map instead`;
+          target = alt;
+        }
+      }
+
+      await this.writeMap(prepared, target, map);
+      this.metadata.addMembership(target, pool.name, map.map.id, map.id, pool.gameMode, map.hash, map.map.name, preexisting);
+      this.log(run, { type, pool: pool.name, mapName: map.map.name, file: `${target}.map`, detail });
+      result.downloadedMaps++;
+    } catch (error) {
+      const message = toError(error).message;
+      result.failedDownloads.push({ hash: map.hash, mapName: map.map.name, error: message });
+      this.log(run, { type: 'failed', pool: pool.name, mapName: map.map.name, file: item.file ? `${item.file}.map` : null, detail: message });
+    }
+  }
+
+  /** Installs a prepared map as <file>.map (in a dry run only records it) */
+  private async writeMap(
+    prepared: PreparedMap,
+    file: string,
+    map: LadderMap,
+    fingerprint?: string,
+    options: { keepExistingImage?: boolean } = {}
+  ): Promise<void> {
+    const keepImage = options.keepExistingImage && existsSync(join(this.mapsDir, `${file}.png`));
+    await this.extraction.install(prepared, file, keepImage ? null : map.map.image_hash || null);
+    this.installed.set(file, prepared.tempMapFile);
+    this.index.set(file, map.hash, fingerprint ?? (await this.mapHashService.computeFingerprint(prepared.tempMapFile)));
+  }
+
+  /**
+   * A local file that is the same playable map as a download and may take the ladder's file in place:
+   * an untracked file (e.g. a stock map with a different [Basic] Name), or a tracked file no pool
+   * wants any more (an older version). Files still used by a pool must keep their own bytes, so they
+   * are left alone and the pair is reported as a duplicate instead.
+   */
+  private findDuplicateTarget(fingerprint: string): string | null {
+    const candidates = this.index.findByFingerprint(fingerprint).filter((file) => !this.deletedFiles.has(file));
+    return (
+      candidates.find((file) => !this.metadata.get(file)) ??
+      candidates.find((file) => {
+        const entry = this.metadata.get(file);
+        return entry != null && this.isLeavingAllPools(entry);
+      }) ??
+      null
+    );
+  }
+
+  /**
+   * Phase 4b: groups of files that are the same playable map, where at least one file is tracked.
+   * Each group is reported in the first fetched pool that has one of its files.
+   */
+  private findDuplicates(runs: PoolRun[]): void {
+    for (const files of this.index.duplicateGroups()) {
+      const live = files.filter((file) => !this.deletedFiles.has(file));
+      if (live.length < 2) {
+        continue;
+      }
+      const pools: Record<string, string[]> = {};
+      for (const file of live) {
+        pools[`${file}.map`] = Object.keys(this.metadata.get(file)?.pools ?? {});
+      }
+      const run = runs.find((r) => Object.values(pools).some((p) => p.includes(r.pool.name)));
+      if (!run) {
+        continue; // only untracked files: not the sync's business
+      }
+      // 'pools' only when every file is tracked and each holds a different exact hash: then no single
+      // file can serve all pools. Same-hash files can share one file, so the client can fix them.
+      const hashes = live.map((file) => this.metadata.get(file)?.hash);
+      const distinct = hashes.every((hash) => hash !== undefined) && new Set(hashes).size === hashes.length;
+      run.result.duplicates.push({
+        files: live.map((file) => `${file}.map`),
+        pools,
+        kind: distinct ? 'pools' : 'local',
+      });
+    }
+  }
+
+  /** True if <file>.map exists, or was installed earlier in this run (a dry run doesn't write it) */
+  private mapExists(file: string): boolean {
+    return this.installed.has(file) || existsSync(this.mapPath(file));
+  }
+
+  /**
+   * True if none of the file's pools still has the map ID it holds, judged only by pools fetched in
+   * this run. Its content is then no longer needed and the file can take a new version.
+   */
+  private isLeavingAllPools(entry: { pools: Record<string, { mapId: number }> }): boolean {
+    const memberships = Object.entries(entry.pools);
+    return memberships.length > 0 && memberships.every(([poolName, membership]) => {
+      const apiMaps = this.apiByPool.get(poolName);
+      return apiMaps !== undefined && !apiMaps.some((m) => m.map.id === membership.mapId);
+    });
+  }
+
+  /** Phase 3: drop memberships of maps no longer in the pool. */
+  private async removeLeftMaps(run: PoolRun): Promise<void> {
+    const { pool, maps, result } = run;
+    const apiIds = new Set(maps.map((m) => m.map.id));
+
+    // A failed download may be the new version of a map that left the pool (new map ID): removing the
+    // old file now would lose the map. Keep everything until a run downloads all of the pool's maps.
+    if (result.failedDownloads.length > 0) {
+      console.warn(`  [WARN] ${pool.name}: downloads failed, so maps that left the pool are kept until the next successful sync`);
+      return;
+    }
+
+    for (const [file, entry] of this.metadata.entriesForPool(pool.name)) {
+      if (apiIds.has(entry.pools[pool.name].mapId)) {
+        continue;
+      }
+
+      const mapName = entry.originalName ?? file;
+      const remaining = this.metadata.removeMembership(file, pool.name);
+
+      if (remaining > 0) {
+        this.log(run, { type: 'leave', pool: pool.name, mapName, file: `${file}.map`, detail: 'removed from pool; file kept for other pools' });
+      } else if (pool.deleteRemovedMaps) {
+        if (!this.dryRun) {
+          await this.deleteMapFiles(file);
+        }
+        this.deletedFiles.add(file);
+        this.index.remove(file);
+        this.log(run, { type: 'delete', pool: pool.name, mapName, file: `${file}.map`, detail: 'removed from pool' });
+        result.deletedMaps++;
+      } else {
+        this.log(run, {
+          type: 'untrack',
+          pool: pool.name,
+          mapName,
+          file: `${file}.map`,
+          detail: `removed from pool; file kept, '${pool.gameMode}' GameMode will be dropped`,
+        });
+        result.untrackedMaps++;
+      }
+    }
+  }
+
+  /**
+   * staleListings: MPMaps.ini sections with this pool's GameMode that are not in the pool.
+   * orphanFiles: untracked top-level files listed under this pool's GameMode whose GameModes are
+   * all GameModes of pools fetched in this run - typically older copies of ladder maps saved under another name.
+   * mpmaps-updater can't remove their GameMode (they'd have none left), so they stay listed
+   * until pruned with --prune-orphans.
+   */
+  private async findStaleListings(run: PoolRun, mpMapsIni: any, mapsKeyPrefix: string): Promise<void> {
+    const { pool, result } = run;
+    const stale: string[] = [];
+    const orphans: string[] = [];
+
+    for (const [key, section] of Object.entries<any>(mpMapsIni)) {
+      if (typeof section !== 'object' || section === null || typeof section.GameModes !== 'string') {
+        continue;
+      }
+      const modes = section.GameModes.split(',').map((m: string) => m.trim()).filter(Boolean);
+      if (!modes.includes(pool.gameMode)) {
+        continue;
+      }
+      const isTopLevel =
+        key.toLowerCase().startsWith(mapsKeyPrefix.toLowerCase()) && !key.slice(mapsKeyPrefix.length).includes('\\');
+      const file = isTopLevel ? key.slice(mapsKeyPrefix.length) : null;
+      if (file && (this.metadata.get(file)?.pools[pool.name] || this.deletedFiles.has(file))) {
+        continue;
+      }
+      stale.push(key);
+      // Only pools fetched in this run say what is in them: an untracked file listed under the
+      // GameMode of a pool that wasn't fetched (--ladder, or a failed fetch) may be in that pool.
+      if (
+        file &&
+        !this.metadata.get(file) &&
+        !this.reportedOrphans.has(file) &&
+        modes.every((m: string) => this.fetchedGameModes.has(m)) &&
+        existsSync(this.mapPath(file))
+      ) {
+        orphans.push(file);
+        this.reportedOrphans.add(file);
+      }
+    }
+
+    result.staleListings = stale.sort();
+    result.orphanFiles = orphans.sort();
+
+    if (this.pruneOrphans && result.failedDownloads.length > 0 && result.orphanFiles.length > 0) {
+      console.warn(`  [WARN] ${pool.name}: downloads failed, so orphans are not pruned in this run`);
+    } else if (this.pruneOrphans) {
+      for (const file of result.orphanFiles) {
+        if (!this.dryRun) {
+          await this.deleteMapFiles(file);
+        }
+        this.deletedFiles.add(file);
+        this.index.remove(file);
+        this.log(run, { type: 'prune', pool: pool.name, mapName: file, file: `${file}.map`, detail: 'untracked old copy, only listed in this pool' });
+        result.prunedMaps++;
+      }
+    }
+  }
+
+  getLineEndingsResult(): LineEndingsResult {
+    return this.lineEndings;
+  }
+
+  /**
+   * Phase 5. Players get the .map files as git checks them out, and the ladder (and the QM client,
+   * which downloads any ladder map it can't find by hash) identifies maps by the SHA-1 of the
+   * original file. '*.map text eol=crlf' reproduces that only for originals with CRLF line endings.
+   * Every other tracked map gets a -text rule, so git stores and checks it out byte-exact, and its
+   * working copy is put back to the original bytes (a CRLF checkout of an LF original).
+   *
+   * Rules for files that left all pools but still exist are kept, so their stored bytes stay valid.
+   * Only files in pools fetched in this run are checked; the others keep their current rule.
+   */
+  private async syncLineEndings(): Promise<void> {
+    const attributes = new GitAttributesService(join(REPO_ROOT, '.gitattributes'));
+    const previous = await attributes.readByteExactPaths();
+    const toRepoPath = (file: string) => `${this.mapsDirectory}/${file}.map`;
+
+    const byteExact = new Set<string>();
+    const tracked = new Set<string>();
+    for (const [file, entry] of this.metadata.entries()) {
+      tracked.add(toRepoPath(file));
+      // Only files of pools fetched in this run were checked against the API. Others (--ladder, failed
+      // fetch) keep the rule they had.
+      if (!Object.keys(entry.pools).some((pool) => this.apiByPool.has(pool))) {
+        if (previous.has(toRepoPath(file))) {
+          byteExact.add(file);
+        }
+        continue;
+      }
+      // A dry run doesn't write downloaded maps: judge them by the downloaded copy.
+      const path = (this.dryRun && this.installed.get(file)) || this.mapPath(file);
+      if (!existsSync(path)) {
+        continue;
+      }
+
+      const match = await this.mapHashService.matchVariant(path, entry.hash);
+      if (!match) {
+        // Not expected after a sync (a failed download keeps the old content and the old hash).
+        this.lineEndings.mismatched.push(file);
+        console.warn(`  [WARN] ${file}.map does not match its ladder hash ${entry.hash}; line-ending rule left as is`);
+        if (previous.has(toRepoPath(file))) {
+          byteExact.add(file);
+        }
+        continue;
+      }
+      if (match.variant === 'crlf') {
+        continue;
+      }
+
+      byteExact.add(file);
+      if (path === this.mapPath(file) && !(await readFile(path)).equals(match.bytes)) {
+        this.lineEndings.rewritten.push(file);
+        if (!this.dryRun) {
+          await writeFile(path, match.bytes);
+        }
+      }
+    }
+
+    // Untracked files keep their rule while they exist; deleted files lose it.
+    const rules = new Set([...byteExact].map(toRepoPath));
+    for (const path of previous) {
+      if (!tracked.has(path) && existsSync(join(REPO_ROOT, path)) && !this.isDeleted(path)) {
+        rules.add(path);
+      }
+    }
+
+    this.lineEndings.byteExact = [...byteExact].sort();
+    this.lineEndings.added = [...rules].filter((p) => !previous.has(p)).sort();
+    this.lineEndings.removed = [...previous].filter((p) => !rules.has(p)).sort();
+    this.lineEndings.rewritten.sort();
+
+    const prefix = this.dryRun ? '[DRY RUN] ' : '';
+    console.log(`  Byte-exact maps (-text in .gitattributes): ${rules.size}`);
+    for (const path of this.lineEndings.added) {
+      console.log(`  ${prefix}[BYTE-EXACT] ${path}`);
+    }
+    for (const path of this.lineEndings.removed) {
+      console.log(`  ${prefix}[TEXT] ${path} (rule removed)`);
+    }
+    for (const file of this.lineEndings.rewritten) {
+      console.log(`  ${prefix}[RESTORE] ${file}.map: working copy rewritten with the original line endings`);
+    }
+
+    if (!this.dryRun && (await attributes.writeByteExactPaths(rules))) {
+      console.log('  .gitattributes updated');
+    }
+  }
+
+  /** True if the file (repository-relative path) was deleted or pruned in this run */
+  private isDeleted(repoPath: string): boolean {
+    const prefix = `${this.mapsDirectory}/`;
+    return repoPath.startsWith(prefix) && this.deletedFiles.has(repoPath.slice(prefix.length).replace(/\.map$/, ''));
+  }
+
+  private mapPath(file: string): string {
+    return join(this.mapsDir, `${file}.map`);
+  }
+
+  private async loadMpMapsIni(path: string): Promise<any> {
+    if (!existsSync(path)) {
+      return {};
+    }
+    return parseIni(await readFile(path, 'utf-8'));
+  }
+
+  private async deleteMapFiles(file: string): Promise<void> {
+    for (const ext of ['.map', '.png']) {
+      const path = join(this.mapsDir, file + ext);
+      if (existsSync(path)) {
+        await unlink(path);
+      }
+    }
+  }
+
+  private runMpMapsUpdater(): void {
+    // Run tsx directly rather than `npm run`: npm 8 workspaces report exit code 0 even when the
+    // script fails. mpmaps-updater exits non-zero on failure, so execSync throws and fails the sync.
+    execSync('npx tsx index.ts --workingDir ../../package', {
+      cwd: join(TOOLS_DIR, 'mpmaps-updater'),
+      stdio: 'inherit',
+    });
+    console.log('  MPMaps.ini updated successfully');
+  }
+
+  private log(run: PoolRun, action: SyncAction): void {
+    run.result.actions.push(action);
+    const prefix = this.dryRun ? '[DRY RUN] ' : '';
+    const detail = action.detail ? ` - ${action.detail}` : '';
+    const line = `  ${prefix}[${action.type.toUpperCase()}] ${action.mapName} -> ${action.file ?? '?'}${detail}`;
+    if (action.type === 'failed') {
+      console.error(line);
+    } else {
+      console.log(line);
+    }
   }
 
   private printSyncResult(ladderName: string, result: SyncResult): void {
     console.log(`\n  Results for ${ladderName}:`);
     console.log(`    Total in ladder: ${result.totalMapsInLadder}`);
-    console.log(`    Existing (up to date): ${result.existingMaps}`);
+    console.log(`    Up to date: ${result.existingMaps}`);
+    console.log(`    Adopted/shared (no download): ${result.adoptedMaps}`);
     console.log(`    Downloaded (new): ${result.downloadedMaps}`);
-    console.log(`    Updated: ${result.updatedMaps}`);
+    console.log(`    Updated in place: ${result.updatedMaps}`);
     console.log(`    Deleted: ${result.deletedMaps}`);
+    console.log(`    Untracked (file kept): ${result.untrackedMaps}`);
+    console.log(`    Orphans pruned: ${result.prunedMaps}`);
     console.log(`    Failed: ${result.failedDownloads.length}`);
 
-    if (result.failedDownloads.length > 0) {
-      console.log(`\n  Failed downloads:`);
-      for (const failure of result.failedDownloads) {
-        console.log(`    - ${failure.mapName} (${failure.hash.substring(0, 8)}...): ${failure.error}`);
+    for (const failure of result.failedDownloads) {
+      console.log(`    [FAILED] ${failure.mapName} (${failure.hash.substring(0, 8)}...): ${failure.error}`);
+    }
+    for (const error of result.errors) {
+      console.log(`    [ERROR] ${error.message}`);
+    }
+    if (result.staleListings.length > 0) {
+      console.log(`    MPMaps.ini entries listing this GameMode but not in the pool (GameMode removed where the map has other modes):`);
+      for (const key of result.staleListings) {
+        console.log(`      - ${key}`);
       }
     }
-
-    if (result.errors.length > 0) {
-      console.log(`\n  Errors:`);
-      for (const error of result.errors) {
-        console.log(`    - ${error.message}`);
+    for (const group of result.duplicates) {
+      const files = group.files
+        .map((f) => `${f} (${group.pools[f].length ? group.pools[f].join(', ') : 'untracked'})`)
+        .join(' = ');
+      const hint =
+        group.kind === 'pools'
+          ? 'the pools serve different files of the same map; ask the ladder admins to use one file'
+          : 'remove the untracked copy, or move the ladder file onto it';
+      console.warn(`    [DUPLICATE] ${files}: ${hint}`);
+    }
+    if (result.orphanFiles.length > 0 && !this.pruneOrphans) {
+      console.log(`    Orphaned old copies (only listed in this GameMode; delete with --prune-orphans):`);
+      for (const file of result.orphanFiles) {
+        console.log(`      - ${file}.map`);
       }
     }
   }
+}
+
+function emptyResult(): SyncResult {
+  return {
+    totalMapsInLadder: 0,
+    existingMaps: 0,
+    adoptedMaps: 0,
+    downloadedMaps: 0,
+    updatedMaps: 0,
+    deletedMaps: 0,
+    untrackedMaps: 0,
+    prunedMaps: 0,
+    failedDownloads: [],
+    errors: [],
+    staleListings: [],
+    orphanFiles: [],
+    duplicates: [],
+    actions: [],
+  };
+}
+
+function toError(error: unknown): Error {
+  return error instanceof Error ? error : new Error(String(error));
 }
