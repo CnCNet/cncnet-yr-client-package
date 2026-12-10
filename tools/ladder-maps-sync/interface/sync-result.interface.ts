@@ -23,6 +23,12 @@ export interface SyncResult {
    * Usually older copies saved under another name; removed with --prune-orphans.
    */
   orphanFiles: string[];
+  /**
+   * Groups of top-level map files that are the same playable map (same content fingerprint) but
+   * different files, where at least one file is in this pool. Each group is reported once, in the
+   * first pool (in config order) that has one of its files.
+   */
+  duplicates: DuplicateGroup[];
   /** Every non-trivial action, for reports and review */
   actions: SyncAction[];
 }
@@ -33,6 +39,7 @@ export type SyncActionType =
   | 'new'
   | 'replace-untracked'
   | 'rename-collision'
+  | 'replace-duplicate'
   | 'update'
   | 'detach'
   | 'leave'
@@ -53,4 +60,17 @@ export interface DownloadFailure {
   hash: string;
   mapName: string;
   error: string;
+}
+
+export interface DuplicateGroup {
+  /** Filenames (with .map), sorted */
+  files: string[];
+  /** Pools of each tracked file (untracked files have none) */
+  pools: Record<string, string[]>;
+  /**
+   * 'pools': every file is used by a ladder pool with a different hash. The client needs each exact
+   * file, so only the ladder admins can fix it (by using one file in all pools).
+   * 'local': at least one file is untracked. Remove it, or move the ladder file onto it.
+   */
+  kind: 'pools' | 'local';
 }

@@ -54,14 +54,18 @@ interface PoolRun {
  */
 class LocalMapIndex {
   private readonly byHash = new Map<string, string[]>();
+  /** file -> content fingerprint (see MapHashService.fingerprint) */
+  private readonly fingerprints = new Map<string, string>();
 
   static async build(mapsDir: string, hashService: MapHashService): Promise<LocalMapIndex> {
     const index = new LocalMapIndex();
     const files = (await readdir(mapsDir)).filter((f) => f.toLowerCase().endsWith('.map')).sort();
     for (const file of files) {
+      const name = file.slice(0, -4);
       for (const hash of new Set(await hashService.computeHashVariants(join(mapsDir, file)))) {
-        index.add(hash, file.slice(0, -4));
+        index.add(hash, name);
       }
+      index.fingerprints.set(name, await hashService.computeFingerprint(join(mapsDir, file)));
     }
     return index;
   }
@@ -71,13 +75,29 @@ class LocalMapIndex {
     return this.byHash.get(hash) ?? [];
   }
 
+  /** Files that are the same playable map (same fingerprint), in filename order */
+  findByFingerprint(fingerprint: string): string[] {
+    return [...this.fingerprints].filter(([, fp]) => fp === fingerprint).map(([file]) => file).sort();
+  }
+
+  /** Groups of two or more files with the same fingerprint */
+  duplicateGroups(): string[][] {
+    const groups = new Map<string, string[]>();
+    for (const [file, fp] of this.fingerprints) {
+      groups.set(fp, [...(groups.get(fp) ?? []), file]);
+    }
+    return [...groups.values()].filter((files) => files.length > 1).map((files) => files.sort());
+  }
+
   /** Records that the file now holds exactly this content */
-  set(file: string, hash: string): void {
+  set(file: string, hash: string, fingerprint: string): void {
     this.remove(file);
     this.add(hash, file);
+    this.fingerprints.set(file, fingerprint);
   }
 
   remove(file: string): void {
+    this.fingerprints.delete(file);
     for (const [hash, names] of this.byHash) {
       const rest = names.filter((name) => name !== file);
       if (rest.length === 0) {
@@ -228,6 +248,7 @@ export class LadderMapsSyncService {
     for (const run of fetched) {
       await this.findStaleListings(run, mpMapsIni, mapsKeyPrefix);
     }
+    this.findDuplicates(fetched);
 
     // Phase 5: keep LF / mixed line ending maps byte-exact in git.
     console.log('\n--- Line endings ---');
@@ -397,6 +418,32 @@ export class LadderMapsSyncService {
         return;
       }
 
+      // The same playable map may already be on disk under another name with a different exact hash
+      // (e.g. a stock map whose [Basic] Name differs). Installing it again would list the map twice.
+      const fingerprint = await this.mapHashService.computeFingerprint(prepared.tempMapFile);
+      const duplicate = this.findDuplicateTarget(fingerprint);
+      if (duplicate) {
+        const owner = this.metadata.get(duplicate);
+        const oldIds = owner ? Object.entries(owner.pools).map(([p, m]) => `${p} ${m.mapId}`).join(', ') : '';
+        await this.writeMap(prepared, duplicate, map, fingerprint, { keepExistingImage: true });
+        this.metadata.addMembership(duplicate, pool.name, map.map.id, map.id, pool.gameMode, map.hash, map.map.name, !owner);
+        this.log(run, {
+          type: owner ? 'update' : 'replace-duplicate',
+          pool: pool.name,
+          mapName: map.map.name,
+          file: `${duplicate}.map`,
+          detail: owner
+            ? `same map as retired ${duplicate}.map (was map ID ${oldIds}, now ${map.map.id}), filename kept`
+            : `same map as untracked ${duplicate}.map (only labels/preview differ); replaced with the ladder file instead of adding a duplicate`,
+        });
+        if (owner) {
+          result.updatedMaps++;
+        } else {
+          result.downloadedMaps++;
+        }
+        return;
+      }
+
       let target = item.file ?? prepared.generatedName;
       let type: SyncAction['type'] = 'new';
       let detail: string | undefined;
@@ -448,10 +495,61 @@ export class LadderMapsSyncService {
   }
 
   /** Installs a prepared map as <file>.map (in a dry run only records it) */
-  private async writeMap(prepared: PreparedMap, file: string, map: LadderMap): Promise<void> {
-    await this.extraction.install(prepared, file, map.map.image_hash || null);
+  private async writeMap(
+    prepared: PreparedMap,
+    file: string,
+    map: LadderMap,
+    fingerprint?: string,
+    options: { keepExistingImage?: boolean } = {}
+  ): Promise<void> {
+    const keepImage = options.keepExistingImage && existsSync(join(this.mapsDir, `${file}.png`));
+    await this.extraction.install(prepared, file, keepImage ? null : map.map.image_hash || null);
     this.installed.set(file, prepared.tempMapFile);
-    this.index.set(file, map.hash);
+    this.index.set(file, map.hash, fingerprint ?? (await this.mapHashService.computeFingerprint(prepared.tempMapFile)));
+  }
+
+  /**
+   * A local file that is the same playable map as a download and may take the ladder's file in place:
+   * an untracked file (e.g. a stock map with a different [Basic] Name), or a tracked file no pool
+   * wants any more (an older version). Files still used by a pool must keep their own bytes, so they
+   * are left alone and the pair is reported as a duplicate instead.
+   */
+  private findDuplicateTarget(fingerprint: string): string | null {
+    const candidates = this.index.findByFingerprint(fingerprint).filter((file) => !this.deletedFiles.has(file));
+    return (
+      candidates.find((file) => !this.metadata.get(file)) ??
+      candidates.find((file) => {
+        const entry = this.metadata.get(file);
+        return entry != null && this.isLeavingAllPools(entry);
+      }) ??
+      null
+    );
+  }
+
+  /**
+   * Phase 4b: groups of files that are the same playable map, where at least one file is tracked.
+   * Each group is reported in the first fetched pool that has one of its files.
+   */
+  private findDuplicates(runs: PoolRun[]): void {
+    for (const files of this.index.duplicateGroups()) {
+      const live = files.filter((file) => !this.deletedFiles.has(file));
+      if (live.length < 2) {
+        continue;
+      }
+      const pools: Record<string, string[]> = {};
+      for (const file of live) {
+        pools[`${file}.map`] = Object.keys(this.metadata.get(file)?.pools ?? {});
+      }
+      const run = runs.find((r) => Object.values(pools).some((p) => p.includes(r.pool.name)));
+      if (!run) {
+        continue; // only untracked files: not the sync's business
+      }
+      run.result.duplicates.push({
+        files: live.map((file) => `${file}.map`),
+        pools,
+        kind: Object.values(pools).every((p) => p.length > 0) ? 'pools' : 'local',
+      });
+    }
   }
 
   /** True if <file>.map exists, or was installed earlier in this run (a dry run doesn't write it) */
@@ -735,6 +833,16 @@ export class LadderMapsSyncService {
         console.log(`      - ${key}`);
       }
     }
+    for (const group of result.duplicates) {
+      const files = group.files
+        .map((f) => `${f} (${group.pools[f].length ? group.pools[f].join(', ') : 'untracked'})`)
+        .join(' = ');
+      const hint =
+        group.kind === 'pools'
+          ? 'the pools serve different files of the same map; ask the ladder admins to use one file'
+          : 'remove the untracked copy, or move the ladder file onto it';
+      console.warn(`    [DUPLICATE] ${files}: ${hint}`);
+    }
     if (result.orphanFiles.length > 0 && !this.pruneOrphans) {
       console.log(`    Orphaned old copies (only listed in this GameMode; delete with --prune-orphans):`);
       for (const file of result.orphanFiles) {
@@ -758,6 +866,7 @@ function emptyResult(): SyncResult {
     errors: [],
     staleListings: [],
     orphanFiles: [],
+    duplicates: [],
     actions: [],
   };
 }

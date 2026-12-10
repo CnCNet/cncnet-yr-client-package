@@ -66,7 +66,7 @@ async function main() {
       console.log(
         `${name}: total=${r.totalMapsInLadder} upToDate=${r.existingMaps} adopted=${r.adoptedMaps} ` +
           `new=${r.downloadedMaps} updated=${r.updatedMaps} deleted=${r.deletedMaps} ` +
-          `untracked=${r.untrackedMaps} orphans=${r.orphanFiles.length} pruned=${r.prunedMaps} ` +
+          `untracked=${r.untrackedMaps} orphans=${r.orphanFiles.length} pruned=${r.prunedMaps} duplicates=${r.duplicates.length} ` +
           `failed=${r.failedDownloads.length} errors=${r.errors.length}`
       );
     }

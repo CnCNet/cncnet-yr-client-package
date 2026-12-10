@@ -44,6 +44,9 @@ match its ladder hash, or mpmaps-updater failed. A dry run with problems also ex
      in → **update** in place: admins swapped the entry to a new version of the map.
 3. **Download** the rest (after all pools had a chance to adopt):
    - tracked file whose content changed → **update** in place, filename kept;
+   - the same playable map already on disk under another name (see *Duplicates*): an untracked
+     copy is overwritten with the ladder file (**replace-duplicate**, its name and preview image are
+     kept), a tracked file no pool wants any more is rewritten in place (**update**);
    - otherwise a file named by the pool's `fileNamePattern`. If that name is taken by an untracked
      file it is overwritten (**replace-untracked**, usually an older copy of the same map); if it is
      taken by a tracked file that no pool wants any more (the old version of a map re-added under a
@@ -60,8 +63,29 @@ match its ladder hash, or mpmaps-updater failed. A dry run with problems also ex
    belong to pools fetched in this run (nothing else to keep them for). Usually old copies saved
    under another name. They are only reported, unless `--prune-orphans` is passed. With `--ladder`,
    a file also listed under another pool's GameMode is never an orphan.
-6. **Line endings** (see below).
-7. Save metadata (only if something changed) and run mpmaps-updater.
+6. **Duplicates** (see below) are reported.
+7. **Line endings** (see below).
+8. Save metadata (only if something changed) and run mpmaps-updater.
+
+### Duplicates
+
+The exact hash only says whether two files are byte-identical. A copy of the same map whose
+`[Basic] Name` differs (e.g. the stock `xpacific.map` and the ladder's Pacific Heights) has another
+hash, and adding it would list the map twice in the lobby. So every map also gets a **content
+fingerprint**: the SHA-1 of the file without line-ending differences, trailing whitespace, blank and
+comment lines, the `[Digest]`, `[Preview]` and `[PreviewPack]` sections and the `[Basic]` keys
+`Name`, `Author`, `NextScenario` and `AltNextScenario`. Same fingerprint = same playable map.
+
+- Before installing a new file, the sync reuses a local file with the same fingerprint (step 3).
+- After every run, groups of top-level files with the same fingerprint, where at least one is
+  tracked, are reported per pool as `[DUPLICATE]` (report: `duplicates`):
+  - `kind: "pools"`: different pools serve different files of the same map (e.g. RA2 and YR each
+    with their own copy). The client needs each exact file, so only the ladder admins can fix it,
+    by using one file in all pools.
+  - `kind: "local"`: one file is untracked. Delete it, or move the ladder file onto it (copy the
+    ladder file over it, delete the tracked file, re-run the sync: it adopts the copy by hash).
+
+Duplicates don't fail the run.
 
 ### Line endings
 
@@ -155,6 +179,9 @@ Before committing, check the dry-run report / log for:
 
 - `new`, `replace-untracked`, `rename-collision` — are the filenames sensible? Is a "new" map
   really an update of an existing file under another name (then remove the old one or prune it)?
+- `replace-duplicate` — an existing (often stock) map now holds the ladder's file. Expected.
+- `[DUPLICATE]` — see *Duplicates*. `local` groups must be resolved before committing; report
+  `pools` groups to the ladder admins.
 - orphans — safe to prune?
 - `[WARN]` lines from mpmaps-updater (e.g. dropped GameModes).
 - `.gitattributes`: the byte-exact block must be committed together with the maps.
