@@ -21,6 +21,11 @@ NumberStartingPoints=2
 Name=Allied Construction Vehicle
 CrateGoodie=no
 
+[PCV]
+Name=Yuri Construction Vehicle
+Sight=6
+CrateGoodie=no
+
 [AMRADR]
 Name=AFC Allied American Airforce Command Headquarters
 TechLevel=5
@@ -234,10 +239,7 @@ Name=AGC Allied Grand Cannon
 TechLevel=11
 
 [General]
-ThirdCrew=E2
 BuildSpeed=0.5
-YuriParaDropInf=E2
-YuriParaDropNum=9
 PrerequisiteProc=NAPSYB,CAOILD,CAOILD5,CAOILD6
 PrerequisitePower=GAPOWR,NAPOWR,NANRCT,YAPOWR,CAPOWR
 
@@ -335,7 +337,7 @@ TechLevel=2
 BaseNormal=yes
 BuildLimit=-12
 Capturable=false
-DebrisAnims=Dbris1sm,Dbris1lg,Dbris4sm,Dbris5sm,Dbris4lg,Dbris7sm,Dbris8sm,Dbris5lg,Dbris4lg
+DebrisAnim=Dbris1sm,Dbris1lg,Dbris4sm,Dbris5sm,Dbris4lg,Dbris7sm,Dbris8sm,Dbris5lg,Dbris4lg
 Unsellable=true
 AIBuildThis=yes
 DeathWeapon=OilExplosion
@@ -394,15 +396,16 @@ TechLevel=11
 [OilExplosion]
 Damage=300
 
-[PCV]
-Name=Yuri Construction Vehicle
-Sight=6
-CrateGoodie=no
-DeploysInto=NACNST
-
 [Powerups]
-Money=20,MONEY,yes,1300
-Speed=10,SPEED,yes,1.3
+Unit=100,UNIT,yes
+Money=0,MONEY,no,0
+Firepower=0,FIREPOWER,no
+Armor=0,ARMOR,no
+Speed=0,SPEED,no
+Reveal=0,REVEAL,no
+Cloak=0,CLOAK,no
+HealBase=0,HEALBASE,no
+Veteran=0,VETERAN,no
 
 [SMCV]
 Name=Soviet Construction Vehicle
@@ -8351,7 +8354,7 @@ PercentBuilt=0
 PlayerControl=no
 
 [Basic]
-Name=[2] Demo - Blitz v11.2
+Name=[2] Demo YR - Blitz v11.3
 Author=Iver
 Percent=0
 Briefing=- Allied factions have all Allied faction bonuses (Minus France).@- Soviet factions have all Soviet faction bonuses. Yuri Is Sov.@- No Ore, Build Oil For Money (Consumes 35 Power).@- All player buildings are engi immune.@- Chrono Legionnaires can't attack oils.@- Limit of 12 oils can be built per game.@- Tech Power Plant and Oil Precapturd.@-2 Crates on both sides of the map containing a Demolitions Truck spawn every 3 minutes.@----------------------------------------------------------------------@Blitz Mod by: Burg, Snark

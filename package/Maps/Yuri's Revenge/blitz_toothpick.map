@@ -155,12 +155,6 @@ Name=SDT Demolitions Truck
 Owner=Russians,Confederation,Africans,Arabs,YuriCountry
 RequiredHouses=Russians,Confederation,Africans,Arabs,YuriCountry
 
-[E1]
-Name=GI
-Image=GI
-UIName=Name:E1
-BuildTimeMultiplier=1.20
-
 [GAAIRC]
 Name=AFC Allied Airforce Command Headquarters
 TechLevel=11
@@ -329,7 +323,7 @@ TechLevel=2
 BaseNormal=yes
 BuildLimit=-12
 Capturable=false
-DebrisAnims=Dbris1sm,Dbris1lg,Dbris4sm,Dbris5sm,Dbris4lg,Dbris7sm,Dbris8sm,Dbris5lg,Dbris4lg
+DebrisAnim=Dbris1sm,Dbris1lg,Dbris4sm,Dbris5sm,Dbris4lg,Dbris7sm,Dbris8sm,Dbris5lg,Dbris4lg
 Unsellable=true
 AIBuildThis=yes
 DeathWeapon=OilExplosion
@@ -884,7 +878,7 @@ PercentBuilt=0
 PlayerControl=no
 
 [Basic]
-Name=[2] Toothpick v8
+Name=Toothpick v7
 Author=[RU]Polye
 Percent=0
 GameMode=standard
