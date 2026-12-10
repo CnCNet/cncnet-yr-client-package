@@ -184,11 +184,14 @@ export class MapExtractionService {
     // Remove all occurrences of "2v2" (will be added as suffix for 2v2 maps)
     cleaned = cleaned.replace(/[\s\-_]*2v2[\s\-_]*/gi, ' ');
 
-    // Remove version annotations (v1, v2, v9b, v11.3, v12.8, etc.)
-    cleaned = cleaned.replace(/[\s\-_]*\bv\d+(\.\d+)*[a-z]?\b[\s\-_]*/gi, ' ');
+    // Remove version annotations (v1, v2, v9b, v11.3, v12.8, v.02, etc.)
+    cleaned = cleaned.replace(/[\s\-_]*\bv\.?\d+(\.\d+)*[a-z]?\b[\s\-_]*/gi, ' ');
 
     // Remove bare trailing version numbers and dates ("Surge 11.9", "Quick Sand 8.3", "Momento 2024-10-06")
     cleaned = cleaned.replace(/\s+\d+\.\d+(\.\d+)*\s*$/, ' ').replace(/\s+\d{4}-\d{2}-\d{2}\s*$/, ' ');
+
+    // Remove trailing month/year dates, with or without parentheses ("Lake Island (Jan 2023)", "Downhill Rush (feb 15 2025)")
+    cleaned = cleaned.replace(/\s*\(?\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(\s+\d{1,2},?)?\s+\d{4}\)?\s*$/i, ' ');
 
     // Remove housekeeping suffixes ("Carnival_fixed", "Campgrounds (no preview)")
     cleaned = cleaned.replace(/\([^)]*preview[^)]*\)/gi, ' ').replace(/[\s_\-]+fixed\s*$/i, ' ');

@@ -4,7 +4,7 @@ Keeps the client's Quick Match ladder maps in `package/Maps/Yuri's Revenge/` ide
 map pools served by the CnCNet ladder API, then runs `mpmaps-updater` so `package/INI/MPMaps.ini`
 lists each map under the right ladder GameModes.
 
-Pools (see `config/ladder-pools.json`): `RA2`, `YR`, `blitz`, `blitz-2v2`.
+Pools (see `config/ladder-pools.json`): `RA2`, `YR`, `ra2-2v2` (GameMode `RA2 Pro 2v2`), `blitz`, `blitz-2v2`.
 
 ## Usage
 
@@ -16,7 +16,7 @@ cd tools/ladder-maps-sync
 npx tsx index.ts --dry-run                      # preview every pool, change nothing in package/
 npx tsx index.ts --dry-run --report out.json    # same, plus a JSON report of every action
 npx tsx index.ts                                # apply
-npx tsx index.ts --ladder blitz                 # one pool only (RA2, YR, blitz, blitz-2v2)
+npx tsx index.ts --ladder blitz                 # one pool only (RA2, YR, ra2-2v2, blitz, blitz-2v2)
 npx tsx index.ts --prune-orphans                # also delete orphaned old copies (see below)
 ```
 
@@ -26,9 +26,18 @@ code 0 even when the tool fails**. Call `npx tsx index.ts` directly when the exi
 Exit code is `1` if any pool failed to fetch, any map failed to download/verify, a tracked map doesn't
 match its ladder hash, or mpmaps-updater failed. A dry run with problems also exits `1`.
 
+### Report (`--report <file>`)
+
+JSON with `dryRun`, `ladderFilter`, `finishedAt`, `success`, `lineEndings` (see *Line endings*) and
+`pools.<name>`: the counts printed in the summary, `actions` (every adopt/share/new/update/
+replace-untracked/replace-duplicate/rename-collision/detach/leave/delete/untrack/prune/failed with
+pool, map name, file and detail), `failedDownloads`, `errors`, `staleListings`, `orphanFiles` and
+`duplicates` (see *Duplicates*). A relative path is resolved against the directory the command was
+started from.
+
 ### Dry run
 
-`--dry-run` never touches `package/` or the metadata file. It still downloads map ZIPs into
+`--dry-run` never touches `package/`, `.gitattributes` or the metadata file. It still downloads map ZIPs into
 `.temp/` (git-ignored) so the preview shows the real filenames and catches broken maps.
 
 ## How a sync works
@@ -44,6 +53,9 @@ match its ladder hash, or mpmaps-updater failed. A dry run with problems also ex
      in → **update** in place: admins swapped the entry to a new version of the map.
 3. **Download** the rest (after all pools had a chance to adopt):
    - tracked file whose content changed → **update** in place, filename kept;
+   - the same playable map already on disk under another name (see *Duplicates*): an untracked
+     copy is overwritten with the ladder file (**replace-duplicate**, its name and preview image are
+     kept), a tracked file no pool wants any more is rewritten in place (**update**);
    - otherwise a file named by the pool's `fileNamePattern`. If that name is taken by an untracked
      file it is overwritten (**replace-untracked**, usually an older copy of the same map); if it is
      taken by a tracked file that no pool wants any more (the old version of a map re-added under a
@@ -51,7 +63,7 @@ match its ladder hash, or mpmaps-updater failed. A dry run with problems also ex
      `_<pool>` is appended (**rename-collision**).
 4. **Removed maps**: a file that left the pool loses that membership. If it's in no pool any more:
    - `deleteRemovedMaps: true` (Blitz pools) → `.map`/`.png` deleted;
-   - `deleteRemovedMaps: false` (RA2/YR) → file kept, just untracked (it stays playable in
+   - `deleteRemovedMaps: false` (RA2, YR, ra2-2v2) → file kept, just untracked (it stays playable in
      Battle etc.; mpmaps-updater drops the ladder GameMode).
 
    A pool with failed downloads skips this step (and pruning): the failed map may be the new
@@ -60,8 +72,33 @@ match its ladder hash, or mpmaps-updater failed. A dry run with problems also ex
    belong to pools fetched in this run (nothing else to keep them for). Usually old copies saved
    under another name. They are only reported, unless `--prune-orphans` is passed. With `--ladder`,
    a file also listed under another pool's GameMode is never an orphan.
-6. **Line endings** (see below).
-7. Save metadata (only if something changed) and run mpmaps-updater.
+6. **Duplicates** (see below) are reported.
+7. **Line endings** (see below).
+8. Save metadata (only if something changed) and run mpmaps-updater.
+
+### Duplicates
+
+The exact hash only says whether two files are byte-identical. A copy of the same map whose
+`[Basic] Name` differs (e.g. the stock `xpacific.map` and the ladder's Pacific Heights) has another
+hash, and adding it would list the map twice in the lobby. So every map also gets a **content
+fingerprint**: the SHA-1 of the file without line-ending differences, trailing whitespace, blank and
+comment lines, the `[Digest]`, `[Preview]` and `[PreviewPack]` sections and the `[Basic]` keys
+`Name`, `Author`, `NextScenario` and `AltNextScenario`. Same fingerprint = same playable map.
+
+- Before installing a new file, the sync reuses a local file with the same fingerprint (step 3).
+- Two tracked files with exactly the same hash (e.g. Blitz and Blitz 2v2 listing the same upload under
+  two map IDs) are merged: the first in filename order serves both pools (**share**), the other is
+  deleted (**delete**, "identical copy of ...").
+- After every run, groups of top-level files with the same fingerprint, where at least one is
+  tracked, are reported per pool as `[DUPLICATE]` (report: `duplicates`):
+  - `kind: "pools"`: every file is tracked and each has a different exact hash: different pools
+    serve different files of the same map (e.g. RA2 serves a CRLF copy of YR's LF original). The QM
+    client needs each exact file, so only the ladder admins can fix it, by using one file in all pools.
+  - `kind: "local"`: one file is untracked (or two tracked files share a hash and weren't merged,
+    e.g. with `--ladder`). Delete the untracked file, or move the ladder file onto it (copy the
+    ladder file over it, delete the tracked file, re-run the sync: it adopts the copy by hash).
+
+Duplicates don't fail the run.
 
 ### Line endings
 
@@ -82,15 +119,19 @@ selected pools' files are checked.
 
 ## Filenames
 
-| Pool      | Pattern                | Example                     |
-|-----------|------------------------|-----------------------------|
-| RA2 / YR  | `{players}_{mapname}`  | `2_arabian_oasis.map`       |
-| Blitz     | `blitz_{mapname}`      | `blitz_boom.map`            |
-| Blitz 2v2 | `blitz_{mapname}_2v2`  | `blitz_caladan_2v2.map`     |
+| Pool               | Pattern                | Example                 |
+|--------------------|------------------------|-------------------------|
+| RA2 / YR / ra2-2v2 | `{players}_{mapname}`  | `2_arabian_oasis.map`   |
+| Blitz              | `blitz_{mapname}`      | `blitz_boom.map`        |
+| Blitz 2v2          | `blitz_{mapname}_2v2`  | `blitz_caladan_2v2.map` |
+
+ra2-2v2 shares the RA2/YR pattern on purpose: the client's hand-made 2v2 copies already use those
+names, so a new version replaces them in place. A name taken by a different RA2/YR version of the map
+gets `_ra2_2v2` (**rename-collision**).
 
 `{mapname}` comes from the ladder API name (falling back to the map's `[Basic] Name` when the API
 name looks like a filename or hash), lowercased, with player-count prefixes, `blitz`, `2v2`,
-version numbers (`v2`, `v11.3`, `11.9`), trailing dates and dots removed. `{players}` comes from the
+version numbers (`v2`, `v.02`, `v11.3`, `11.9`), trailing dates (`2024-10-06`, `(Jan 2023)`) and dots removed. `{players}` comes from the
 map file. Existing files are never renamed: updates, including new versions of a map (see *How a sync
 works*), keep the current filename.
 
@@ -155,11 +196,15 @@ Before committing, check the dry-run report / log for:
 
 - `new`, `replace-untracked`, `rename-collision` — are the filenames sensible? Is a "new" map
   really an update of an existing file under another name (then remove the old one or prune it)?
+- `replace-duplicate` — an existing (often stock) map now holds the ladder's file. Expected.
+- `[DUPLICATE]` — see *Duplicates*. `local` groups must be resolved before committing; report
+  `pools` groups to the ladder admins.
 - orphans — safe to prune?
 - `[WARN]` lines from mpmaps-updater (e.g. dropped GameModes).
 - `.gitattributes`: the byte-exact block must be committed together with the maps.
 
-A second dry run right after a sync must report every map as up to date.
+A second dry run right after a sync must report every map as up to date, no orphans (unless you
+chose to keep them) and no duplicates other than `pools` groups that were already reported.
 
 ## Architecture
 
@@ -170,12 +215,12 @@ ladder-maps-sync/
 ├── service/
 │   ├── config.service.ts            # load/validate config
 │   ├── ladder-api.service.ts        # API client with retries
-│   ├── ladder-maps-sync.service.ts  # orchestrator (fetch → match → download → remove → orphans → line endings)
+│   ├── ladder-maps-sync.service.ts  # orchestrator (fetch → match → download → remove → orphans → duplicates → line endings)
 │   ├── ladder-maps-metadata.service.ts
 │   ├── git-attributes.service.ts    # byte-exact (-text) block in the root .gitattributes
 │   ├── map-download.service.ts
 │   ├── map-extraction.service.ts    # ZIP → verified temp map → final name → install
-│   ├── map-hash.service.ts          # SHA-1 of the raw, LF and CRLF forms of a file
+│   ├── map-hash.service.ts          # SHA-1 of the raw, LF and CRLF forms of a file; content fingerprint
 │   └── image-optimizer.service.ts
 ├── paths.ts                         # tool/tools/repo root paths
 ├── index.ts                         # CLI

@@ -15,6 +15,11 @@ export interface HashVariantMatch {
   bytes: Buffer;
 }
 
+/** Sections that don't change how a map plays (lowercase) */
+const IGNORED_SECTIONS = new Set(['digest', 'preview', 'previewpack']);
+/** [Basic] keys that only label a map (lowercase) */
+const IGNORED_BASIC_KEYS = new Set(['name', 'author', 'nextscenario', 'altnextscenario']);
+
 export class MapHashService {
   async computeFileHash(filePath: string): Promise<string> {
     const fileBuffer = await readFile(filePath);
@@ -52,6 +57,50 @@ export class MapHashService {
       }
     }
     return null;
+  }
+
+  /**
+   * SHA-1 of the map's playable content: two files with the same fingerprint are the same map even if
+   * their exact hashes differ. Ignores line endings, trailing whitespace, blank lines, comment-only
+   * lines, the sections that don't affect gameplay ([Digest], [Preview], [PreviewPack]) and the
+   * [Basic] keys that only label the map (Name, Author, NextScenario, AltNextScenario).
+   *
+   * Example: the stock xpacific.map and the ladder's Pacific Heights differ only in [Basic] Name,
+   * Author and NextScenario, so they share a fingerprint.
+   */
+  async computeFingerprint(filePath: string): Promise<string> {
+    return this.fingerprint(await readFile(filePath));
+  }
+
+  fingerprint(raw: Buffer): string {
+    const kept: string[] = [];
+    let section = '';
+    for (const rawLine of raw.toString('latin1').split(/\r?\n|\r/)) {
+      const line = rawLine.trimEnd();
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith(';')) {
+        continue;
+      }
+      const header = /^\[([^\]]*)\]/.exec(trimmed);
+      if (header) {
+        section = header[1].trim().toLowerCase();
+        if (!IGNORED_SECTIONS.has(section)) {
+          kept.push(`[${header[1].trim()}]`);
+        }
+        continue;
+      }
+      if (IGNORED_SECTIONS.has(section)) {
+        continue;
+      }
+      if (section === 'basic') {
+        const key = trimmed.split('=', 1)[0].trim().toLowerCase();
+        if (IGNORED_BASIC_KEYS.has(key)) {
+          continue;
+        }
+      }
+      kept.push(line);
+    }
+    return this.sha1(Buffer.from(kept.join('\n'), 'latin1'));
   }
 
   private variants(raw: Buffer): Record<HashVariant, Buffer> {
