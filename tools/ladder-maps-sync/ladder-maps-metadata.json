@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "lastSync": "2026-12-10T00:42:21.045Z",
+  "lastSync": "2026-12-10T03:08:16.311Z",
   "syncedPools": {
     "blitz": {
       "gameMode": "Blitz"
@@ -886,18 +886,6 @@
       },
       "downloadedAt": "2026-12-09T22:51:37.783Z",
       "originalName": "Official Tournament Map D PE"
-    },
-    "4_pacific_heights": {
-      "hash": "a4b73f68bdf3b25728ddfccd80d7638ba802f1be",
-      "pools": {
-        "RA2": {
-          "mapId": 3617,
-          "qmMapId": 5090,
-          "gameMode": "RA2 Ladder"
-        }
-      },
-      "downloadedAt": "2026-12-09T22:51:37.994Z",
-      "originalName": "Pacific Heights"
     },
     "4_pioneer_peak_precaptured": {
       "hash": "c6d05159b66d4541ecd4940ea70334f4007c49c2",
@@ -2301,6 +2289,19 @@
       },
       "downloadedAt": "2026-12-09T22:51:34.987Z",
       "originalName": "xeb1.map",
+      "adopted": true
+    },
+    "xpacific": {
+      "hash": "a4b73f68bdf3b25728ddfccd80d7638ba802f1be",
+      "pools": {
+        "RA2": {
+          "mapId": 3617,
+          "qmMapId": 5090,
+          "gameMode": "RA2 Ladder"
+        }
+      },
+      "downloadedAt": "2026-12-10T03:08:15.469Z",
+      "originalName": "Pacific Heights",
       "adopted": true
     },
     "xtsunami": {

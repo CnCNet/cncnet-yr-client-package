@@ -699,7 +699,8 @@ PercentBuilt=0
 PlayerControl=no
 
 [Basic]
-Name=Pacific Heights
+Name=[4] Pacific Heights
+Author=Westwood
 Theme=No theme
 Percent=0
 GameMode=standard
@@ -715,9 +716,9 @@ TruckCrate=no
 OneTimeOnly=no
 CarryOverCap=0
 NewINIFormat=4
-NextScenario=GDI2A.map
+NextScenario=
 SkipMapSelect=no
-AltNextScenario=GDI9C.MAP
+AltNextScenario=
 MultiplayerOnly=1
 IceGrowthEnabled=no
 VeinGrowthEnabled=no
