@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "lastSync": "2026-12-09T22:51:54.379Z",
+  "lastSync": "2026-12-10T00:42:21.045Z",
   "syncedPools": {
     "blitz": {
       "gameMode": "Blitz"
@@ -21,6 +21,7 @@
       "pools": {
         "YR": {
           "mapId": 1742,
+          "qmMapId": 4351,
           "gameMode": "YR Ladder"
         }
       },
@@ -33,6 +34,7 @@
       "pools": {
         "YR": {
           "mapId": 2717,
+          "qmMapId": 4321,
           "gameMode": "YR Ladder"
         }
       },
@@ -45,6 +47,7 @@
       "pools": {
         "RA2": {
           "mapId": 1371,
+          "qmMapId": 5067,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -56,6 +59,7 @@
       "pools": {
         "RA2": {
           "mapId": 3614,
+          "qmMapId": 5068,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -68,6 +72,7 @@
       "pools": {
         "RA2": {
           "mapId": 3601,
+          "qmMapId": 5054,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -80,6 +85,7 @@
       "pools": {
         "YR": {
           "mapId": 2828,
+          "qmMapId": 4322,
           "gameMode": "YR Ladder"
         }
       },
@@ -91,6 +97,7 @@
       "pools": {
         "YR": {
           "mapId": 645,
+          "qmMapId": 4331,
           "gameMode": "YR Ladder"
         }
       },
@@ -103,6 +110,7 @@
       "pools": {
         "RA2": {
           "mapId": 1300,
+          "qmMapId": 5069,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -112,12 +120,9 @@
     "2_downhill_rush": {
       "hash": "4668929cbbfc6efc3a8e6f13ccc1cce9ccc27127",
       "pools": {
-        "RA2": {
-          "mapId": 3615,
-          "gameMode": "RA2 Ladder"
-        },
         "YR": {
           "mapId": 3394,
+          "qmMapId": 4333,
           "gameMode": "YR Ladder"
         }
       },
@@ -125,11 +130,24 @@
       "originalName": "Downhill Rush (feb 15 2025)",
       "adopted": true
     },
+    "2_downhill_rush_ra2": {
+      "hash": "973523351949a6856b7720be13033a61130af671",
+      "pools": {
+        "RA2": {
+          "mapId": 3615,
+          "qmMapId": 5070,
+          "gameMode": "RA2 Ladder"
+        }
+      },
+      "downloadedAt": "2026-12-10T00:42:19.749Z",
+      "originalName": "Downhill Rush"
+    },
     "2_dry_heat_le_v208": {
       "hash": "503031c4015c34d0d436616c0ced3f5a80a98468",
       "pools": {
         "YR": {
           "mapId": 682,
+          "qmMapId": 4334,
           "gameMode": "YR Ladder"
         }
       },
@@ -142,6 +160,7 @@
       "pools": {
         "YR": {
           "mapId": 654,
+          "qmMapId": 4335,
           "gameMode": "YR Ladder"
         }
       },
@@ -154,6 +173,7 @@
       "pools": {
         "RA2": {
           "mapId": 3602,
+          "qmMapId": 5055,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -165,6 +185,7 @@
       "pools": {
         "RA2": {
           "mapId": 2666,
+          "qmMapId": 5071,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -177,6 +198,7 @@
       "pools": {
         "YR": {
           "mapId": 2619,
+          "qmMapId": 4356,
           "gameMode": "YR Ladder"
         }
       },
@@ -189,6 +211,7 @@
       "pools": {
         "YR": {
           "mapId": 2573,
+          "qmMapId": 4357,
           "gameMode": "YR Ladder"
         }
       },
@@ -201,6 +224,7 @@
       "pools": {
         "RA2": {
           "mapId": 2782,
+          "qmMapId": 5072,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -213,6 +237,7 @@
       "pools": {
         "RA2": {
           "mapId": 3603,
+          "qmMapId": 5056,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -224,6 +249,7 @@
       "pools": {
         "YR": {
           "mapId": 2881,
+          "qmMapId": 4358,
           "gameMode": "YR Ladder"
         }
       },
@@ -235,6 +261,7 @@
       "pools": {
         "RA2": {
           "mapId": 3604,
+          "qmMapId": 5057,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -246,6 +273,7 @@
       "pools": {
         "YR": {
           "mapId": 2843,
+          "qmMapId": 4361,
           "gameMode": "YR Ladder"
         }
       },
@@ -258,6 +286,7 @@
       "pools": {
         "RA2": {
           "mapId": 3605,
+          "qmMapId": 5058,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -269,6 +298,7 @@
       "pools": {
         "YR": {
           "mapId": 2751,
+          "qmMapId": 4338,
           "gameMode": "YR Ladder"
         }
       },
@@ -281,6 +311,7 @@
       "pools": {
         "RA2": {
           "mapId": 3606,
+          "qmMapId": 5059,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -292,6 +323,7 @@
       "pools": {
         "YR": {
           "mapId": 3619,
+          "qmMapId": 4867,
           "gameMode": "YR Ladder"
         }
       },
@@ -304,6 +336,7 @@
       "pools": {
         "YR": {
           "mapId": 2844,
+          "qmMapId": 4363,
           "gameMode": "YR Ladder"
         }
       },
@@ -315,6 +348,7 @@
       "pools": {
         "RA2": {
           "mapId": 2675,
+          "qmMapId": 5073,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -327,6 +361,7 @@
       "pools": {
         "YR": {
           "mapId": 2538,
+          "qmMapId": 4340,
           "gameMode": "YR Ladder"
         }
       },
@@ -339,6 +374,7 @@
       "pools": {
         "YR": {
           "mapId": 659,
+          "qmMapId": 4341,
           "gameMode": "YR Ladder"
         }
       },
@@ -351,6 +387,7 @@
       "pools": {
         "YR": {
           "mapId": 2531,
+          "qmMapId": 4342,
           "gameMode": "YR Ladder"
         }
       },
@@ -363,6 +400,7 @@
       "pools": {
         "YR": {
           "mapId": 2840,
+          "qmMapId": 4344,
           "gameMode": "YR Ladder"
         }
       },
@@ -375,6 +413,7 @@
       "pools": {
         "YR": {
           "mapId": 2845,
+          "qmMapId": 4364,
           "gameMode": "YR Ladder"
         }
       },
@@ -387,6 +426,7 @@
       "pools": {
         "RA2": {
           "mapId": 3607,
+          "qmMapId": 5060,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -398,6 +438,7 @@
       "pools": {
         "YR": {
           "mapId": 2639,
+          "qmMapId": 4345,
           "gameMode": "YR Ladder"
         }
       },
@@ -409,6 +450,7 @@
       "pools": {
         "RA2": {
           "mapId": 2758,
+          "qmMapId": 5074,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -421,6 +463,7 @@
       "pools": {
         "YR": {
           "mapId": 2846,
+          "qmMapId": 4366,
           "gameMode": "YR Ladder"
         }
       },
@@ -433,6 +476,7 @@
       "pools": {
         "RA2": {
           "mapId": 3608,
+          "qmMapId": 5061,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -444,6 +488,7 @@
       "pools": {
         "YR": {
           "mapId": 693,
+          "qmMapId": 4346,
           "gameMode": "YR Ladder"
         }
       },
@@ -456,6 +501,7 @@
       "pools": {
         "YR": {
           "mapId": 683,
+          "qmMapId": 4347,
           "gameMode": "YR Ladder"
         }
       },
@@ -468,6 +514,7 @@
       "pools": {
         "RA2": {
           "mapId": 2527,
+          "qmMapId": 5075,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -480,6 +527,7 @@
       "pools": {
         "YR": {
           "mapId": 3344,
+          "qmMapId": 4370,
           "gameMode": "YR Ladder"
         }
       },
@@ -492,6 +540,7 @@
       "pools": {
         "RA2": {
           "mapId": 2536,
+          "qmMapId": 5076,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -504,6 +553,7 @@
       "pools": {
         "RA2": {
           "mapId": 2950,
+          "qmMapId": 5077,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -516,6 +566,7 @@
       "pools": {
         "YR": {
           "mapId": 2529,
+          "qmMapId": 4349,
           "gameMode": "YR Ladder"
         }
       },
@@ -528,6 +579,7 @@
       "pools": {
         "YR": {
           "mapId": 3345,
+          "qmMapId": 4371,
           "gameMode": "YR Ladder"
         }
       },
@@ -540,6 +592,7 @@
       "pools": {
         "YR": {
           "mapId": 2579,
+          "qmMapId": 4350,
           "gameMode": "YR Ladder"
         }
       },
@@ -552,10 +605,12 @@
       "pools": {
         "RA2": {
           "mapId": 1380,
+          "qmMapId": 5078,
           "gameMode": "RA2 Ladder"
         },
         "YR": {
           "mapId": 680,
+          "qmMapId": 4323,
           "gameMode": "YR Ladder"
         }
       },
@@ -568,6 +623,7 @@
       "pools": {
         "YR": {
           "mapId": 655,
+          "qmMapId": 4325,
           "gameMode": "YR Ladder"
         }
       },
@@ -580,10 +636,12 @@
       "pools": {
         "RA2": {
           "mapId": 1775,
+          "qmMapId": 5079,
           "gameMode": "RA2 Ladder"
         },
         "YR": {
           "mapId": 1774,
+          "qmMapId": 4326,
           "gameMode": "YR Ladder"
         }
       },
@@ -596,6 +654,7 @@
       "pools": {
         "YR": {
           "mapId": 2899,
+          "qmMapId": 4327,
           "gameMode": "YR Ladder"
         }
       },
@@ -608,6 +667,7 @@
       "pools": {
         "RA2": {
           "mapId": 3609,
+          "qmMapId": 5062,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -619,10 +679,12 @@
       "pools": {
         "RA2": {
           "mapId": 1381,
+          "qmMapId": 5080,
           "gameMode": "RA2 Ladder"
         },
         "YR": {
           "mapId": 681,
+          "qmMapId": 4328,
           "gameMode": "YR Ladder"
         }
       },
@@ -635,6 +697,7 @@
       "pools": {
         "YR": {
           "mapId": 2613,
+          "qmMapId": 4329,
           "gameMode": "YR Ladder"
         }
       },
@@ -647,6 +710,7 @@
       "pools": {
         "YR": {
           "mapId": 633,
+          "qmMapId": 4330,
           "gameMode": "YR Ladder"
         }
       },
@@ -659,10 +723,12 @@
       "pools": {
         "RA2": {
           "mapId": 1384,
+          "qmMapId": 5081,
           "gameMode": "RA2 Ladder"
         },
         "YR": {
           "mapId": 684,
+          "qmMapId": 4332,
           "gameMode": "YR Ladder"
         }
       },
@@ -675,6 +741,7 @@
       "pools": {
         "RA2": {
           "mapId": 3610,
+          "qmMapId": 5063,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -686,6 +753,7 @@
       "pools": {
         "YR": {
           "mapId": 1733,
+          "qmMapId": 4355,
           "gameMode": "YR Ladder"
         }
       },
@@ -698,6 +766,7 @@
       "pools": {
         "RA2": {
           "mapId": 1072,
+          "qmMapId": 5087,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -709,6 +778,7 @@
       "pools": {
         "YR": {
           "mapId": 643,
+          "qmMapId": 4336,
           "gameMode": "YR Ladder"
         }
       },
@@ -721,6 +791,7 @@
       "pools": {
         "RA2": {
           "mapId": 2762,
+          "qmMapId": 5082,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -733,6 +804,7 @@
       "pools": {
         "RA2": {
           "mapId": 3616,
+          "qmMapId": 5083,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -745,6 +817,7 @@
       "pools": {
         "RA2": {
           "mapId": 3611,
+          "qmMapId": 5064,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -756,6 +829,7 @@
       "pools": {
         "RA2": {
           "mapId": 1077,
+          "qmMapId": 5088,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -767,6 +841,7 @@
       "pools": {
         "YR": {
           "mapId": 660,
+          "qmMapId": 4337,
           "gameMode": "YR Ladder"
         }
       },
@@ -779,6 +854,7 @@
       "pools": {
         "RA2": {
           "mapId": 1349,
+          "qmMapId": 5084,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -791,6 +867,7 @@
       "pools": {
         "YR": {
           "mapId": 3395,
+          "qmMapId": 4430,
           "gameMode": "YR Ladder"
         }
       },
@@ -803,6 +880,7 @@
       "pools": {
         "RA2": {
           "mapId": 3612,
+          "qmMapId": 5065,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -814,6 +892,7 @@
       "pools": {
         "RA2": {
           "mapId": 3617,
+          "qmMapId": 5090,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -825,6 +904,7 @@
       "pools": {
         "YR": {
           "mapId": 2749,
+          "qmMapId": 4339,
           "gameMode": "YR Ladder"
         }
       },
@@ -837,6 +917,7 @@
       "pools": {
         "YR": {
           "mapId": 2647,
+          "qmMapId": 4343,
           "gameMode": "YR Ladder"
         }
       },
@@ -849,6 +930,7 @@
       "pools": {
         "YR": {
           "mapId": 574,
+          "qmMapId": 4348,
           "gameMode": "YR Ladder"
         }
       },
@@ -860,6 +942,7 @@
       "pools": {
         "RA2": {
           "mapId": 3613,
+          "qmMapId": 5066,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -871,6 +954,7 @@
       "pools": {
         "RA2": {
           "mapId": 1203,
+          "qmMapId": 5085,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -882,6 +966,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3594,
+          "qmMapId": 4988,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -893,6 +978,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3377,
+          "qmMapId": 4989,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -904,6 +990,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3398,
+          "qmMapId": 4990,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -915,6 +1002,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3202,
+          "qmMapId": 4991,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -926,6 +1014,7 @@
       "pools": {
         "blitz": {
           "mapId": 2716,
+          "qmMapId": 4808,
           "gameMode": "Blitz"
         }
       },
@@ -938,6 +1027,7 @@
       "pools": {
         "blitz": {
           "mapId": 2911,
+          "qmMapId": 4809,
           "gameMode": "Blitz"
         }
       },
@@ -950,6 +1040,7 @@
       "pools": {
         "blitz": {
           "mapId": 2598,
+          "qmMapId": 4831,
           "gameMode": "Blitz"
         }
       },
@@ -962,6 +1053,7 @@
       "pools": {
         "blitz": {
           "mapId": 3396,
+          "qmMapId": 4810,
           "gameMode": "Blitz"
         }
       },
@@ -974,6 +1066,7 @@
       "pools": {
         "blitz": {
           "mapId": 3450,
+          "qmMapId": 4855,
           "gameMode": "Blitz"
         }
       },
@@ -985,6 +1078,7 @@
       "pools": {
         "blitz": {
           "mapId": 3365,
+          "qmMapId": 4864,
           "gameMode": "Blitz"
         }
       },
@@ -996,6 +1090,7 @@
       "pools": {
         "blitz": {
           "mapId": 2842,
+          "qmMapId": 4832,
           "gameMode": "Blitz"
         }
       },
@@ -1008,6 +1103,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3381,
+          "qmMapId": 4992,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1019,6 +1115,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3393,
+          "qmMapId": 4993,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1030,6 +1127,7 @@
       "pools": {
         "blitz": {
           "mapId": 3357,
+          "qmMapId": 4811,
           "gameMode": "Blitz"
         }
       },
@@ -1042,6 +1140,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3378,
+          "qmMapId": 4994,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1053,6 +1152,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3502,
+          "qmMapId": 4995,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1064,6 +1164,7 @@
       "pools": {
         "blitz": {
           "mapId": 3515,
+          "qmMapId": 4859,
           "gameMode": "Blitz"
         }
       },
@@ -1075,6 +1176,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3501,
+          "qmMapId": 4996,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1086,6 +1188,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3347,
+          "qmMapId": 4997,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1097,6 +1200,7 @@
       "pools": {
         "blitz": {
           "mapId": 3587,
+          "qmMapId": 4813,
           "gameMode": "Blitz"
         }
       },
@@ -1109,6 +1213,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3618,
+          "qmMapId": 5052,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1121,6 +1226,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3399,
+          "qmMapId": 5033,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1132,6 +1238,7 @@
       "pools": {
         "blitz": {
           "mapId": 2567,
+          "qmMapId": 4814,
           "gameMode": "Blitz"
         }
       },
@@ -1144,6 +1251,7 @@
       "pools": {
         "blitz": {
           "mapId": 3349,
+          "qmMapId": 4845,
           "gameMode": "Blitz"
         }
       },
@@ -1156,6 +1264,7 @@
       "pools": {
         "blitz": {
           "mapId": 3579,
+          "qmMapId": 4812,
           "gameMode": "Blitz"
         }
       },
@@ -1167,6 +1276,7 @@
       "pools": {
         "blitz": {
           "mapId": 2918,
+          "qmMapId": 4838,
           "gameMode": "Blitz"
         }
       },
@@ -1178,6 +1288,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3595,
+          "qmMapId": 4998,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1189,6 +1300,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3400,
+          "qmMapId": 5034,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1200,6 +1312,7 @@
       "pools": {
         "blitz": {
           "mapId": 3356,
+          "qmMapId": 4815,
           "gameMode": "Blitz"
         }
       },
@@ -1212,6 +1325,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3351,
+          "qmMapId": 4999,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1223,6 +1337,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3206,
+          "qmMapId": 5035,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1234,6 +1349,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3352,
+          "qmMapId": 5036,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1245,6 +1361,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3401,
+          "qmMapId": 5000,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1256,6 +1373,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3402,
+          "qmMapId": 5001,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1267,6 +1385,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3353,
+          "qmMapId": 5002,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1278,6 +1397,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3403,
+          "qmMapId": 5003,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1289,6 +1409,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3596,
+          "qmMapId": 5004,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1300,6 +1421,7 @@
       "pools": {
         "blitz": {
           "mapId": 3364,
+          "qmMapId": 4816,
           "gameMode": "Blitz"
         }
       },
@@ -1312,6 +1434,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3360,
+          "qmMapId": 5037,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1323,6 +1446,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3207,
+          "qmMapId": 5038,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1334,6 +1458,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3208,
+          "qmMapId": 5005,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1345,10 +1470,12 @@
       "pools": {
         "blitz": {
           "mapId": 3533,
+          "qmMapId": 4860,
           "gameMode": "Blitz"
         },
         "blitz-2v2": {
           "mapId": 3389,
+          "qmMapId": 5006,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1360,10 +1487,12 @@
       "pools": {
         "blitz": {
           "mapId": 3522,
+          "qmMapId": 4861,
           "gameMode": "Blitz"
         },
         "blitz-2v2": {
           "mapId": 3383,
+          "qmMapId": 5039,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1375,6 +1504,7 @@
       "pools": {
         "blitz": {
           "mapId": 2827,
+          "qmMapId": 4839,
           "gameMode": "Blitz"
         }
       },
@@ -1387,6 +1517,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3376,
+          "qmMapId": 5007,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1398,6 +1529,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3503,
+          "qmMapId": 5008,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1409,6 +1541,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3598,
+          "qmMapId": 5009,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1420,6 +1553,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3504,
+          "qmMapId": 5010,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1431,6 +1565,7 @@
       "pools": {
         "blitz": {
           "mapId": 3375,
+          "qmMapId": 4817,
           "gameMode": "Blitz"
         }
       },
@@ -1443,6 +1578,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3505,
+          "qmMapId": 5011,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1454,6 +1590,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3410,
+          "qmMapId": 5012,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1465,10 +1602,12 @@
       "pools": {
         "blitz": {
           "mapId": 3531,
+          "qmMapId": 4857,
           "gameMode": "Blitz"
         },
         "blitz-2v2": {
           "mapId": 3211,
+          "qmMapId": 5013,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1480,6 +1619,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3358,
+          "qmMapId": 5040,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1491,6 +1631,7 @@
       "pools": {
         "blitz": {
           "mapId": 3366,
+          "qmMapId": 4840,
           "gameMode": "Blitz"
         }
       },
@@ -1503,6 +1644,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3384,
+          "qmMapId": 5014,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1514,6 +1656,7 @@
       "pools": {
         "blitz": {
           "mapId": 2633,
+          "qmMapId": 4818,
           "gameMode": "Blitz"
         }
       },
@@ -1526,6 +1669,7 @@
       "pools": {
         "blitz": {
           "mapId": 3494,
+          "qmMapId": 4854,
           "gameMode": "Blitz"
         }
       },
@@ -1537,6 +1681,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3506,
+          "qmMapId": 5015,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1548,6 +1693,7 @@
       "pools": {
         "blitz": {
           "mapId": 2570,
+          "qmMapId": 4863,
           "gameMode": "Blitz"
         }
       },
@@ -1559,6 +1705,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3507,
+          "qmMapId": 5016,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1570,6 +1717,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3334,
+          "qmMapId": 5017,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1581,6 +1729,7 @@
       "pools": {
         "blitz": {
           "mapId": 3199,
+          "qmMapId": 4862,
           "gameMode": "Blitz"
         }
       },
@@ -1593,6 +1742,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3212,
+          "qmMapId": 5018,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1604,6 +1754,7 @@
       "pools": {
         "blitz": {
           "mapId": 3580,
+          "qmMapId": 4853,
           "gameMode": "Blitz"
         }
       },
@@ -1616,6 +1767,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3456,
+          "qmMapId": 5019,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1627,6 +1779,7 @@
       "pools": {
         "blitz": {
           "mapId": 2853,
+          "qmMapId": 4819,
           "gameMode": "Blitz"
         }
       },
@@ -1639,6 +1792,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3226,
+          "qmMapId": 5041,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1650,6 +1804,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3451,
+          "qmMapId": 5020,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1661,6 +1816,7 @@
       "pools": {
         "blitz": {
           "mapId": 2580,
+          "qmMapId": 4820,
           "gameMode": "Blitz"
         }
       },
@@ -1673,6 +1829,7 @@
       "pools": {
         "blitz": {
           "mapId": 2931,
+          "qmMapId": 4821,
           "gameMode": "Blitz"
         }
       },
@@ -1685,6 +1842,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3390,
+          "qmMapId": 5021,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1696,6 +1854,7 @@
       "pools": {
         "blitz": {
           "mapId": 2841,
+          "qmMapId": 4822,
           "gameMode": "Blitz"
         }
       },
@@ -1708,6 +1867,7 @@
       "pools": {
         "blitz": {
           "mapId": 2920,
+          "qmMapId": 4823,
           "gameMode": "Blitz"
         }
       },
@@ -1720,10 +1880,12 @@
       "pools": {
         "blitz": {
           "mapId": 3527,
+          "qmMapId": 4856,
           "gameMode": "Blitz"
         },
         "blitz-2v2": {
           "mapId": 3442,
+          "qmMapId": 5022,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1735,6 +1897,7 @@
       "pools": {
         "blitz": {
           "mapId": 2634,
+          "qmMapId": 4824,
           "gameMode": "Blitz"
         }
       },
@@ -1747,6 +1910,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3221,
+          "qmMapId": 5042,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1758,6 +1922,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3379,
+          "qmMapId": 5043,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1769,6 +1934,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3452,
+          "qmMapId": 5023,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1780,6 +1946,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3348,
+          "qmMapId": 5024,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1791,6 +1958,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3444,
+          "qmMapId": 5025,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1802,6 +1970,7 @@
       "pools": {
         "blitz": {
           "mapId": 2577,
+          "qmMapId": 4825,
           "gameMode": "Blitz"
         }
       },
@@ -1814,6 +1983,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3453,
+          "qmMapId": 5026,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1825,6 +1995,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3367,
+          "qmMapId": 5044,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1836,6 +2007,7 @@
       "pools": {
         "blitz": {
           "mapId": 2740,
+          "qmMapId": 4826,
           "gameMode": "Blitz"
         }
       },
@@ -1848,6 +2020,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3217,
+          "qmMapId": 5045,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1859,6 +2032,7 @@
       "pools": {
         "blitz": {
           "mapId": 3197,
+          "qmMapId": 4842,
           "gameMode": "Blitz"
         }
       },
@@ -1870,6 +2044,7 @@
       "pools": {
         "blitz": {
           "mapId": 2915,
+          "qmMapId": 4827,
           "gameMode": "Blitz"
         }
       },
@@ -1881,6 +2056,7 @@
       "pools": {
         "blitz": {
           "mapId": 3354,
+          "qmMapId": 4828,
           "gameMode": "Blitz"
         }
       },
@@ -1892,6 +2068,7 @@
       "pools": {
         "blitz": {
           "mapId": 3368,
+          "qmMapId": 4829,
           "gameMode": "Blitz"
         }
       },
@@ -1904,6 +2081,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3406,
+          "qmMapId": 5046,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1915,6 +2093,7 @@
       "pools": {
         "blitz": {
           "mapId": 2776,
+          "qmMapId": 4843,
           "gameMode": "Blitz"
         }
       },
@@ -1927,6 +2106,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3597,
+          "qmMapId": 5027,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1938,6 +2118,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3509,
+          "qmMapId": 5028,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1949,6 +2130,7 @@
       "pools": {
         "blitz": {
           "mapId": 2789,
+          "qmMapId": 4850,
           "gameMode": "Blitz"
         }
       },
@@ -1961,6 +2143,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3361,
+          "qmMapId": 5047,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1972,6 +2155,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3445,
+          "qmMapId": 5029,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1983,6 +2167,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3508,
+          "qmMapId": 5030,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -1994,6 +2179,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3385,
+          "qmMapId": 5031,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -2005,6 +2191,7 @@
       "pools": {
         "blitz": {
           "mapId": 2742,
+          "qmMapId": 4851,
           "gameMode": "Blitz"
         }
       },
@@ -2017,6 +2204,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3216,
+          "qmMapId": 5048,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -2028,6 +2216,7 @@
       "pools": {
         "blitz": {
           "mapId": 3529,
+          "qmMapId": 4858,
           "gameMode": "Blitz"
         }
       },
@@ -2039,6 +2228,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3214,
+          "qmMapId": 5049,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -2050,6 +2240,7 @@
       "pools": {
         "blitz-2v2": {
           "mapId": 3346,
+          "qmMapId": 5050,
           "gameMode": "Blitz 2v2"
         }
       },
@@ -2061,6 +2252,7 @@
       "pools": {
         "blitz": {
           "mapId": 2565,
+          "qmMapId": 4837,
           "gameMode": "Blitz"
         }
       },
@@ -2072,10 +2264,12 @@
       "pools": {
         "RA2": {
           "mapId": 1063,
+          "qmMapId": 5086,
           "gameMode": "RA2 Ladder"
         },
         "YR": {
           "mapId": 21,
+          "qmMapId": 4324,
           "gameMode": "YR Ladder"
         }
       },
@@ -2088,6 +2282,7 @@
       "pools": {
         "YR": {
           "mapId": 84,
+          "qmMapId": 4368,
           "gameMode": "YR Ladder"
         }
       },
@@ -2100,6 +2295,7 @@
       "pools": {
         "RA2": {
           "mapId": 1098,
+          "qmMapId": 5089,
           "gameMode": "RA2 Ladder"
         }
       },
@@ -2112,10 +2308,12 @@
       "pools": {
         "RA2": {
           "mapId": 2951,
+          "qmMapId": 5091,
           "gameMode": "RA2 Ladder"
         },
         "YR": {
           "mapId": 202,
+          "qmMapId": 4369,
           "gameMode": "YR Ladder"
         }
       },
