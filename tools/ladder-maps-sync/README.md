@@ -26,9 +26,18 @@ code 0 even when the tool fails**. Call `npx tsx index.ts` directly when the exi
 Exit code is `1` if any pool failed to fetch, any map failed to download/verify, a tracked map doesn't
 match its ladder hash, or mpmaps-updater failed. A dry run with problems also exits `1`.
 
+### Report (`--report <file>`)
+
+JSON with `dryRun`, `ladderFilter`, `finishedAt`, `success`, `lineEndings` (see *Line endings*) and
+`pools.<name>`: the counts printed in the summary, `actions` (every adopt/share/new/update/
+replace-untracked/replace-duplicate/rename-collision/detach/leave/delete/untrack/prune/failed with
+pool, map name, file and detail), `failedDownloads`, `errors`, `staleListings`, `orphanFiles` and
+`duplicates` (see *Duplicates*). A relative path is resolved against the directory the command was
+started from.
+
 ### Dry run
 
-`--dry-run` never touches `package/` or the metadata file. It still downloads map ZIPs into
+`--dry-run` never touches `package/`, `.gitattributes` or the metadata file. It still downloads map ZIPs into
 `.temp/` (git-ignored) so the preview shows the real filenames and catches broken maps.
 
 ## How a sync works
@@ -186,7 +195,8 @@ Before committing, check the dry-run report / log for:
 - `[WARN]` lines from mpmaps-updater (e.g. dropped GameModes).
 - `.gitattributes`: the byte-exact block must be committed together with the maps.
 
-A second dry run right after a sync must report every map as up to date.
+A second dry run right after a sync must report every map as up to date, no orphans (unless you
+chose to keep them) and no duplicates other than `pools` groups that were already reported.
 
 ## Architecture
 
@@ -197,12 +207,12 @@ ladder-maps-sync/
 ├── service/
 │   ├── config.service.ts            # load/validate config
 │   ├── ladder-api.service.ts        # API client with retries
-│   ├── ladder-maps-sync.service.ts  # orchestrator (fetch → match → download → remove → orphans → line endings)
+│   ├── ladder-maps-sync.service.ts  # orchestrator (fetch → match → download → remove → orphans → duplicates → line endings)
 │   ├── ladder-maps-metadata.service.ts
 │   ├── git-attributes.service.ts    # byte-exact (-text) block in the root .gitattributes
 │   ├── map-download.service.ts
 │   ├── map-extraction.service.ts    # ZIP → verified temp map → final name → install
-│   ├── map-hash.service.ts          # SHA-1 of the raw, LF and CRLF forms of a file
+│   ├── map-hash.service.ts          # SHA-1 of the raw, LF and CRLF forms of a file; content fingerprint
 │   └── image-optimizer.service.ts
 ├── paths.ts                         # tool/tools/repo root paths
 ├── index.ts                         # CLI
