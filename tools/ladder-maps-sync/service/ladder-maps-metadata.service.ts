@@ -88,6 +88,16 @@ export class LadderMapsMetadataService {
     return null;
   }
 
+  /** Find the file that holds a pool entry (LadderMap.id), whatever map ID it currently has */
+  findByPoolQmMapId(pool: string, qmMapId: number): string | null {
+    for (const [key, entry] of this.entries()) {
+      if (entry.pools[pool]?.qmMapId === qmMapId) {
+        return key;
+      }
+    }
+    return null;
+  }
+
   /** Files that are members of a pool */
   entriesForPool(pool: string): [string, LadderMapMetadata][] {
     return this.entries().filter(([, entry]) => pool in entry.pools);
@@ -101,6 +111,7 @@ export class LadderMapsMetadataService {
     filename: string,
     pool: string,
     mapId: number,
+    qmMapId: number,
     gameMode: string,
     hash: string,
     originalName: string,
@@ -113,7 +124,7 @@ export class LadderMapsMetadataService {
     if (!entry) {
       maps[key] = {
         hash,
-        pools: { [pool]: { mapId, gameMode } },
+        pools: { [pool]: { mapId, qmMapId, gameMode } },
         downloadedAt: new Date().toISOString(),
         originalName,
         ...(adopted ? { adopted: true } : {}),
@@ -130,8 +141,8 @@ export class LadderMapsMetadataService {
     }
 
     const existing = entry.pools[pool];
-    if (!existing || existing.mapId !== mapId || existing.gameMode !== gameMode) {
-      entry.pools[pool] = { mapId, gameMode };
+    if (!existing || existing.mapId !== mapId || existing.qmMapId !== qmMapId || existing.gameMode !== gameMode) {
+      entry.pools[pool] = { mapId, qmMapId, gameMode };
       this.dirty = true;
     }
   }

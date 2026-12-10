@@ -20,6 +20,8 @@ export class MpMapsUpdaterService {
     private mpMapsIniFileService: MpMapsFileService;
     private mapLoaderService: MapLoaderService;
     private ladderMapsMetadataCache: any | null = null;
+    /** GameModes the client defines: MPMaps.ini [GameModes] values and [GameModeAliases] keys */
+    private definedGameModes = new Set<string>();
 
     constructor(private workingDir: string) {
         this.constants = createConstants(workingDir);
@@ -57,6 +59,7 @@ export class MpMapsUpdaterService {
         await this.checkForRequiredFilesAsync();
 
         const mpMapsIniFile: IniFile = await this.mpMapsIniFileService.getMpMapsIniFileAsync();
+        this.definedGameModes = this.getDefinedGameModes(mpMapsIniFile);
         const mapIniFiles: IniFile[] = await this.mapLoaderService.getMapIniFilesAsync();
         await this.mergeMapsKeys(mpMapsIniFile, mapIniFiles);
 
@@ -74,7 +77,31 @@ export class MpMapsUpdaterService {
         const addedMapFiles: IniFile[] = await this.addNewMapIniFiles(mpMapsIniFile, mapIniFiles);
         await this.updateExistingMapSections(mpMapsIniFile, mapIniFiles);
         const removedMapKeys: string[] = await this.removeMissingMaps(mpMapsIniFile, mapIniFiles);
+        await this.clearDeleteEntriesOfExistingMaps(mapIniFiles);
         await this.updateMultiMaps(mpMapsIniFile, addedMapFiles, removedMapKeys);
+    }
+
+    /**
+     * updateexec [Delete] keeps the files of every map ever removed, and the client deletes them after each
+     * update. When a map with the same filename is added back (e.g. a ladder map returning to a pool), its
+     * old entries would delete the new file from players' installs, so they are removed here.
+     */
+    private async clearDeleteEntriesOfExistingMaps(mapIniFiles: IniFile[]): Promise<void> {
+        const existing = new Set(
+            mapIniFiles.flatMap((m) => [`${m.getMpMapsKey()}.map`, `${m.getMpMapsKey()}.png`]).map((f) => f.toLowerCase()),
+        );
+        const updateExecIniFile = await this.getUpdateExecIniFile();
+        const deleteFiles = updateExecIniFile[this.constants.updateExecSections.deleteFile] as string[];
+        const kept = deleteFiles.filter((file) => !existing.has(file.trim().toLowerCase()));
+        if (kept.length === deleteFiles.length) {
+            return;
+        }
+
+        for (const file of deleteFiles.filter((f) => !kept.includes(f))) {
+            console.log(`Removing '${file}' from updateexec [Delete]: the map exists again`);
+        }
+        updateExecIniFile[this.constants.updateExecSections.deleteFile] = kept;
+        await this.writeUpdateExecIniFile(updateExecIniFile);
     }
 
     private async updateMultiMaps(
@@ -137,6 +164,16 @@ export class MpMapsUpdaterService {
             this.getOptionalIniSection(mapIniFile.getMapSection()),
             this.getOptionalIniSection(mapIniFile.getBasicSection()),
         );
+        Object.assign(newSection, this.getStartWaypoints(mapIniFile));
+
+        return await this.normalizeSection(mapIniFile, newSection);
+    }
+
+    /**
+     * MPMaps.ini Waypoint<n> values for a map's start locations: waypoints 0 .. NumberStartingPoints-1
+     * (default constants.maxWaypoints) from its [Waypoints] section.
+     */
+    private getStartWaypoints(mapIniFile: IniFile): IIniObjectSection {
         const headerSection = this.getOptionalIniSection(mapIniFile.getHeaderSection());
         const rawMaxWaypoints = headerSection['NumberStartingPoints'];
         const parsedMaxWaypoints =
@@ -145,15 +182,51 @@ export class MpMapsUpdaterService {
             Number.isFinite(parsedMaxWaypoints) && parsedMaxWaypoints > 0
                 ? parsedMaxWaypoints
                 : this.constants.maxWaypoints;
-        const waypoints = mapIniFile.getWaypointsSectionValues();
+        const waypoints = this.getOptionalIniSection(mapIniFile.getWaypointsSection());
+        const result: IIniObjectSection = {};
         for (let i = 0; i < maxWaypoints; i++) {
-            const waypoint = waypoints[i];
-            if (waypoint !== undefined) {
-                newSection[`Waypoint${i}`] = waypoint;
+            const waypoint = waypoints[String(i)];
+            if (typeof waypoint === 'string') {
+                result[`Waypoint${i}`] = waypoint;
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Ladder maps are rewritten by ladder-maps-sync when a pool gets a new version, so the fields MPMaps.ini
+     * copies from the map file (and the client uses to place start locations on the preview) must follow it:
+     * Size, LocalSize and the start waypoints. Other fields (Description, GameModes, ...) are left alone.
+     * @returns true if the section changed
+     */
+    private refreshMapGeometry(mapIniFile: IniFile, mpMapsKey: string, section: IIniObjectSection): boolean {
+        const mapSection = this.getOptionalIniSection(mapIniFile.getMapSection());
+        const fresh: IIniObjectSection = {};
+        for (const key of ['Size', 'LocalSize']) {
+            if (typeof mapSection[key] === 'string') {
+                fresh[key] = mapSection[key];
+            }
+        }
+        Object.assign(fresh, this.getStartWaypoints(mapIniFile));
+
+        const changes: string[] = [];
+        for (const key of Object.keys(section)) {
+            if (/^Waypoint\d+$/.test(key) && !(key in fresh)) {
+                changes.push(`${key}: ${section[key]} -> (removed)`);
+                delete section[key];
+            }
+        }
+        for (const [key, value] of Object.entries(fresh)) {
+            if (section[key] !== value) {
+                changes.push(`${key}: ${section[key] ?? '(none)'} -> ${value}`);
+                section[key] = value;
             }
         }
 
-        return await this.normalizeSection(mapIniFile, newSection);
+        if (changes.length > 0) {
+            console.log(`  Updated '${mpMapsKey}' from its map file: ${changes.join('; ')}`);
+        }
+        return changes.length > 0;
     }
 
     /**
@@ -260,10 +333,26 @@ export class MpMapsUpdaterService {
     }
 
     private async normalizeGameMode(gameMode: string): Promise<string> {
-        return gameMode
+        const normalized = gameMode
             .split(/\s+/)
             .map((a) => `${a.slice(0, 1).toUpperCase()}${a.slice(1)}`)
             .join(' ');
+        return this.constants.gameModeNames[normalized.trim().toLowerCase()] ?? normalized;
+    }
+
+    private getDefinedGameModes(mpMapsIniFile: IniFile): Set<string> {
+        const modes = new Set<string>();
+        const gameModes = this.getOptionalIniSection(mpMapsIniFile.getSection('GameModes'));
+        for (const value of Object.values(gameModes)) {
+            if (typeof value === 'string' && value.trim()) {
+                modes.add(value.trim());
+            }
+        }
+        const aliases = this.getOptionalIniSection(mpMapsIniFile.getSection('GameModeAliases'));
+        for (const key of Object.keys(aliases)) {
+            modes.add(key.trim());
+        }
+        return modes;
     }
 
     /**
@@ -324,7 +413,22 @@ export class MpMapsUpdaterService {
         if (desired.length > 0 && desired.every((mode) => mode.startsWith('Blitz'))) {
             next = [...desired];
         } else {
-            next = current
+            let kept = current;
+            if (desired.length > 0 && this.definedGameModes.size > 0) {
+                // A ladder map's own [Basic] GameMode can name modes the client doesn't have
+                // ("RA2 Ladder Maps", "SFJ", "Nukewar", ...); the client would show each as a new lobby mode.
+                // Keep only defined GameModes and ladder pool GameModes.
+                kept = [];
+                for (const mode of current) {
+                    const name = this.constants.gameModeNames[mode.toLowerCase()] ?? mode;
+                    if (this.definedGameModes.has(name) || managed.has(name) || desired.includes(name)) {
+                        kept.push(name);
+                    } else {
+                        console.warn(`  [WARN] '${mpMapsKey}': dropped GameMode '${mode}' (not a client GameMode)`);
+                    }
+                }
+            }
+            next = kept
                 .filter((mode) => !managed.has(mode) || desired.includes(mode))
                 .filter((mode, i, all) => all.indexOf(mode) === i);
             for (const mode of desired) {
@@ -447,6 +551,10 @@ export class MpMapsUpdaterService {
 
             // Add/remove ladder GameModes according to ladder-maps-sync metadata
             if (await this.applyLadderGameModes(mpMapsKey, section)) {
+                updated = true;
+            }
+
+            if (isLadderMap && this.refreshMapGeometry(mapIniFile, mpMapsKey, section)) {
                 updated = true;
             }
 

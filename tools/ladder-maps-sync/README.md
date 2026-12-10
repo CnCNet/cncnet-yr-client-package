@@ -23,8 +23,8 @@ npx tsx index.ts --prune-orphans                # also delete orphaned old copie
 `npm run ladder-maps-sync -- <flags>` from `tools/` also works, but **npm 8 workspaces report exit
 code 0 even when the tool fails**. Call `npx tsx index.ts` directly when the exit code matters.
 
-Exit code is `1` if any pool failed to fetch, any map failed to download/verify, or mpmaps-updater
-failed. A dry run with problems also exits `1`.
+Exit code is `1` if any pool failed to fetch, any map failed to download/verify, a tracked map doesn't
+match its ladder hash, or mpmaps-updater failed. A dry run with problems also exits `1`.
 
 ### Dry run
 
@@ -36,26 +36,49 @@ failed. A dry run with problems also exits `1`.
 1. **Fetch** every selected pool from the API. A pool that returns 0 maps is an error (never
    treated as "everything was removed").
 2. **Match** each API map to a local file, in this order:
-   - the file already tracked for this pool in `ladder-maps-metadata.json` (by API map ID) and its
-     content matches → up to date;
-   - any top-level map file whose content matches the API hash → **adopt** (untracked file) or
-     **share** (file already used by another pool, e.g. the same map in RA2 and YR).
+   - the file already tracked for this pool in `ladder-maps-metadata.json` (by API map ID), whose
+     metadata hash is the API hash and whose content matches → up to date;
+   - a top-level map file with this content → **adopt** (untracked file) or **share** (file already
+     used by another pool with exactly the same hash, e.g. the same map in RA2 and YR);
+   - a tracked file of the same pool entry (`LadderMap.id`) whose old map ID left every pool it was
+     in → **update** in place: admins swapped the entry to a new version of the map.
 3. **Download** the rest (after all pools had a chance to adopt):
    - tracked file whose content changed → **update** in place, filename kept;
-   - otherwise a new file named by the pool's `fileNamePattern`. If that name is taken by an
-     untracked file it is overwritten (**replace-untracked**, usually an older copy of the same
-     map); if it is taken by another tracked map, `_<pool>` is appended (**rename-collision**).
+   - otherwise a file named by the pool's `fileNamePattern`. If that name is taken by an untracked
+     file it is overwritten (**replace-untracked**, usually an older copy of the same map); if it is
+     taken by a tracked file that no pool wants any more (the old version of a map re-added under a
+     new pool entry) it is rewritten in place (**update**); if it is taken by a map still in use,
+     `_<pool>` is appended (**rename-collision**).
 4. **Removed maps**: a file that left the pool loses that membership. If it's in no pool any more:
    - `deleteRemovedMaps: true` (Blitz pools) → `.map`/`.png` deleted;
    - `deleteRemovedMaps: false` (RA2/YR) → file kept, just untracked (it stays playable in
      Battle etc.; mpmaps-updater drops the ladder GameMode).
-5. **Orphans**: untracked top-level files listed under a ladder GameMode, whose GameModes are all
-   ladder GameModes (nothing else to keep them for). Usually old copies saved under another name.
-   They are only reported, unless `--prune-orphans` is passed.
-6. Save metadata (only if something changed) and run mpmaps-updater.
 
-Hashes are compared ignoring line endings: `.gitattributes` checks `.map` files out with CRLF, while
-the ladder API hashes the original file.
+   A pool with failed downloads skips this step (and pruning): the failed map may be the new
+   version of one that left the pool. The run exits `1`; the next successful run catches up.
+5. **Orphans**: untracked top-level files listed under a ladder GameMode, whose GameModes all
+   belong to pools fetched in this run (nothing else to keep them for). Usually old copies saved
+   under another name. They are only reported, unless `--prune-orphans` is passed. With `--ladder`,
+   a file also listed under another pool's GameMode is never an orphan.
+6. **Line endings** (see below).
+7. Save metadata (only if something changed) and run mpmaps-updater.
+
+### Line endings
+
+The ladder identifies a map by the SHA-1 of the original file, and the QM client looks for that
+hash among the files in `Maps/` (it downloads any map it can't find into `Maps/Custom/`). Players
+get the files as git checks them out, and `.gitattributes` checks `.map` files out with CRLF.
+
+- Originals with CRLF line endings come out of git unchanged: nothing to do.
+- Originals with LF or mixed line endings would not. The sync adds a `-text` rule for each of them
+  to a generated block at the end of the root `.gitattributes` (`# BEGIN/END ladder-maps-sync
+  byte-exact maps`), so git stores them byte-exact, and restores the original bytes in the working
+  copy if a CRLF checkout changed them.
+
+Matching local files ignores line endings (a CRLF checkout of an LF original is still that map), but a
+file belongs to one exact hash: two pools serving the same map with different line endings get two
+files. Rules of files that left all pools stay while the file exists. With `--ladder`, only the
+selected pools' files are checked.
 
 ## Filenames
 
@@ -68,7 +91,8 @@ the ladder API hashes the original file.
 `{mapname}` comes from the ladder API name (falling back to the map's `[Basic] Name` when the API
 name looks like a filename or hash), lowercased, with player-count prefixes, `blitz`, `2v2`,
 version numbers (`v2`, `v11.3`, `11.9`), trailing dates and dots removed. `{players}` comes from the
-map file. Existing files are never renamed: updates keep the current filename.
+map file. Existing files are never renamed: updates, including new versions of a map (see *How a sync
+works*), keep the current filename.
 
 ## Metadata (`ladder-maps-metadata.json`, v2)
 
@@ -82,9 +106,9 @@ Committed alongside the maps; read by mpmaps-updater.
   "maps": {
     "4_caverns_v410": {                                    // filename without .map
       "hash": "…",                                         // ladder API hash
-      "pools": {
-        "RA2": { "mapId": 1380, "gameMode": "RA2 Ladder" },
-        "YR":  { "mapId": 680,  "gameMode": "YR Ladder" }
+      "pools": {                                           // mapId = API map.id, qmMapId = pool entry (LadderMap.id)
+        "RA2": { "mapId": 1380, "qmMapId": 5078, "gameMode": "RA2 Ladder" },
+        "YR":  { "mapId": 680,  "qmMapId": 4323, "gameMode": "YR Ladder" }
       },
       "downloadedAt": "…",
       "originalName": "4_caverns_v410",
@@ -94,7 +118,8 @@ Committed alongside the maps; read by mpmaps-updater.
 }
 ```
 
-v1 files (one `ladder`/`gameMode`/`mapId` per entry) are migrated automatically.
+v1 files (one `ladder`/`gameMode`/`mapId` per entry) are migrated automatically. `qmMapId` is filled
+in by the next sync.
 
 ### How mpmaps-updater uses it
 
@@ -105,6 +130,16 @@ For top-level maps in `Maps\Yuri's Revenge`:
   pools they're in.
 - A GameMode of a synced pool is removed from maps not in that pool — unless it is the map's only
   GameMode (then it is kept and a warning is printed; see orphans).
+- Ladder maps keep only GameModes the client defines (`[GameModes]` in MPMaps.ini) and ladder
+  GameModes. Map files often declare others in `[Basic] GameMode` (`RA2 Ladder Maps`, `SFJ`,
+  `Nukewar`, ...), which the client would show as extra lobby modes; `Meatgrind`/`Navalwar` become
+  `Meat Grinder`/`Naval War`.
+- `Size`, `LocalSize` and the start `Waypoint<n>` values of ladder maps are refreshed from the map
+  file, so a new version doesn't keep the old version's start positions on the preview.
+
+mpmaps-updater also removes `updateexec` `[Delete]` entries of maps that exist again (a map removed
+in the past and added back under the same name), which would otherwise delete it from players'
+installs after every update.
 
 ## Configuration (`config/ladder-pools.json`)
 
@@ -121,7 +156,8 @@ Before committing, check the dry-run report / log for:
 - `new`, `replace-untracked`, `rename-collision` — are the filenames sensible? Is a "new" map
   really an update of an existing file under another name (then remove the old one or prune it)?
 - orphans — safe to prune?
-- `[WARN]` lines from mpmaps-updater.
+- `[WARN]` lines from mpmaps-updater (e.g. dropped GameModes).
+- `.gitattributes`: the byte-exact block must be committed together with the maps.
 
 A second dry run right after a sync must report every map as up to date.
 
@@ -134,11 +170,12 @@ ladder-maps-sync/
 ├── service/
 │   ├── config.service.ts            # load/validate config
 │   ├── ladder-api.service.ts        # API client with retries
-│   ├── ladder-maps-sync.service.ts  # orchestrator (fetch → match → download → remove → orphans)
+│   ├── ladder-maps-sync.service.ts  # orchestrator (fetch → match → download → remove → orphans → line endings)
 │   ├── ladder-maps-metadata.service.ts
+│   ├── git-attributes.service.ts    # byte-exact (-text) block in the root .gitattributes
 │   ├── map-download.service.ts
 │   ├── map-extraction.service.ts    # ZIP → verified temp map → final name → install
-│   ├── map-hash.service.ts          # SHA-1, line-ending tolerant
+│   ├── map-hash.service.ts          # SHA-1 of the raw, LF and CRLF forms of a file
 │   └── image-optimizer.service.ts
 ├── paths.ts                         # tool/tools/repo root paths
 ├── index.ts                         # CLI

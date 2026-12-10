@@ -34,11 +34,16 @@ async function main() {
 
     console.log('Starting Ladder Maps Sync...\n');
 
-    const results = await new LadderMapsSyncService(dryRun, Boolean(options.pruneOrphans)).syncAllLadders(ladderFilter);
+    const service = new LadderMapsSyncService(dryRun, Boolean(options.pruneOrphans));
+    const results = await service.syncAllLadders(ladderFilter);
+    const lineEndings = service.getLineEndingsResult();
 
-    const problems = [...results.entries()].filter(
-      ([, r]) => r.failedDownloads.length > 0 || r.errors.length > 0
-    );
+    const problems = [...results.entries()]
+      .filter(([, r]) => r.failedDownloads.length > 0 || r.errors.length > 0)
+      .map(([name]) => name);
+    if (lineEndings.mismatched.length > 0) {
+      problems.push('line endings');
+    }
 
     if (options.report) {
       const reportPath = resolve(process.env.INIT_CWD ?? process.cwd(), options.report);
@@ -50,6 +55,7 @@ async function main() {
         pools: Object.fromEntries(
           [...results.entries()].map(([name, r]) => [name, { ...r, errors: r.errors.map((e) => e.message) }])
         ),
+        lineEndings,
       };
       writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n', 'utf-8');
       console.log(`Report written to: ${reportPath}`);
@@ -64,9 +70,13 @@ async function main() {
           `failed=${r.failedDownloads.length} errors=${r.errors.length}`
       );
     }
+    console.log(
+      `line endings: byteExact=${lineEndings.byteExact.length} added=${lineEndings.added.length} ` +
+        `removed=${lineEndings.removed.length} restored=${lineEndings.rewritten.length} mismatched=${lineEndings.mismatched.length}`
+    );
 
     if (problems.length > 0) {
-      console.error(`\n[FAILED] Problems in: ${problems.map(([n]) => n).join(', ')}. See the log above.`);
+      console.error(`\n[FAILED] Problems in: ${problems.join(', ')}. See the log above.`);
       process.exit(1);
     }
 
