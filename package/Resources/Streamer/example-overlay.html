@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Example overlay</title>
+<!--
+  A small overlay to start your own from. It lists each player's name and money in the top left.
+  Copy it into custom\ before editing, because client updates replace the files here.
+  Everything the game sends is described in feed-reference.md.
+-->
+<style>
+  body { margin: 0; background: transparent; font: 600 22px "Bahnschrift", "Segoe UI", sans-serif; color: #fff; }
+  #list { position: absolute; left: 20px; top: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .player { display: flex; gap: 14px; align-items: center; padding: 6px 14px; background: rgba(0, 0, 0, 0.7); border-radius: 6px; }
+  .player .money { color: #ffcc4d; margin-left: auto; }
+</style>
+</head>
+<body>
+<div id="list"></div>
+<script>
+"use strict";
+
+let match = null;
+
+function connect() {
+  const socket = new WebSocket("ws://127.0.0.1:7531/");
+
+  // Once connected, ask for the players, then for their state twice a second.
+  let timer = 0;
+  socket.onmessage = event => {
+    const message = JSON.parse(event.data);
+    if (message.type === "hello") {
+      socket.send(JSON.stringify({ type: "match" }));
+      timer = setInterval(() => socket.send(JSON.stringify({ type: "state" })), 500);
+    } else if (message.type === "match") {
+      match = message;
+    } else if (message.type === "state" && match) {
+      show(message);
+    }
+  };
+
+  // No game is running yet, or it has ended. Try again shortly.
+  socket.onclose = () => {
+    clearInterval(timer);
+    document.getElementById("list").innerHTML = "";
+    setTimeout(connect, 2000);
+  };
+}
+
+function show(state) {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  for (const live of state.players) {
+    const p = match.players.find(x => x.index === live.index);
+    if (!p) continue;
+    const row = document.createElement("div");
+    row.className = "player";
+    row.innerHTML = `<span></span><span class="money"></span>`;
+    row.children[0].textContent = p.name;
+    row.children[0].style.color = `rgb(${p.color.r}, ${p.color.g}, ${p.color.b})`;
+    row.children[1].textContent = `$${live.credits.toLocaleString("en-US")}`;
+    list.appendChild(row);
+  }
+}
+
+connect();
+</script>
+</body>
+</html>

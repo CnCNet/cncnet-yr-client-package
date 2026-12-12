@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CnCNet YR Overlay</title>
+<!--
+  The CnCNet Yuri's Revenge streamer overlay.
+
+  In the CnCNet client: Options > Game > Enable Streamer Tools.
+  In OBS: add a Browser source, leave "Local file" unticked, and give this file's address as the URL:
+    file:///C:/.../Yuri's Revenge/Resources/Streamer/overlay.html
+-->
+<style>
+  /* ===== Themes ===== */
+  .t-glass {
+    --bg: rgba(14, 20, 32, 0.94);
+    --edge: rgba(150, 190, 255, 0.18);
+    --radius: 6px;
+    --clip: none;
+    --tab-clip: none; --tab-radius: 0 0 9px 9px;
+    --text: #eef3fb; --muted: #aab5c9; --dim: #5c6880;
+    --accent: #8fb6ff; --money: #ffcc4d; --good: #5fe08f; --bad: #ff5f6d;
+    --font: "Bahnschrift", "Segoe UI", sans-serif; --stretch: 100%;
+    --name-case: none; --name-track: 0.01em; --label-track: 0.16em;
+    --tint: 0.16;
+    --shadow: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    --chip-bg: rgba(255, 255, 255, 0.06);
+    --vs: linear-gradient(180deg, #fff 10%, #ffd27a 55%, #ff8a3c 100%); --vs-glow: rgba(255, 150, 60, 0.55);
+    --veil: radial-gradient(ellipse at center, rgba(6, 10, 18, 0.78) 0%, rgba(2, 4, 8, 0.93) 75%);
+  }
+
+  /* Allied theme */
+  .t-allied {
+    --bg: linear-gradient(180deg, rgba(36, 64, 98, 0.97), rgba(13, 28, 48, 0.97));
+    --edge: linear-gradient(180deg, #b9daf7, #5d8fc2 45%, #2c5580);
+    --radius: 0px;
+    --clip: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    --tab-clip: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px)); --tab-radius: 0;
+    --text: #f3f8ff; --muted: #a9c4df; --dim: #5f7f9f;
+    --accent: #7fd2ff; --money: #ffd760; --good: #6fe3a0; --bad: #ff6a6a;
+    --font: "Segoe UI", sans-serif; --stretch: 100%;
+    --name-case: none; --name-track: 0.01em; --label-track: 0.18em;
+    --tint: 0.2;
+    --shadow: drop-shadow(0 4px 9px rgba(0, 10, 30, 0.55));
+    --chip-bg: rgba(140, 200, 255, 0.08);
+    --vs: linear-gradient(180deg, #ffffff 0%, #d4eaff 45%, #4f9ff0 100%); --vs-glow: rgba(80, 160, 255, 0.6);
+    --veil: radial-gradient(ellipse at center, rgba(10, 26, 46, 0.8) 0%, rgba(2, 8, 18, 0.94) 75%);
+  }
+
+  /* Soviet theme */
+  .t-soviet {
+    --bg: repeating-linear-gradient(135deg, rgba(170, 25, 20, 0.07) 0 7px, transparent 7px 14px),
+          linear-gradient(180deg, rgba(30, 11, 9, 0.97), rgba(10, 4, 4, 0.97));
+    --edge: linear-gradient(180deg, #f0c766, #a0762a 55%, #5e4214);
+    --radius: 0px;
+    --clip: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    --tab-clip: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 16px 100%); --tab-radius: 0;
+    --text: #fff4e8; --muted: #d8b48c; --dim: #806452;
+    --accent: #ff4b3a; --money: #ffd05a; --good: #9be06a; --bad: #ff4b3a;
+    --font: "Bahnschrift", "Arial Narrow", sans-serif; --stretch: 75%;
+    --name-case: uppercase; --name-track: 0.04em; --label-track: 0.2em;
+    --tint: 0.18;
+    --shadow: drop-shadow(0 4px 9px rgba(0, 0, 0, 0.6));
+    --chip-bg: rgba(200, 40, 30, 0.12);
+    --vs: linear-gradient(180deg, #fff6cc 0%, #ffc94a 45%, #d42a1c 100%); --vs-glow: rgba(220, 40, 20, 0.65);
+    --veil: radial-gradient(ellipse at center, rgba(30, 6, 4, 0.8) 0%, rgba(6, 1, 1, 0.94) 75%);
+  }
+
+  /* Yuri theme */
+  .t-yuri {
+    --bg: radial-gradient(130% 160% at 0% 0%, rgba(120, 45, 185, 0.5), transparent 60%),
+          linear-gradient(180deg, rgba(38, 13, 62, 0.96), rgba(17, 6, 31, 0.97));
+    --edge: linear-gradient(135deg, #cf8cff, #7330c0 50%, #72ffa6);
+    --radius: 10px;
+    --clip: none;
+    --tab-clip: none; --tab-radius: 0 0 16px 16px;
+    --text: #f7f0ff; --muted: #c6aee2; --dim: #7b64a0;
+    --accent: #8dff86; --money: #d4ff6e; --good: #8dff86; --bad: #ff6aa8;
+    --font: "Bahnschrift", "Segoe UI", sans-serif; --stretch: 100%;
+    --name-case: none; --name-track: 0.03em; --label-track: 0.24em;
+    --tint: 0.18;
+    --shadow: drop-shadow(0 0 7px rgba(160, 80, 255, 0.45)) drop-shadow(0 4px 9px rgba(0, 0, 0, 0.5));
+    --chip-bg: rgba(170, 100, 255, 0.12);
+    --vs: linear-gradient(180deg, #ffffff 0%, #dcbcff 40%, #74ff8c 100%); --vs-glow: rgba(150, 80, 255, 0.75);
+    --veil: radial-gradient(ellipse at center, rgba(28, 8, 48, 0.8) 0%, rgba(6, 2, 12, 0.94) 75%);
+  }
+
+  [class*="t-"] { color: var(--text); font-family: var(--font); font-stretch: var(--stretch); }
+
+  /* Panel with a 1px edge */
+  .pnl { position: relative; isolation: isolate; background: var(--edge); border-radius: var(--radius); clip-path: var(--clip); }
+  .pnl::before { content: ""; position: absolute; inset: 1px; z-index: -2; background: var(--bg);
+    border-radius: calc(var(--radius) - 1px); clip-path: var(--clip); }
+  .pnl::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+  .t-allied .pnl::after, .t-allied.pnl::after { left: 9px; right: 1px; top: 1px; height: 1px; background: linear-gradient(90deg, rgba(220, 240, 255, 0.75), rgba(220, 240, 255, 0) 70%); }
+  .t-soviet .pnl::after, .t-soviet.pnl::after { left: 1px; right: 10px; top: 1px; height: 2px; background: linear-gradient(90deg, #d8281c, #8f150f 70%, rgba(143, 21, 15, 0)); }
+  .t-yuri .pnl::after, .t-yuri.pnl::after { inset: 1px; border-radius: 9px; box-shadow: inset 0 0 16px rgba(120, 255, 150, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+
+  /* Top bar docked to the edge of the screen */
+  .dock { position: relative; isolation: isolate; background: var(--bg); }
+  .dock::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--edge); }
+  .t-soviet.dock::after { height: 3px; background: linear-gradient(180deg, #d8281c 0 2px, #e3b65a 2px); }
+  .t-yuri.dock::after { box-shadow: 0 0 10px rgba(130, 255, 160, 0.6); }
+
+  /* Clock tab below the bar */
+  .tab { position: relative; isolation: isolate; background: var(--edge); clip-path: var(--tab-clip); border-radius: var(--tab-radius); }
+  .tab::before { content: ""; position: absolute; inset: 0 1px 1px 1px; z-index: -2; background: var(--bg); clip-path: var(--tab-clip); border-radius: var(--tab-radius); }
+
+  .t-yuri .glow, .t-yuri.glow { animation: psychic 3.2s ease-in-out infinite; }
+  @keyframes psychic { 50% { filter: drop-shadow(0 0 10px rgba(120, 255, 150, 0.55)) drop-shadow(0 0 3px rgba(190, 120, 255, 0.8)); } }
+
+  /* ===== Common ===== */
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  #root { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+
+  .label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: var(--label-track); font-weight: 600; }
+  .name { text-transform: var(--name-case); letter-spacing: var(--name-track); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .num { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+  .t-soviet .num { font-stretch: 87.5%; }
+  .money { color: var(--money); font-weight: 700; }
+  .flag { border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15); display: block; flex: none; }
+
+  .stat { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-weight: 600; }
+  .stat svg { width: 1em; height: 1em; color: var(--muted); flex: none; }
+  .stat small { font-size: 0.72em; color: var(--muted); font-weight: 600; }
+  .stat img { height: 1.35em; width: auto; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1); }
+  .power { display: inline-flex; align-items: center; gap: 4px; }
+  .power svg { width: 1em; height: 1em; color: var(--muted); }
+  .power .track { width: 34px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+  .power .fill { height: 100%; background: var(--good); transform: scaleX(0); transform-origin: left; transition: transform 0.5s linear; }
+  .power.low .fill { background: var(--bad); }
+  .power.low svg { color: var(--bad); }
+
+  /* Production cameo with its progress line and queue count */
+  .build { position: relative; flex: none; animation: fade-in 0.35s ease; }
+  .build img { display: block; object-fit: cover; border-radius: 2px; background: #0d1522; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); }
+  .build .line { position: relative; height: 3px; margin-top: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+  .build .fill { position: absolute; inset: 0; background: var(--good); transform: scaleX(0); transform-origin: left; transition: transform 0.5s linear; }
+  .build .fill.jump { transition: none; }
+  .build.onHold img, .build.cancelled img { filter: grayscale(1) brightness(0.55); }
+  .build.noFunds .fill { background: var(--bad); }
+  .build.ready img { box-shadow: 0 0 0 2px var(--money); }
+  .build .count { position: absolute; right: 2px; top: 0; font-size: 11px; font-weight: 700; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  .sw { display: inline-flex; align-items: center; gap: 4px; flex: none; animation: fade-in 0.35s ease; }
+  .sw img { border-radius: 2px; display: block; }
+  .sw .time { font-weight: 700; font-size: 13px; }
+  .sw.ready .time { color: var(--money); animation: blink 1s ease-in-out infinite; }
+  .sw.paused .time { color: var(--dim); }
+
+  .defeated .who, .defeated .money, .defeated .stat, .defeated .power, .defeated .tint, .defeated .pbar, .defeated .tick { filter: grayscale(1); opacity: 0.45; }
+  .out { color: var(--bad); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; }
+
+  @keyframes blink { 50% { opacity: 0.35; } }
+  @keyframes fade-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @keyframes slide-in { to { opacity: 1; transform: none; } }
+  @keyframes pop { to { opacity: 1; transform: scale(1); } }
+
+  .paused-tag { display: none; padding: 1px 7px; border-radius: 999px; background: rgba(255, 204, 77, 0.15); color: var(--money);
+    font-size: 9px; font-weight: 700; letter-spacing: 0.16em; animation: blink 1.6s ease-in-out infinite; }
+  .paused-tag.show { display: inline-block; }
+
+  /* ===== Top bar ===== */
+
+  #bar { position: absolute; left: 0; top: 0; width: 1920px; display: grid; grid-template-columns: 1fr 168px 1fr; align-items: start;
+    transform: translateY(-130%); transition: transform 0.6s cubic-bezier(.2,.8,.2,1); }
+  #bar.show { transform: none; }
+  .tb-half { display: flex; flex-direction: column; justify-content: center; height: var(--bar-h); padding: 0 0 2px; }
+  .tb-row { position: relative; display: flex; align-items: center; gap: 14px; height: var(--row-h); padding: 0 16px; font-size: var(--num-size); }
+  .tb-half.left .tb-row { flex-direction: row-reverse; }
+  .tb-row .tint { position: absolute; top: 0; bottom: 0; width: 420px; opacity: var(--tint); z-index: -1; }
+  .tb-half.left .tb-row .tint { right: 0; }
+  .tb-half.right .tb-row .tint { left: 0; }
+  .tb-row .who { display: flex; align-items: center; gap: 8px; width: var(--who-w); flex: none; min-width: 0; }
+  .tb-half.left .tb-row .who { flex-direction: row-reverse; text-align: right; }
+  .tb-row .who .tick { width: 3px; height: calc(var(--row-h) - 12px); border-radius: 2px; flex: none; }
+  .tb-row .name { font-size: var(--name-size); min-width: 0; }
+  .tb-row .flag { width: calc(var(--name-size) * 1.5); height: calc(var(--name-size) * 0.75); }
+  .tb-row .money { min-width: 70px; }
+  .tb-half.left .tb-row .money { text-align: right; }
+  .tb-row .army { min-width: 70px; }
+  .tb-row .kills { min-width: 46px; }
+
+  .tb-mid { height: calc(var(--bar-h) + 14px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding-bottom: 4px; }
+  .tb-mid .clock { font-size: 26px; font-weight: 700; line-height: 1; }
+  .tb-mid .map { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; }
+
+  /* Production strips under each side of the bar */
+  .strip { position: absolute; top: calc(var(--bar-h) + 5px); display: flex; gap: 5px;
+    opacity: 0; transition: opacity 0.6s ease 0.3s; }
+  .strip.show { opacity: 1; }
+  .strip:empty { display: none; }
+  .strip.left { right: calc(50% + 92px); flex-direction: row-reverse; }
+  .strip.right { left: calc(50% + 92px); }
+  .seg { display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 9px; min-height: 38px; }
+  .seg:not(:has(.build, .sw)) { display: none; }
+  .strip.left .seg { flex-direction: row-reverse; padding: 4px 9px 4px 6px; }
+  .seg .tick { position: absolute; top: 5px; bottom: 5px; width: 3px; border-radius: 2px; }
+  .strip.right .seg .tick { left: 3px; }
+  .strip.left .seg .tick { right: 3px; }
+  .seg .builds, .seg .sws { display: flex; align-items: center; gap: 4px; }
+  .strip.left .seg .builds, .strip.left .seg .sws { flex-direction: row-reverse; }
+  .seg .builds:not(:empty) + .sws:not(:empty) { margin-left: 4px; }
+  .strip.left .seg .builds:not(:empty) + .sws:not(:empty) { margin-left: 0; margin-right: 4px; }
+  .seg .build img { width: 34px; height: 27px; }
+  .seg .sw img { width: 28px; height: 22px; }
+  .seg.defeated { display: none; }
+
+  /* Player view, a single centred row */
+  #bar.mine { left: 50%; width: auto; grid-template-columns: auto; transform: translate(-50%, -130%); }
+  #bar.mine.show { transform: translateX(-50%); }
+  #bar.mine .tb-half { border-radius: 0 0 8px 8px; overflow: hidden; }
+  #bar.mine .tb-row { padding: 0 18px; }
+  .strip.mine { left: 50%; transform: translateX(-50%); }
+
+  /* ===== Side column ===== */
+
+  #column { position: absolute; right: 0; top: 0; width: 300px; height: 1080px; padding: 8px; display: flex; flex-direction: column; gap: 5px;
+    transform: translateX(110%); transition: transform 0.6s cubic-bezier(.2,.8,.2,1); }
+  #column.show { transform: none; }
+  .col-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; }
+  .col-head img { height: 15px; opacity: 0.92; }
+  .col-head .right { text-align: right; }
+  .col-head .clock { font-size: 20px; font-weight: 700; line-height: 1; }
+  .col-head .map { margin-top: 2px; font-size: 9px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .team-head { align-self: flex-start; margin-top: 3px; padding: 2px 9px; }
+  .team-head .label { color: var(--text); }
+  .card { padding: 7px 9px 7px 13px; overflow: hidden; transition: opacity 0.6s; }
+  .card .pbar { position: absolute; left: 1px; top: 1px; bottom: 1px; width: 4px; z-index: -1; }
+  .t-allied.card .pbar { top: 9px; }
+  .t-yuri.card .pbar { left: 3px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; box-shadow: 0 0 6px currentColor; }
+  .card .tint { position: absolute; inset: 1px; z-index: -1; opacity: var(--tint); pointer-events: none; border-radius: inherit; }
+  .card .who { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; }
+  .card .top { display: flex; align-items: center; gap: 7px; }
+  .card .flag { width: 24px; height: 12px; }
+  .card .name { font-size: 16px; }
+  .card .money { font-size: 16px; }
+  .card .stats { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 13px; }
+  .card .stats .spacer { flex: 1; }
+  .card .prod { display: flex; align-items: center; gap: 3px; margin-top: 5px; font-size: 12px; }
+  .card .prod > .stat { margin-right: 4px; }
+  .card .builds { display: flex; gap: 3px; }
+  .card .build img { width: 30px; height: 24px; }
+  .card .sws { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 4px; }
+  .card .sws:empty { display: none; }
+  .card .sw img { width: 26px; height: 21px; }
+  .card .sw .time { font-size: 12px; }
+  .card.defeated .prod, .card.defeated .sws { display: none; }
+
+  /* ===== Fights ===== */
+
+  #feed { position: absolute; display: flex; flex-direction: column-reverse; }
+  #feed.corner { left: 12px; bottom: 16px; width: 400px; }
+  #feed.in-column { right: 8px; bottom: 8px; width: 284px; }
+  .fight { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 6px 12px;
+    max-height: 70px; margin-top: 4px; animation: fight-in 0.4s cubic-bezier(.2,.8,.2,1);
+    transition: opacity 0.6s, transform 0.6s, max-height 0.5s ease 0.3s, margin-top 0.5s ease 0.3s, padding 0.5s ease 0.3s; }
+  .fight.old { opacity: 0; transform: translateX(-30px); max-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; }
+  #feed.in-column .fight { gap: 6px; padding: 5px 9px; }
+  #feed.in-column .fight.old { transform: translateX(30px); }
+  .fight .party { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .fight .party.b { align-items: flex-end; }
+  .fight .name { font-size: 13px; max-width: 100%; }
+  .fight .trail { display: flex; gap: 2px; height: 16px; }
+  .fight .party.b .trail { flex-direction: row-reverse; }
+  .fight .trail img { width: 20px; height: 16px; border-radius: 2px; animation: fade-in 0.3s ease; }
+  .fight .middle { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .fight .score { display: flex; align-items: baseline; gap: 7px; font-size: 21px; font-weight: 800; line-height: 1; }
+  .fight .score .dash { font-size: 13px; color: var(--dim); }
+  .fight .score b { display: inline-block; color: var(--dim); }
+  .fight .score b.bump { animation: bump 0.35s ease; }
+  .fight .value { font-size: 9px; color: var(--muted); white-space: nowrap; }
+  .fight .flash { position: absolute; inset: 1px; opacity: 0; pointer-events: none; z-index: -1; }
+  .fight .flash.go { animation: flash 0.7s ease-out; }
+  @keyframes fight-in { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  @keyframes bump { 40% { transform: scale(1.4); } }
+  @keyframes flash { from { opacity: 0.35; } to { opacity: 0; } }
+
+  /* ===== Banner ===== */
+
+  #alert { position: absolute; transform: translateX(-50%) translateY(-14px); display: flex; align-items: center; gap: 10px;
+    padding: 6px 18px 6px 7px; filter: var(--shadow); white-space: nowrap; opacity: 0; transition: opacity 0.35s, transform 0.35s; }
+  #alert.show { opacity: 1; transform: translateX(-50%); }
+  #alert img { width: 44px; height: 35px; border-radius: 2px; display: block; }
+  #alert .lines { display: flex; flex-direction: column; gap: 1px; }
+  #alert b { font-size: 21px; font-weight: 700; line-height: 1.1; }
+
+  /* ===== Introduction and the end ===== */
+
+  #intro, #victory { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 26px; background: var(--veil); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.7s ease, visibility 0s linear 0.7s; }
+  #intro.show, #victory.show { opacity: 1; visibility: visible; transition: opacity 0.7s ease; }
+  #intro.leaving { opacity: 0; transition: opacity 0.9s ease 0.2s; }
+
+  .logos { display: flex; align-items: center; gap: 28px; opacity: 0; transform: translateY(-24px); }
+  #intro.show .logos { animation: rise 0.8s cubic-bezier(.2,.8,.2,1) 0.15s forwards; }
+  .logos .cncnet { height: 42px; }
+  .logos .yr { height: 92px; }
+  .logos .divider { width: 2px; height: 54px; background: linear-gradient(transparent, var(--accent), transparent); opacity: 0.5; }
+
+  .versus { display: flex; align-items: center; gap: 36px; }
+  .side { display: flex; flex-direction: column; gap: 10px; width: 500px; filter: var(--shadow); }
+  .side.left { align-items: flex-end; }
+  .ffa-grid { display: grid; grid-template-columns: repeat(2, 480px); gap: 10px 30px; filter: var(--shadow); }
+  .intro-card { width: 480px; display: flex; align-items: center; gap: 16px; padding: 15px 22px; overflow: hidden; opacity: 0; }
+  .side.left .intro-card { flex-direction: row-reverse; text-align: right; transform: translateX(-90px); }
+  .side.right .intro-card { transform: translateX(90px); }
+  .ffa-grid .intro-card, .winners .intro-card { transform: translateY(24px); }
+  #intro.show .intro-card, #victory.show .intro-card { animation: slide-in 0.7s cubic-bezier(.2,.8,.2,1) forwards; }
+  .intro-card .glowbg { position: absolute; inset: 1px; z-index: -1; opacity: calc(var(--tint) * 1.6); border-radius: inherit; }
+  .intro-card .pbar { position: absolute; top: 1px; bottom: 1px; width: 5px; z-index: -1; left: 1px; }
+  .side.left .intro-card .pbar { left: auto; right: 1px; }
+  .intro-card .flag { width: 52px; height: 25px; }
+  .intro-card .who { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .intro-card .name { font-size: 32px; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+  .intro-card .label { font-size: 13px; }
+
+  .vs, #victory .title { font-weight: 800; font-style: italic; letter-spacing: -0.02em; padding: 0 0.18em 0 0.08em; line-height: 1.15;
+    background: var(--vs); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 20px var(--vs-glow)); }
+  .vs { font-size: 74px; opacity: 0; transform: scale(2.2); }
+  #intro.show .vs { animation: pop 0.6s cubic-bezier(.2,1.4,.4,1) 0.75s forwards; }
+  .t-soviet.vs, .t-soviet #victory .title, #victory.t-soviet .title { font-style: normal; font-stretch: 75%; letter-spacing: 0.02em; }
+  .t-yuri.vs, #victory.t-yuri .title { font-style: normal; font-weight: 300; letter-spacing: 0.08em; }
+
+  .game-info { display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; transform: translateY(20px); }
+  #intro.show .game-info { animation: rise 0.7s ease 1.2s forwards; }
+  .game-info .mapname { font-size: 24px; font-weight: 600; letter-spacing: 0.04em; text-transform: var(--name-case); }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 1100px; }
+  .chip { padding: 5px 11px; border-radius: 999px; background: var(--chip-bg); border: 1px solid rgba(255, 255, 255, 0.12); font-size: 13px; color: var(--muted); }
+  .t-allied .chip, .t-soviet .chip { border-radius: 0; }
+  .chip b { color: var(--text); font-weight: 600; }
+  .chip.off b { color: var(--bad); }
+
+  #victory { gap: 20px; transition: opacity 0.8s ease, visibility 0s linear 0.8s; }
+  #victory .over { font-size: 15px; color: var(--muted); letter-spacing: 0.5em; text-transform: uppercase; opacity: 0; transform: translateY(12px); }
+  #victory .title { font-size: 96px; opacity: 0; transform: scale(1.8); }
+  #victory .winners { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 1100px; filter: var(--shadow); }
+  #victory .length { font-size: 15px; color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; opacity: 0; transform: translateY(12px); }
+  #victory.show .over { animation: rise 0.6s ease 0.2s forwards; }
+  #victory.show .title { animation: pop 0.7s cubic-bezier(.2,1.4,.4,1) 0.35s forwards; }
+  #victory.show .length { animation: rise 0.6s ease 1.4s forwards; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="column"></div>
+  <div id="bar"></div>
+  <div id="strip-left" class="strip left"></div>
+  <div id="strip-right" class="strip right"></div>
+  <div id="feed"></div>
+  <div id="alert" class="pnl"></div>
+  <div id="victory"></div>
+  <div id="intro"></div>
+</div>
+<script>
+"use strict";
+
+/* ===== Settings ===== */
+
+const params = new URLSearchParams(location.search);
+const port = parseInt(params.get("port") || "7531", 10);
+const themes = ["glass", "allied", "soviet", "yuri", "side"];
+const theme = themes.includes(params.get("theme")) ? params.get("theme") : "allied";
+const layoutSetting = ["top", "column"].includes(params.get("layout")) ? params.get("layout") : "auto";
+const keepSpace = params.get("keep") !== "0";
+const hide = (params.get("hide") ?? "sidebar,bottombar,timers").toLowerCase().split(",").map(s => s.trim());
+const showIntro = params.get("intro") !== "0";
+const showFights = params.get("fights") === "1";
+const scale = parseFloat(params.get("scale") || "1") || 1;
+const demo = params.get("demo");
+const base = `http://127.0.0.1:${port}`;
+
+document.getElementById("root").style.transform = `scale(${scale})`;
+if (params.get("css")) {
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = params.get("css");
+  document.head.appendChild(link);
+}
+
+/* ===== Helpers ===== */
+
+const $ = (tag, cls, parent, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const rgb = c => c ? `rgb(${c.r},${c.g},${c.b})` : "#888";
+const rgba = (c, a) => c ? `rgba(${c.r},${c.g},${c.b},${a})` : `rgba(136,136,136,${a})`;
+const cameo = id => demo ? demoCameo(id) : `${base}/cameo/${encodeURIComponent(id)}.png`;
+
+// With theme=side, each player's boxes use their side's theme and shared boxes use glass.
+const themeOf = p => `t-${theme === "side" ? (p?.side ?? "glass") : theme}`;
+document.getElementById("root").className = themeOf(null);
+
+// The game makes cameos on its own thread, so a request fails while its loop isn't running (during
+// loading, or in a skirmish paused in the background). Retry a few times before hiding the image.
+const cameoTries = 6, cameoRetryMs = 3000;
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.src.startsWith(`${base}/cameo/`)) return;
+  const tries = Number(img.dataset.tries || 0) + 1;
+  if (tries >= cameoTries) { img.style.visibility = "hidden"; return; }
+  img.dataset.tries = tries;
+  const src = img.src;
+  setTimeout(() => { if (img.src === src) img.src = src; }, cameoRetryMs);
+}, true);
+document.addEventListener("load", e => {
+  const img = e.target;
+  if (img instanceof HTMLImageElement && img.dataset.tries) { delete img.dataset.tries; img.style.visibility = ""; }
+}, true);
+
+// Flag images from the client's Resources folder.
+const flags = {
+  Americans: "America", Alliance: "Korea", French: "France", Germans: "Germany", British: "Great Britain",
+  Africans: "Libya", Arabs: "Iraq", Confederation: "Cuba", Russians: "Russia", YuriCountry: "Yuri",
+};
+const flag = p => `../${encodeURIComponent(flags[p.country] ?? (p.side === "soviet" ? "Soviet" : p.side === "yuri" ? "Yuri" : "Allied"))}icon.png`;
+
+function money(value) {
+  if (value === undefined || value === null) return "–";
+  const abs = Math.abs(value);
+  if (abs >= 100000) return `$${Math.round(value / 1000)}k`;
+  if (abs >= 10000) return `$${(value / 1000).toFixed(1)}k`;
+  return `$${Math.round(value).toLocaleString("en-US")}`;
+}
+
+function clock(seconds) {
+  seconds = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(seconds / 3600), m = Math.floor(seconds / 60) % 60, s = seconds % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+}
+
+const count = value => value !== undefined && value !== null ? String(value) : "–";
+
+// Elements are created once and only updated when something changes, so nothing flickers.
+function setText(element, text) { if (element.textContent !== text) element.textContent = text; }
+function setClass(element, name, on) { if (element.classList.contains(name) !== on) element.classList.toggle(name, on); }
+function setSrc(img, src) {
+  if (img.dataset.src === src) return;
+  img.dataset.src = src;
+  delete img.dataset.tries;
+  img.style.visibility = "";
+  img.src = src;
+}
+// Progress and power bars are scaled rather than resized, so they animate without a layout each frame.
+function setFill(element, percent) { const t = `scaleX(${(Math.max(0, Math.min(100, percent)) / 100).toFixed(3)})`; if (element.style.transform !== t) element.style.transform = t; }
+
+// Count money up or down to its new value instead of jumping, 15 steps a second at most.
+const counters = new WeakMap();
+function countTo(element, value, format = money) {
+  if (value === undefined || value === null) { setText(element, "–"); return; }
+  const c = counters.get(element) ?? { shown: value, target: value, frame: 0 };
+  counters.set(element, c);
+  c.target = value;
+  if (c.frame) return;
+  const step = () => {
+    const diff = c.target - c.shown;
+    c.shown = Math.abs(diff) < 1 ? c.target : c.shown + diff * 0.4;
+    setText(element, format(c.shown));
+    c.frame = c.shown === c.target ? 0 : setTimeout(step, 66);
+  };
+  step();
+}
+
+const icons = {
+  army: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg>`,
+  kills: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>`,
+  power: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>`,
+};
+
+// Miner and war factory cameos for each side.
+const sideTypes = {
+  allied: { miner: "CMIN", factory: "GAWEAP" },
+  soviet: { miner: "HARV", factory: "NAWEAP" },
+  yuri: { miner: "SMIN", factory: "YAWEAP" },
+};
+
+/* ===== Game data ===== */
+
+let match = null;
+let players = {};   // by house index
+let state = null;
+let introDone = false; // the intro has been shown or skipped
+let lastSeconds = 0;
+let layout = "none";   // top, column, mine (the player view) or none
+let mineFor = -1;      // the player in the player view
+
+function teamsOf(m) {
+  const teams = new Map();
+  for (const p of m.players) {
+    if (!teams.has(p.team)) teams.set(p.team, []);
+    teams.get(p.team).push(p);
+  }
+  return [...teams.values()];
+}
+
+// The automatic layout uses the top bar for two teams of up to three players, and the column for
+// anything else. If the top bar is chosen, it also fits a free-for-all of up to six players, three
+// per side. A player always gets the player view.
+function layoutFor(m) {
+  if (m.view === "player") return "mine";
+  const teams = teamsOf(m);
+  const twoSides = teams.length === 2 && teams.every(t => t.length <= 3);
+  if (layoutSetting === "column") return "column";
+  if (layoutSetting === "top" && (twoSides || m.players.length <= 6)) return "top";
+  return twoSides ? "top" : "column";
+}
+
+// Split the players between the top bar's two halves. A free-for-all is split down the middle.
+function barSides(m) {
+  const teams = teamsOf(m);
+  if (teams.length === 2) return teams;
+  const everyone = teams.flat();
+  const half = Math.ceil(everyone.length / 2);
+  return [everyone.slice(0, half), everyone.slice(half)];
+}
+
+/* ===== Hiding the game's interface ===== */
+
+const BAR_ROW = { one: 42, more: 31 };
+const COLUMN_WIDTH = 300;
+let barHeight = 0;
+// Whether the OBS source is visible and its scene is on air. OBS marks the page as hidden from the
+// start if the source is switched off or its scene isn't showing.
+let shown = document.visibilityState !== "hidden";
+let active = true;
+const onAir = () => shown && active;
+let lastScreen = null; // the last hide request sent to the game
+
+// Tell the game what to hide and how much space to keep free. The game keeps this while the overlay
+// is connected, and the overlay lets it go while the OBS source is off air.
+function sendScreen() {
+  if (demo || socket?.readyState !== WebSocket.OPEN) return;
+  const on = onAir();
+  const request = {
+    type: "hide",
+    sidebar: on && hide.includes("sidebar"),
+    bottomBar: on && hide.includes("bottombar"),
+    superWeaponTimers: on && hide.includes("timers"),
+    keepTop: 0,
+    keepRight: 0,
+  };
+  // Only keep space free while the bar or column is showing, so the intro has the whole battlefield.
+  const kept = on && keepSpace && statsShown;
+  if (kept && layout === "top") request.keepTop = Math.min(0.4, barHeight * scale / window.innerHeight);
+  if (kept && layout === "column") request.keepRight = Math.min(0.4, COLUMN_WIDTH * scale / window.innerWidth);
+  lastScreen = request;
+  socket.send(JSON.stringify(request));
+}
+
+// A hidden source sends nothing, so a source left switched off in OBS can't hide the sidebar.
+document.addEventListener("visibilitychange", () => {
+  shown = document.visibilityState !== "hidden";
+  sendScreen();
+});
+window.addEventListener("obsSourceActiveChanged", e => {
+  active = !!e.detail?.active;
+  sendScreen();
+});
+
+/* ===== Introduction ===== */
+
+let introTimer = 0;
+
+function introCard(p, parent, delay, mirrored) {
+  const card = $("div", `intro-card pnl ${themeOf(p)}`, parent);
+  card.style.animationDelay = `${delay}s`;
+  $("div", "glowbg", card).style.background = `linear-gradient(${mirrored ? 270 : 90}deg, ${rgba(p.color, 0.9)}, transparent 70%)`;
+  $("div", "pbar", card).style.background = rgb(p.color);
+  $("img", "flag", card).src = flag(p);
+  const who = $("div", "who", card);
+  $("div", "name", who, p.name).style.color = rgb(p.color);
+  $("div", "label", who, p.ai ? `${p.countryName} · AI ${p.difficulty ?? ""}` : p.countryName);
+}
+
+// A game setting and its value. Settings that are off show "Off" in red.
+function settingChip(parent, label, value, on = true) {
+  const chip = $("div", `chip${on ? "" : " off"}`, parent, label + " ");
+  $("b", "", chip, value ?? (on ? "On" : "Off"));
+}
+
+function buildIntro() {
+  const intro = document.getElementById("intro");
+  intro.innerHTML = "";
+  intro.className = themeOf(null);
+
+  const logos = $("div", "logos", intro);
+  $("img", "cncnet", logos).src = "../logo.png";
+  $("div", "divider", logos);
+  $("img", "yr", logos).src = "../yrlogo.png";
+
+  const teams = teamsOf(match);
+  if (teams.length === 2) {
+    const row = $("div", "versus", intro);
+    const left = $("div", "side left", row);
+    $("div", `vs glow ${themeOf(null)}`, row, "VS");
+    const right = $("div", "side right", row);
+    teams[0].forEach((p, i) => introCard(p, left, 0.3 + i * 0.12, true));
+    teams[1].forEach((p, i) => introCard(p, right, 0.3 + i * 0.12, false));
+  } else {
+    const grid = $("div", "ffa-grid", intro);
+    match.players.forEach((p, i) => introCard(p, grid, 0.3 + i * 0.08, false));
+  }
+
+  const info = $("div", "game-info", intro);
+  $("div", "mapname", info, match.map?.name ?? "");
+  const chips = $("div", "chips", info);
+  const o = match.options ?? {};
+  if (o.credits !== undefined) settingChip(chips, "Credits", `$${o.credits.toLocaleString("en-US")}`);
+  if (o.superWeapons !== undefined) {
+    const sw = { all: "All", strategic: "Strategic", tactical: "Tactical", none: "None" }[o.superWeapons] ?? o.superWeapons;
+    settingChip(chips, "Superweapons", sw, o.superWeapons !== "none");
+  }
+  if (o.crates !== undefined) settingChip(chips, "Crates", null, o.crates);
+}
+
+let statsShown = false;
+function showStats(on) {
+  for (const id of ["bar", "strip-left", "strip-right", "column"]) setClass(document.getElementById(id), "show", on);
+  if (on !== statsShown) {
+    statsShown = on;
+    sendScreen();
+  }
+  tellSetup();
+}
+
+// In the setup page's preview, tell the page how much space the game would keep free, so it can draw
+// the battlefield to match.
+function tellSetup() {
+  if (!demo || window.parent === window) return;
+  window.parent.postMessage({ cncnetOverlay: true, statsShown, layout, barHeight, columnWidth: COLUMN_WIDTH }, "*");
+}
+
+function startIntro() {
+  introDone = true;
+  if (!showIntro) return;
+  buildIntro();
+  const intro = document.getElementById("intro");
+  intro.classList.remove("leaving");
+  void intro.offsetWidth; // restart the animations
+  intro.classList.add("show");
+  showStats(false);
+  clearTimeout(introTimer);
+  introTimer = setTimeout(endIntro, 10000);
+}
+
+function endIntro() {
+  const intro = document.getElementById("intro");
+  if (!intro.classList.contains("show")) return;
+  intro.classList.add("leaving");
+  setTimeout(() => intro.classList.remove("show", "leaving"), 1100);
+  setTimeout(() => { if (!victoryRunning()) showStats(true); }, 500);
+}
+
+const introRunning = () => document.getElementById("intro").classList.contains("show");
+const victoryRunning = () => document.getElementById("victory").classList.contains("show");
+
+/* ===== Stats (top bar and column) ===== */
+
+let entries = {}; // each player's elements, by house index
+let clocks = [];
+let pausedTags = [];
+
+function statBox(parent, cls, icon, unit) {
+  const box = $("span", `stat ${cls}`, parent);
+  if (icon) box.innerHTML = icons[icon];
+  const value = $("b", "num", box);
+  if (unit) $("small", "", box, unit);
+  return value;
+}
+
+function cameoStat(parent, id) {
+  const box = $("span", "stat", parent);
+  $("img", "", box).src = cameo(id);
+  return $("b", "num", box);
+}
+
+function powerBox(parent) {
+  const box = $("span", "power", parent);
+  box.innerHTML = icons.power;
+  return { box, fill: $("div", "fill", $("div", "track", box)) };
+}
+
+function newEntry(p, el) {
+  return { p, el, segs: [], buildChips: {}, superRows: {} };
+}
+
+function buildBar(teams) {
+  const bar = document.getElementById("bar");
+  const most = Math.max(...teams.map(t => t.length));
+  const one = most === 1;
+  const rowHeight = one ? BAR_ROW.one : BAR_ROW.more;
+  barHeight = most * rowHeight + 2;
+  const root = document.getElementById("root");
+  root.style.setProperty("--bar-h", `${barHeight}px`);
+  root.style.setProperty("--row-h", `${rowHeight}px`);
+  root.style.setProperty("--name-size", one ? "21px" : "16px");
+  root.style.setProperty("--num-size", one ? "17px" : "14px");
+  root.style.setProperty("--who-w", one ? "250px" : "210px");
+  const maxBuilds = most === 1 ? 6 : most === 2 ? 4 : 3;
+
+  const half = (team, side) => {
+    const box = $("div", `tb-half ${side} dock ${themeOf(team[0])}`, bar);
+    const strip = document.getElementById(`strip-${side}`);
+    strip.className = `strip ${side} ${themeOf(null)}`;
+    for (const p of team) {
+      const row = $("div", "tb-row", box);
+      $("div", "tint", row).style.background = `linear-gradient(${side === "left" ? 270 : 90}deg, ${rgba(p.color, 0.9)}, transparent)`;
+      const who = $("div", "who", row);
+      $("div", "tick", who).style.background = rgb(p.color);
+      $("img", "flag", who).src = flag(p);
+      $("div", "name", who, p.name).style.color = rgb(p.color);
+      const status = $("span", "out", who);
+      const e = newEntry(p, row);
+      e.status = status;
+      e.money = $("span", "money num", row);
+      e.army = statBox(row, "army", "army");
+      e.kills = statBox(row, "kills", "kills");
+      e.power = powerBox(row);
+      const types = sideTypes[p.side] ?? sideTypes.allied;
+      e.miners = cameoStat(row, types.miner);
+      e.factories = cameoStat(row, types.factory);
+
+      const seg = $("div", `seg pnl ${themeOf(p)}`, strip);
+      $("div", "tick", seg).style.background = rgb(p.color);
+      e.builds = $("div", "builds", seg);
+      e.sws = $("div", "sws", seg);
+      e.segs.push(seg);
+      e.maxBuilds = maxBuilds;
+      e.maxSupers = 3;
+      entries[p.index] = e;
+    }
+  };
+
+  half(teams[0], "left");
+  const mid = $("div", "tb-mid tab glow", bar);
+  clocks.push($("div", "clock num", mid));
+  const line = $("div", "", mid);
+  pausedTags.push($("span", "paused-tag", line, "PAUSED"));
+  $("div", "map label", mid, match.map?.name ?? "");
+  half(teams[1], "right");
+}
+
+// The player view. The game only sends a player their own stats, so it's built once the state says
+// which player that is.
+function buildMine(index) {
+  const p = players[index];
+  if (!p) return;
+  const bar = document.getElementById("bar");
+  bar.classList.add("mine");
+  barHeight = 36;
+  const root = document.getElementById("root");
+  root.style.setProperty("--bar-h", "36px");
+  root.style.setProperty("--row-h", "34px");
+  root.style.setProperty("--name-size", "17px");
+  root.style.setProperty("--num-size", "15px");
+  root.style.setProperty("--who-w", "auto");
+
+  const box = $("div", `tb-half right dock ${themeOf(p)}`, bar);
+  const row = $("div", "tb-row", box);
+  $("div", "tint", row).style.background = `linear-gradient(90deg, ${rgba(p.color, 0.9)}, transparent)`;
+  const who = $("div", "who", row);
+  $("div", "tick", who).style.background = rgb(p.color);
+  $("img", "flag", who).src = flag(p);
+  $("div", "name", who, p.name).style.color = rgb(p.color);
+  const e = newEntry(p, row);
+  e.status = $("span", "out", who);
+  e.money = $("span", "money num", row);
+  e.army = statBox(row, "army", "army");
+  e.kills = statBox(row, "kills", "kills");
+  e.power = powerBox(row);
+  const types = sideTypes[p.side] ?? sideTypes.allied;
+  e.miners = cameoStat(row, types.miner);
+  e.factories = cameoStat(row, types.factory);
+  clocks.push(statBox(row, "clock", null));
+
+  // Superweapons go underneath because the game's timers are hidden. Production is left to the sidebar.
+  const strip = document.getElementById("strip-right");
+  strip.className = `strip right mine ${themeOf(null)}`;
+  const seg = $("div", `seg pnl ${themeOf(p)}`, strip);
+  $("div", "tick", seg).style.background = rgb(p.color);
+  e.builds = $("div", "builds", seg);
+  e.sws = $("div", "sws", seg);
+  e.segs.push(seg);
+  e.maxBuilds = 0;
+  e.maxSupers = 4;
+  entries[p.index] = e;
+  if (introDone && !introRunning() && !victoryRunning()) showStats(true);
+}
+
+function buildColumn(teams) {
+  const col = document.getElementById("column");
+  const head = $("div", "col-head pnl", col);
+  $("img", "", head).src = "../logo.png";
+  const right = $("div", "right", head);
+  const line = $("div", "", right);
+  pausedTags.push($("span", "paused-tag", line, "PAUSED"));
+  line.append(" ");
+  clocks.push($("span", "clock num", line));
+  $("div", "map label", right, match.map?.name ?? "");
+
+  teams.forEach((team, t) => {
+    if (team.length > 1) $("span", "label", $("div", `team-head pnl ${themeOf(team[0])}`, col), `Team ${t + 1}`);
+    for (const p of team) {
+      const card = $("div", `card pnl ${themeOf(p)}`, col);
+      $("div", "tint", card).style.background = `linear-gradient(90deg, ${rgba(p.color, 0.9)}, transparent 60%)`;
+      const bar = $("div", "pbar", card);
+      bar.style.background = rgb(p.color);
+      bar.style.color = rgb(p.color);
+      const e = newEntry(p, card);
+      const top = $("div", "top", card);
+      const who = $("div", "who", top);
+      $("img", "flag", who).src = flag(p);
+      $("div", "name", who, p.name).style.color = rgb(p.color);
+      e.status = $("span", "out", top);
+      e.money = $("div", "money num", top);
+      const stats = $("div", "stats", card);
+      e.army = statBox(stats, "army", "army");
+      e.kills = statBox(stats, "kills", "kills");
+      $("div", "spacer", stats);
+      e.power = powerBox(stats);
+      const prod = $("div", "prod", card);
+      const types = sideTypes[p.side] ?? sideTypes.allied;
+      e.miners = cameoStat(prod, types.miner);
+      e.factories = cameoStat(prod, types.factory);
+      e.builds = $("div", "builds", prod);
+      e.sws = $("div", "sws", card);
+      e.maxBuilds = 5;
+      e.maxSupers = 3;
+      entries[p.index] = e;
+    }
+  });
+}
+
+function buildStats() {
+  for (const id of ["bar", "strip-left", "strip-right", "column"]) document.getElementById(id).innerHTML = "";
+  entries = {}; clocks = []; pausedTags = []; barHeight = 0;
+  const bar = document.getElementById("bar");
+  const col = document.getElementById("column");
+  bar.className = themeOf(null);
+  col.className = themeOf(null);
+  mineFor = -1;
+
+  layout = layoutFor(match);
+  const teams = teamsOf(match);
+  if (layout === "top") buildBar(barSides(match));
+  else if (layout === "column") buildColumn(teams);
+
+  const feed = document.getElementById("feed");
+  feed.className = `${layout === "column" ? "in-column" : "corner"} ${themeOf(null)}`;
+  if (layout === "column") {
+    // Fewer production rows when there are more players.
+    maxFights = match.players.length > 6 ? 2 : 3;
+    fightTrail = 4;
+  } else {
+    maxFights = 4;
+    fightTrail = 8;
+  }
+
+  if (introDone && !introRunning() && !victoryRunning()) showStats(true);
+  sendScreen();
+}
+
+function updateBuilds(e, rows) {
+  const seen = new Set();
+  for (const row of (rows ?? []).slice(0, e.maxBuilds)) {
+    seen.add(row.queue);
+    let chip = e.buildChips[row.queue];
+    if (!chip) {
+      const box = $("div", "build", e.builds);
+      chip = { box, img: $("img", "", box), progress: 0 };
+      chip.fill = $("div", "fill", $("div", "line", box));
+      chip.count = $("div", "count", box);
+      e.buildChips[row.queue] = chip;
+    }
+    setSrc(chip.img, cameo(row.id));
+    const cls = `build ${row.state}`;
+    if (chip.box.className !== cls) chip.box.className = cls;
+
+    // Ease forwards, but jump back when the next item starts.
+    const back = row.progress < chip.progress;
+    setClass(chip.fill, "jump", back);
+    if (back) void chip.fill.offsetWidth;
+    setFill(chip.fill, row.progress * 100);
+    chip.progress = row.progress;
+    const queued = (row.queued ?? []).reduce((sum, q) => sum + q.count, 0);
+    setText(chip.count, queued ? `+${queued}` : "");
+  }
+  for (const [queue, chip] of Object.entries(e.buildChips)) {
+    if (!seen.has(queue)) { chip.box.remove(); delete e.buildChips[queue]; }
+  }
+}
+
+function updateSupers(e, list) {
+  const seen = new Set();
+  for (const s of (list ?? []).slice(0, e.maxSupers)) {
+    seen.add(s.id);
+    let row = e.superRows[s.id];
+    if (!row) {
+      const box = $("span", "sw", e.sws);
+      box.title = s.name;
+      setSrc($("img", "", box), cameo(s.id));
+      row = { box, time: $("span", "time num", box) };
+      e.superRows[s.id] = row;
+    }
+    setClass(row.box, "ready", s.ready);
+    setClass(row.box, "paused", s.paused);
+    setText(row.time, s.ready ? "READY" : clock(s.secondsLeft));
+  }
+  for (const [id, row] of Object.entries(e.superRows)) {
+    if (!seen.has(id)) { row.box.remove(); delete e.superRows[id]; }
+  }
+}
+
+/* ===== Clock =====
+   The game only sends its time a few times a second, so the clock counts on by itself in between to
+   tick evenly. It never goes back for a late update, and stops after two seconds without one. */
+
+let clockSeconds = 0;  // the game's time at the last update
+let clockAt = 0;       // performance.now() when it arrived
+let clockShown = -1;
+
+function setClock(seconds) {
+  clockSeconds = seconds;
+  clockAt = performance.now();
+}
+
+function drawClock() {
+  if (!state || !clocks.length) return;
+  const counting = state.screen === "game" && !state.over;
+  let seconds = Math.floor(clockSeconds + (counting ? Math.min(2, (performance.now() - clockAt) / 1000) : 0));
+  // A small step back is a late update, so hold. A bigger one is a new game or a replay seek.
+  if (seconds < clockShown && clockShown - seconds < 3) seconds = clockShown;
+  clockShown = seconds;
+  for (const c of clocks) setText(c, clock(seconds));
+}
+setInterval(drawClock, 100);
+
+function updateStats() {
+  if (!state || !match) return;
+  drawClock();
+  for (const t of pausedTags) setClass(t, "show", state.screen === "paused");
+
+  const live = {};
+  for (const p of state.players) live[p.index] = p;
+
+  for (const [index, e] of Object.entries(entries)) {
+    const p = live[index];
+    if (!p) continue;
+    const out = !!p.defeated;
+    setClass(e.el, "defeated", out);
+    for (const seg of e.segs) setClass(seg, "defeated", out);
+    setText(e.status, out ? "OUT" : "");
+    countTo(e.money, p.credits);
+    countTo(e.army, p.armyValue);
+    setText(e.kills, count(p.kills));
+    setText(e.miners, count(p.harvesters));
+    setText(e.factories, count(p.factories?.warFactories));
+    const power = p.power;
+    if (power) {
+      setFill(e.power.fill, power.output > 0 ? power.drain / power.output * 100 : (power.drain > 0 ? 100 : 0));
+      setClass(e.power.box, "low", !!power.low || power.drain > power.output);
+    }
+    updateBuilds(e, out ? [] : p.production);
+    updateSupers(e, out ? [] : p.superWeapons);
+  }
+}
+
+/* ===== Fights =====
+   One row for each pair of players fighting, adding up what each destroys while the fight goes on.
+   A row is removed once the fight has been quiet for a while. */
+
+const fightQuietSeconds = 7; // remove a fight this long after its last kill
+let fightTrail = 8;          // kills shown per side
+let maxFights = 4;
+const fights = new Map();    // keyed by the two players' indices
+
+function fightSide(parent, p, cls) {
+  const box = $("div", `party ${cls}`, parent);
+  $("div", "name", box, p.name).style.color = rgb(p.color);
+  return { trail: $("div", "trail", box), kills: 0, value: 0 };
+}
+
+function newFight(key, a, b) {
+  const el = $("div", `fight pnl ${themeOf(null)}`);
+  const flash = $("div", "flash", el);
+  const left = fightSide(el, a, "a");
+  const middle = $("div", "middle", el);
+  const score = $("div", "score num", middle);
+  left.score = $("b", "", score, "0");
+  $("span", "dash", score, "–");
+  const scoreB = $("b", "", score, "0");
+  const value = $("div", "value num", middle);
+  const right = fightSide(el, b, "b");
+  right.score = scoreB;
+  return { key, el, flash, value, sides: { [a.index]: left, [b.index]: right }, quiet: 0, gone: 0, last: 0 };
+}
+
+function endFight(fight) {
+  fight.el.classList.add("old");
+  fight.gone = setTimeout(() => { fight.el.remove(); fights.delete(fight.key); }, 900);
+}
+
+// Add a kill to the fight between two players, starting a new fight if there isn't one.
+function addKill(e) {
+  if (!showFights) return;
+  const victim = players[e.victim?.player], killer = players[e.killer?.player];
+  if (!victim || !killer || killer === victim || killer.team === victim.team) return;
+
+  const [a, b] = killer.index < victim.index ? [killer, victim] : [victim, killer];
+  const key = `${a.index}-${b.index}`;
+  // New fights go on top. Ongoing ones stay where they are so the list doesn't shuffle.
+  let fight = fights.get(key);
+  if (!fight) {
+    const live = [...fights.values()].filter(f => !f.el.classList.contains("old"));
+    while (live.length >= maxFights) {
+      const quietest = live.reduce((x, y) => (x.last < y.last ? x : y));
+      live.splice(live.indexOf(quietest), 1);
+      clearTimeout(quietest.quiet);
+      endFight(quietest);
+    }
+    fight = newFight(key, a, b);
+    fights.set(key, fight);
+    document.getElementById("feed").appendChild(fight.el);
+  }
+  fight.last = performance.now();
+
+  const side = fight.sides[killer.index];
+  side.kills += 1;
+  side.value += e.victim.cost ?? 0;
+  setText(side.score, String(side.kills));
+  side.score.classList.remove("bump");
+  void side.score.offsetWidth;
+  side.score.classList.add("bump");
+  side.score.style.color = rgb(killer.color);
+
+  const img = $("img", "", null);
+  img.src = cameo(e.victim.id);
+  side.trail.prepend(img);
+  while (side.trail.children.length > fightTrail) side.trail.lastChild.remove();
+
+  const values = Object.values(fight.sides);
+  setText(fight.value, `${money(values[0].value)} · ${money(values[1].value)}`);
+  fight.flash.style.background = `linear-gradient(90deg, ${rgba(killer.color, 0.9)}, transparent)`;
+  fight.flash.classList.remove("go");
+  void fight.flash.offsetWidth;
+  fight.flash.classList.add("go");
+
+  // Keep the fight until it has been quiet for a while.
+  clearTimeout(fight.quiet);
+  clearTimeout(fight.gone);
+  fight.el.classList.remove("old");
+  fight.quiet = setTimeout(() => endFight(fight), fightQuietSeconds * 1000);
+}
+
+/* ===== Banner and victory ===== */
+
+let alertTimer = 0;
+function alertBanner(parts, subtitle, image, p) {
+  const box = document.getElementById("alert");
+  box.className = `pnl ${themeOf(p)}`;
+  box.innerHTML = "";
+  // Below the top bar's strips, or at the top of the battlefield next to the column.
+  if (layout === "column") { box.style.left = `${(1920 - COLUMN_WIDTH) / 2}px`; box.style.top = "24px"; }
+  else { box.style.left = "960px"; box.style.top = `${barHeight + 64}px`; }
+  if (image) $("img", "", box).src = image;
+  const lines = $("div", "lines", box);
+  if (subtitle) $("div", "label", lines, subtitle);
+  const b = $("b", "", lines);
+  for (const [text, color] of parts) {
+    const span = $("span", "", b, text);
+    if (color) span.style.color = color;
+  }
+  void box.offsetWidth;
+  box.classList.add("show");
+  clearTimeout(alertTimer);
+  alertTimer = setTimeout(() => box.classList.remove("show"), 5000);
+}
+
+let victoryTimer = 0;
+function victory(winners) {
+  const team = winners.map(i => players[i]).filter(Boolean);
+  if (!team.length) return;
+  endIntro();
+  const box = document.getElementById("victory");
+  box.className = themeOf(team[0] && theme === "side" ? team[0] : null);
+  box.innerHTML = "";
+  $("div", "over", box, "Game over");
+  $("div", "title", box, "VICTORY");
+  const row = $("div", "winners", box);
+  team.forEach((p, i) => introCard(p, row, 0.7 + i * 0.12, false));
+  if (state) $("div", "length", box, `${clock(state.seconds)} · ${match?.map?.name ?? ""}`);
+  void box.offsetWidth;
+  box.classList.add("show");
+  showStats(false); // give the battlefield its full size behind it
+  clearTimeout(victoryTimer);
+  victoryTimer = setTimeout(() => {
+    box.classList.remove("show");
+    if (match && !ended) showStats(true);
+  }, 15000);
+}
+
+function handleEvent(e) {
+  switch (e.event) {
+    case "killed": addKill(e); break;
+    case "superWeapon": {
+      const p = players[e.player];
+      alertBanner([[e.name, rgb(p?.color)]], p ? `${p.name} fired` : "Superweapon fired", cameo(e.id), p);
+      break;
+    }
+    case "defeated": {
+      const p = players[e.player];
+      if (p) alertBanner([[p.name, rgb(p.color)], [" was defeated", null]], "Defeated", null, p);
+      break;
+    }
+    case "gameOver": victory(e.winners ?? []); break;
+  }
+}
+
+/* ===== Messages ===== */
+
+const lineup = m => JSON.stringify([m.view, m.players.map(p => [p.index, p.team, p.name])]);
+
+function handle(message) {
+  switch (message.type) {
+    case "hello":
+      ask({ type: "match" });
+      ask({ type: "subscribe", events: true });
+      break;
+
+    case "match": {
+      const changed = !match || lineup(match) !== lineup(message);
+      const first = !match;
+      match = message;
+      players = {};
+      for (const p of message.players) players[p.index] = p;
+      if (changed) buildStats();
+      updateStats();
+      break;
+    }
+
+    case "state": {
+      if (match && message.matchVersion !== match.matchVersion) ask({ type: "match" });
+      // The clock went back (a replay seek or a new game), so show the intro again.
+      if (message.seconds + 5 < lastSeconds) introDone = false;
+      lastSeconds = message.seconds;
+      state = message;
+      setClock(message.seconds);
+      if (!match) break;
+      if (layout === "mine" && message.players.length && mineFor !== message.players[0].index) {
+        mineFor = message.players[0].index;
+        buildMine(mineFor);
+      }
+
+      // Only show the intro at the start of a game. Joining later goes straight to the stats.
+      if (!introDone) {
+        if (message.seconds < 8) startIntro();
+        else introDone = true;
+      }
+      if (!introRunning() && !victoryRunning()) showStats(true);
+      updateStats();
+      break;
+    }
+
+    case "events":
+      for (const e of message.events) handleEvent(e);
+      break;
+
+    // The game has ended (the score screen is up, or the player left) and won't answer any more.
+    case "screen":
+      if (message.screen === "score" || message.screen === "ended") ended = true;
+      break;
+  }
+}
+
+function clear() {
+  match = null; state = null; players = {}; entries = {}; clocks = []; pausedTags = []; clockShown = -1;
+  introDone = false; lastSeconds = 0; ended = false; layout = "none"; barHeight = 0; mineFor = -1;
+  showStats(false);
+  for (const id of ["bar", "strip-left", "strip-right", "column"]) document.getElementById(id).innerHTML = "";
+  document.getElementById("intro").classList.remove("show", "leaving");
+  for (const fight of fights.values()) { clearTimeout(fight.quiet); clearTimeout(fight.gone); }
+  fights.clear();
+  document.getElementById("feed").innerHTML = "";
+}
+
+/* ===== Connection ===== */
+
+let socket = null;
+let ended = false; // the game has ended, so stop asking
+const ask = request => {
+  if (ended) return;
+  if (demo) return demoAsk(request);
+  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(request));
+};
+
+function connect() {
+  try {
+    socket = new WebSocket(`ws://127.0.0.1:${port}/`);
+  } catch {
+    setTimeout(connect, 3000);
+    return;
+  }
+  socket.onopen = () => sendScreen();
+  socket.onmessage = event => {
+    try { handle(JSON.parse(event.data)); } catch (error) { console.error(error); }
+  };
+  socket.onclose = () => { clear(); setTimeout(connect, 2000); };
+}
+
+// Ask for the state twice a second.
+setInterval(() => ask({ type: "state" }), 500);
+
+/* ===== Demo with made-up players ===== */
+
+let demoStart = 0;
+const demoImages = {};
+// Demo cameos are in demo\cameos. Anything else gets a generated placeholder.
+const demoCameos = new Set(["GATECH", "MTNK", "SNIPE", "ChronoSphereSpecial", "LightningStormSpecial", "E1", "FV", "MGTK",
+  "NANRCT", "APOC", "FLAKT", "NukeSpecial", "IronCurtainSpecial", "E2", "HTNK", "V3", "YAGNTC", "LTNK", "BRUTE",
+  "PsychicDominatorSpecial", "GeneticConverterSpecial", "INIT", "YTNK", "TELE", "CMIN", "GAWEAP", "HARV", "NAWEAP", "SMIN", "YAWEAP"]);
+function demoCameo(id) {
+  if (demoCameos.has(id)) return `demo/cameos/${id}.png`;
+  if (demoImages[id]) return demoImages[id];
+  const c = document.createElement("canvas");
+  c.width = 60; c.height = 48;
+  const g = c.getContext("2d");
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  const grad = g.createLinearGradient(0, 0, 60, 48);
+  grad.addColorStop(0, `hsl(${h}, 30%, 45%)`);
+  grad.addColorStop(1, "#123");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 60, 48);
+  g.fillStyle = "rgba(255,255,255,0.85)";
+  g.font = "bold 10px sans-serif";
+  g.textAlign = "center";
+  g.fillText(id.replace("Special", "").slice(0, 9), 30, 44);
+  return (demoImages[id] = c.toDataURL());
+}
+
+const demoRosters = {
+  "1v1": [["Player A", "Americans", "allied", [72, 140, 240], 0], ["Player B", "Russians", "soviet", [224, 64, 64], 1]],
+  "2v2": [["Player A", "Americans", "allied", [72, 140, 240], 0], ["Player B", "French", "allied", [88, 212, 224], 0],
+          ["Player C", "Russians", "soviet", [224, 64, 64], 1], ["Player D", "YuriCountry", "yuri", [160, 80, 220], 1]],
+  "ffa": [["Player A", "Americans", "allied", [72, 140, 240], 0], ["Player B", "Russians", "soviet", [224, 64, 64], 1],
+          ["Player C", "YuriCountry", "yuri", [160, 80, 220], 2], ["Player D", "French", "allied", [88, 212, 224], 3],
+          ["Player E", "Arabs", "soviet", [232, 148, 48], 4], ["Player F", "Alliance", "allied", [96, 200, 72], 5]],
+};
+const demoCountries = { Russians: "Russia", Arabs: "Iraq", Americans: "United States", French: "France", YuriCountry: "Yuri", Alliance: "Korea" };
+const demoSides = {
+  allied: { builds: [["building", "GATECH"], ["vehicle", "MTNK"], ["infantry", "SNIPE"]], supers: [["ChronoSphereSpecial", "Chronosphere"], ["LightningStormSpecial", "Lightning Storm"]], units: ["E1", "MTNK", "FV", "SNIPE", "MGTK"] },
+  soviet: { builds: [["building", "NANRCT"], ["vehicle", "APOC"], ["infantry", "FLAKT"]], supers: [["NukeSpecial", "Nuclear Missile"], ["IronCurtainSpecial", "Iron Curtain"]], units: ["E2", "HTNK", "FLAKT", "APOC", "V3"] },
+  yuri: { builds: [["building", "YAGNTC"], ["vehicle", "LTNK"], ["infantry", "BRUTE"]], supers: [["PsychicDominatorSpecial", "Psychic Dominator"], ["GeneticConverterSpecial", "Genetic Mutator"]], units: ["INIT", "LTNK", "BRUTE", "YTNK", "TELE"] },
+};
+const demoKind = demoRosters[demo] ? demo : "1v1";
+const demoPlayer = demo === "player"; // player view, own stats only
+
+function demoMatch() {
+  const roster = demoRosters[demoKind];
+  return {
+    type: "match", version: 1, matchVersion: 1, view: demoPlayer ? "player" : "observer", replay: false,
+    map: { name: { "1v1": "[2] Heck Freezes Over", "2v2": "[4] Tour of Egypt", ffa: "[6] Arena 33 Forever" }[demoKind] }, mode: "Standard",
+    options: { credits: 10000, unitCount: 0, techLevel: 10, superWeapons: "all", crates: false, shortGame: true,
+      mcvRedeploy: true, bridgeDestroy: true, multiEngineer: false },
+    players: roster.map(([name, country, side, [r, g, b], team], index) => ({
+      index, name, country, countryName: demoCountries[country], side, color: { r, g, b }, team, ai: false, defeated: false,
+      allies: roster.map((x, i) => i).filter(i => i !== index && roster[i][4] === team),
+    })),
+  };
+}
+
+function demoState() {
+  const t = (performance.now() - demoStart) / 1000;
+  const m = demoMatch();
+  return {
+    type: "state", version: 1, matchVersion: 1, frame: Math.floor(t * 60), fps: 60, seconds: t, screen: "game",
+    players: m.players.filter(p => !demoPlayer || p.index === 0).map(p => {
+      const w = 1 + p.index * 0.13;
+      const s = demoSides[p.side];
+      return {
+        index: p.index, defeated: t > 38 && p.index === 1, credits: Math.round(5200 + 3100 * Math.sin(t / 5 + p.index * 2) + p.index * 900),
+        incomePerMinute: Math.round(2400 + 500 * w), power: { output: 900, drain: p.index === 1 ? 960 : 600 + p.index * 80, low: p.index === 1 },
+        kills: Math.floor(t / 3 * w), owned: 20, armyValue: Math.round(9000 + 4000 * Math.sin(t / 11 + p.index) + t * 60 * w), buildingValue: 12000,
+        destroyedValue: Math.round(t * 25 * w), lostValue: Math.round(t * 22 / w), harvesters: 3 + (p.index % 2), derricks: 0,
+        army: { infantry: 10, vehicles: 8, aircraft: 0, ships: 0 },
+        factories: { barracks: 1, warFactories: 1 + (Math.floor(t / 20) + p.index) % 2, navalYards: 0, airfields: 0 },
+        production: s.builds.map(([queue, id], b) => ({ queue, id, name: id, state: p.index % 2 && b === 2 ? "onHold" : "building",
+          progress: (t / (4 + b * 1.5) + p.index * 0.3 + b * 0.2) % 1, queued: b === 1 ? [{ id, count: 2 }] : [] })),
+        superWeapons: s.supers.map(([id, name], n) => ({ id, name, secondsLeft: Math.max(0, Math.round(300 + n * 140 + p.index * 37 - t * 3)),
+          ready: n === 0 && p.index === 0 && t > 20, paused: false })),
+      };
+    }),
+  };
+}
+
+function demoAsk(request) {
+  setTimeout(() => {
+    if (request.type === "match") handle(demoMatch());
+    else if (request.type === "state") handle(demoState());
+  }, 5);
+}
+
+if (demo) {
+  // demoat=<seconds> starts the demo partway through, so the setup page keeps its place when a
+  // setting changes.
+  demoStart = performance.now() - (parseFloat(params.get("demoat")) || 0) * 1000;
+  handle({ type: "hello", version: 1, view: "observer" });
+  setInterval(() => {
+    const t = (performance.now() - demoStart) / 1000;
+    const m = demoMatch();
+    // End the demo after 40 seconds to show a defeat and the victory screen.
+    if (Math.floor(t) === 30) {
+      const p = m.players[1];
+      const [id, name] = demoSides[p.side].supers[0];
+      handle({ type: "events", events: [{ event: "superWeapon", player: p.index, id, name }] });
+    }
+    if (Math.floor(t) === 38) handle({ type: "events", events: [{ event: "defeated", player: 1 }] });
+    if (Math.floor(t) === 41) {
+      const winners = m.players.filter(p => p.team === m.players[0].team).map(p => p.index);
+      handle({ type: "events", events: [{ event: "gameOver", winners }] });
+    }
+    // Fights come in bursts of a few kills a second, then go quiet.
+    if (t > 12 && t < 36 && (t % 12) < 6) {
+      for (let i = 0; i < 2; i++) {
+        const killer = m.players[Math.floor(Math.random() * m.players.length)];
+        const victims = m.players.filter(p => p.team !== killer.team);
+        const victim = victims[Math.floor(Math.random() * victims.length)];
+        const units = demoSides[victim.side].units;
+        const id = units[Math.floor(Math.random() * units.length)];
+        handle({ type: "events", events: [{ event: "killed", victim: { player: victim.index, id, name: id, kind: "vehicle", cost: 700 }, killer: { player: killer.index } }] });
+      }
+    }
+  }, 1000);
+} else {
+  connect();
+}
+</script>
+</body>
+</html>

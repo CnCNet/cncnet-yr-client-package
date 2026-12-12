@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CnCNet YR Overlay Setup</title>
+<!--
+  Setup page for the streamer overlay. Choose how it looks, preview it with made-up players, then copy
+  the address into OBS or let OBS add it through its WebSocket server. The address it gives always
+  points to this game folder.
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f1116; color: #dfe4ee; font: 14px "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 18px; padding: 14px 22px; background: #161a22; border-bottom: 1px solid #262c38; }
+  header img { height: 26px; }
+  header h1 { margin: 0; font: 600 18px "Bahnschrift", "Segoe UI", sans-serif; letter-spacing: 0.02em; }
+  main { display: grid; grid-template-columns: 340px 1fr; gap: 20px; padding: 20px 22px; align-items: start; }
+  section { background: #161a22; border: 1px solid #262c38; border-radius: 8px; padding: 14px 16px; }
+  section + section { margin-top: 14px; }
+  h2 { margin: 0 0 10px; font: 600 12px "Segoe UI", sans-serif; text-transform: uppercase; letter-spacing: 0.12em; color: #8f98aa; }
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .field > label, .field > .title { display: block; margin-bottom: 5px; color: #b8c0d0; font-size: 13px; }
+  .hint { color: #7d8597; font-size: 12px; margin-top: 4px; line-height: 1.4; }
+  .options { display: flex; flex-wrap: wrap; gap: 4px; }
+  .options button, .btn { font: inherit; font-size: 13px; color: #dfe4ee; background: #222834; border: 1px solid #323a49; border-radius: 5px; padding: 5px 10px; cursor: pointer; }
+  .options button.on { background: #2f5591; border-color: #4f7bc4; color: #fff; }
+  .btn.primary { background: #2f5591; border-color: #4f7bc4; color: #fff; padding: 7px 14px; }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .check { display: flex; align-items: center; gap: 7px; margin: 3px 0; color: #c8cfdc; }
+  input[type=text], input[type=password], input[type=number] { font: inherit; font-size: 13px; color: #dfe4ee; background: #0f1218; border: 1px solid #323a49; border-radius: 5px; padding: 6px 8px; width: 100%; }
+  .preview { position: relative; background: #000; border-radius: 6px; overflow: hidden; border: 1px solid #262c38; }
+  .preview .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: #000; }
+  .preview .field-area { position: absolute; background:
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 40px, transparent 40px 80px),
+      radial-gradient(ellipse at 40% 45%, #4f5f2c, #33401d 60%, #262f16); }
+  .preview .field-area span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: rgba(255, 255, 255, 0.18);
+      font: 600 34px "Bahnschrift", sans-serif; letter-spacing: 0.3em; text-transform: uppercase; }
+  .preview:fullscreen { width: 100vw; height: 100vh !important; border: 0; border-radius: 0; }
+  .preview iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; background: transparent; }
+  .preview-bar { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+  .address { display: flex; gap: 8px; margin-top: 4px; }
+  .address input { font-family: Consolas, monospace; font-size: 12px; }
+  .copied { color: #5fe08f; font-size: 12px; min-height: 16px; margin-top: 4px; }
+  ol { margin: 6px 0 0; padding-left: 20px; line-height: 1.7; color: #c8cfdc; }
+  code { font-family: Consolas, monospace; font-size: 12px; background: #0f1218; border: 1px solid #262c38; border-radius: 3px; padding: 1px 4px; }
+  .obs-status { font-size: 12px; margin-top: 6px; min-height: 16px; color: #9aa3b5; }
+  .obs-status.bad { color: #ff7a85; }
+  .obs-status.good { color: #5fe08f; }
+  details summary { cursor: pointer; color: #b8c0d0; }
+</style>
+</head>
+<body>
+<header>
+  <img src="../logo.png" alt="CnCNet">
+  <h1>Streamer overlay setup</h1>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Look</h2>
+      <div class="field"><span class="title">Theme</span><div class="options" id="o-theme"></div></div>
+      <div class="field" title="Automatic uses a bar along the top for two teams of up to three players, and a column on the right for anything else. The top bar can also fit a free-for-all of up to six players."><span class="title">Layout</span><div class="options" id="o-layout"></div></div>
+    </section>
+    <section>
+      <h2>Game</h2>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="c-sidebar"> Hide the sidebar and bottom bar</label>
+        <label class="check"><input type="checkbox" id="c-timers"> Hide the superweapon timers</label>
+        <label class="check" title="For observers. The game shrinks the battlefield so the overlay's bar or column doesn't cover it. This only applies while the OBS source is on air."><input type="checkbox" id="c-keep"> Keep the overlay's space free</label>
+      </div>
+    </section>
+    <section>
+      <h2>Show</h2>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="c-intro"> Introduction at the start of a game</label>
+        <label class="check"><input type="checkbox" id="c-fights"> Fights</label>
+      </div>
+    </section>
+    <section>
+      <h2>Advanced</h2>
+      <div class="field"><span class="title">OBS canvas</span><div class="options" id="o-canvas"></div></div>
+      <div class="field"><label for="i-port">Port (StreamerToolsPort in RA2MD.INI)</label><input type="number" id="i-port" min="1" max="65535"></div>
+      <div class="field"><label for="i-css">Custom styles (in Resources\Streamer\custom\)</label><input type="text" id="i-css" placeholder="custom/my.css"></div>
+      <div class="field"><label for="i-paste">Paste an existing overlay address to edit it</label><input type="text" id="i-paste" placeholder="file:///…/overlay.html?…"></div>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <div class="preview-bar">
+        <h2 style="margin:0">Preview</h2>
+        <div class="options" id="o-demo"></div>
+        <button class="btn" id="restart">Restart</button>
+        <button class="btn" id="real-size" title="Show the preview full screen, at the size it will be on stream. Press Esc to go back.">Real size</button>
+      </div>
+      <div class="preview" id="preview">
+        <div class="stage" id="stage">
+          <div class="field-area" id="field"><span>Battlefield</span></div>
+          <iframe id="frame" title="Overlay preview"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>OBS Setup</h2>
+      <div class="field">
+        <span class="title">Overlay address:</span>
+        <div class="address"><input type="text" id="address" readonly><button class="btn primary" id="copy">Copy</button></div>
+        <div class="copied" id="copied"></div>
+      </div>
+      <ol>
+        <li>In OBS, go to <b>Sources</b> &gt; <b>+</b> &gt; <b>Browser</b>, give it a name and click OK.</li>
+        <li>Leave <b>Local file</b> unticked and paste the address into <b>URL</b>.</li>
+        <li>Set the width to <b id="w1">1920</b> and the height to <b id="h1">1080</b>.</li>
+        <li>Tick <b>Shutdown source when not visible</b> so the game gets its sidebar back when you switch scenes, then click OK.</li>
+        <li>Place it above the game capture and make it fill the screen.</li>
+      </ol>
+      <div class="hint">If you change something here later, copy the address again and paste it into the source's properties.</div>
+    </section>
+
+    <section>
+      <h2>Add it to OBS automatically</h2>
+      <details>
+        <summary>Using OBS's WebSocket server (OBS 28 or later)</summary>
+        <ol>
+          <li>In OBS, go to <b>Tools</b> &gt; <b>WebSocket Server Settings</b> and tick <b>Enable WebSocket server</b>.</li>
+          <li>Click <b>Show Connect Info</b> and copy the server password here.</li>
+          <li>Switch OBS to the scene you stream the game in, then click <b>Add to OBS</b>. Clicking it again updates the same source.</li>
+        </ol>
+        <div class="field" style="margin-top:10px"><label for="i-obs-pass">Server password</label><input type="password" id="i-obs-pass" autocomplete="off"></div>
+        <div class="field"><label for="i-obs-port">Server port</label><input type="number" id="i-obs-port" value="4455"></div>
+        <button class="btn primary" id="obs-add">Add to OBS</button>
+        <div class="obs-status" id="obs-status"></div>
+      </details>
+    </section>
+  </div>
+</main>
+
+<script>
+"use strict";
+
+const SOURCE_NAME = "CnCNet YR overlay";
+
+// The overlay's settings. Only values that differ from the defaults go in the address.
+const defaults = { theme: "allied", layout: "auto", keep: "1", hide: "sidebar,bottombar,timers", intro: "1", fights: "0", port: "7531", css: "" };
+const choice = { ...defaults, canvas: "1920x1080", demo: "1v1" };
+try { Object.assign(choice, JSON.parse(localStorage.getItem("cncnet-yr-overlay-setup-2") ?? "{}")); } catch { }
+
+const canvases = { "1920x1080": 1, "2560x1440": 2560 / 1920, "1280x720": 1280 / 1920, "3840x2160": 2 };
+
+// overlay.html in this folder.
+const overlayUrl = new URL("overlay.html", location.href);
+
+function settings() {
+  const s = new URLSearchParams();
+  for (const key of ["theme", "layout", "keep", "hide", "intro", "fights", "port", "css"]) {
+    if (choice[key] !== defaults[key] && choice[key] !== "") s.set(key, choice[key]);
+  }
+  const scale = canvases[choice.canvas] ?? 1;
+  if (scale !== 1) s.set("scale", String(+scale.toFixed(4)));
+  return s;
+}
+
+function address() {
+  const query = settings().toString();
+  // The file:/// address as OBS shows it, with spaces and apostrophes escaped.
+  return overlayUrl.href + (query ? `?${query}` : "");
+}
+
+/* ===== Choices ===== */
+
+function options(id, key, list) {
+  const box = document.getElementById(id);
+  for (const [value, label] of list) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.dataset.key = key;
+    b.dataset.value = value;
+    b.onclick = () => { choice[key] = value; update(); };
+    box.appendChild(b);
+  }
+}
+options("o-theme", "theme", [["allied", "Allied"], ["soviet", "Soviet"], ["yuri", "Yuri"], ["glass", "Glass"], ["side", "Each player's side"]]);
+options("o-layout", "layout", [["auto", "Automatic"], ["top", "Top bar"], ["column", "Side column"]]);
+options("o-canvas", "canvas", Object.keys(canvases).map(c => [c, c.replace("x", " × ")]));
+options("o-demo", "demo", [["1v1", "1v1"], ["2v2", "2v2"], ["ffa", "Free for all"]]);
+
+const hideParts = () => choice.hide === "none" ? [] : choice.hide.split(",");
+function setHide(part, on) {
+  let parts = hideParts().filter(p => p !== part && !(part === "sidebar" && p === "bottombar"));
+  if (on) parts.push(part);
+  if (on && part === "sidebar") parts.push("bottombar");
+  const order = ["sidebar", "bottombar", "timers"];
+  parts = order.filter(p => parts.includes(p));
+  choice.hide = parts.length ? parts.join(",") : "none";
+  update();
+}
+const checks = {
+  "c-sidebar": [() => hideParts().includes("sidebar"), on => setHide("sidebar", on)],
+  "c-timers": [() => hideParts().includes("timers"), on => setHide("timers", on)],
+  "c-keep": [() => choice.keep !== "0", on => { choice.keep = on ? "1" : "0"; update(); }],
+  "c-intro": [() => choice.intro !== "0", on => { choice.intro = on ? "1" : "0"; restartNext = on; update(); }],
+  "c-fights": [() => choice.fights !== "0", on => { choice.fights = on ? "1" : "0"; update(); }],
+};
+for (const [id, [, set]] of Object.entries(checks)) document.getElementById(id).onchange = e => set(e.target.checked);
+
+document.getElementById("i-port").oninput = e => { choice.port = String(parseInt(e.target.value, 10) || 7531); update(false); };
+document.getElementById("i-css").oninput = e => { choice.css = e.target.value.trim(); update(false); };
+document.getElementById("i-paste").oninput = e => {
+  try {
+    const pasted = new URL(e.target.value.trim());
+    for (const key of Object.keys(defaults)) choice[key] = pasted.searchParams.get(key) ?? defaults[key];
+    const scale = parseFloat(pasted.searchParams.get("scale") || "1");
+    choice.canvas = Object.keys(canvases).find(c => Math.abs(canvases[c] - scale) < 0.001) ?? "1920x1080";
+    update();
+  } catch { }
+};
+
+/* ===== Preview ===== */
+
+// When the preview's demo game started, so changing a setting carries on from the same point instead
+// of playing the intro again.
+let previewKey = "";
+let previewStartedAt = 0;
+let restartNext = true;
+let overlayState = { statsShown: false, layout: "none", barHeight: 0, columnWidth: 300 };
+
+function preview(force) {
+  const s = settings();
+  s.delete("scale");
+  s.delete("port");
+  s.set("demo", choice.demo);
+  const key = s.toString();
+  if (key === previewKey && !force) { drawField(); return; }
+  previewKey = key;
+
+  let at = 0;
+  if (!force && !restartNext && previewStartedAt) {
+    at = (performance.now() - previewStartedAt) / 1000;
+    if (at < 12 || at > 55) at = 12; // skip the intro, and loop after the end
+  }
+  restartNext = false;
+  previewStartedAt = performance.now() - at * 1000;
+  if (at) s.set("demoat", at.toFixed(1));
+  overlayState = { ...overlayState, statsShown: false };
+  document.getElementById("frame").src = `${overlayUrl.href}?${s}`;
+  drawField();
+}
+
+// Draw the preview battlefield the way the game would. While the overlay's bar or column is showing,
+// the overlay reports the space kept free, and the battlefield stops where the overlay starts.
+function drawField() {
+  const o = overlayState;
+  const rect = { x: 0, y: 0, w: 1920, h: 1080 };
+  if (!hideParts().includes("sidebar")) rect.w = 1920 - 168; // roughly the width of the game's sidebar
+  else if (choice.keep !== "0" && o.statsShown) {
+    if (o.layout === "top") { rect.y = o.barHeight; rect.h -= rect.y; }
+    if (o.layout === "column") rect.w -= o.columnWidth;
+  }
+  Object.assign(document.getElementById("field").style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px` });
+  fit();
+}
+
+window.addEventListener("message", event => {
+  if (!event.data?.cncnetOverlay) return;
+  overlayState = event.data;
+  drawField();
+});
+
+function fit() {
+  const box = document.getElementById("preview");
+  const stage = document.getElementById("stage");
+  if (document.fullscreenElement === box) {
+    // Full screen, at the size it will be on stream.
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `translate(${(window.innerWidth - 1920 * s) / 2}px, ${(window.innerHeight - 1080 * s) / 2}px) scale(${s})`;
+    return;
+  }
+  const s = box.clientWidth / 1920;
+  box.style.height = `${1080 * s}px`;
+  stage.style.transform = `scale(${s})`;
+}
+window.addEventListener("resize", fit);
+document.addEventListener("fullscreenchange", fit);
+document.getElementById("real-size").onclick = () => document.getElementById("preview").requestFullscreen?.();
+document.getElementById("restart").onclick = () => preview(true);
+
+/* ===== Address ===== */
+
+function update(redraw = true) {
+  for (const b of document.querySelectorAll(".options button")) b.classList.toggle("on", choice[b.dataset.key] === b.dataset.value);
+  for (const [id, [get]] of Object.entries(checks)) document.getElementById(id).checked = get();
+  document.getElementById("i-port").value = choice.port;
+  if (document.activeElement?.id !== "i-css") document.getElementById("i-css").value = choice.css;
+  const [w, h] = choice.canvas.split("x");
+  document.getElementById("w1").textContent = w;
+  document.getElementById("h1").textContent = h;
+  document.getElementById("address").value = address();
+  document.getElementById("copied").textContent = "";
+  try { localStorage.setItem("cncnet-yr-overlay-setup-2", JSON.stringify(choice)); } catch { }
+  if (redraw) preview();
+}
+
+document.getElementById("copy").onclick = async () => {
+  const text = address();
+  let done = false;
+  try { await navigator.clipboard.writeText(text); done = true; } catch { }
+  if (!done) {
+    const input = document.getElementById("address");
+    input.focus();
+    input.select();
+    try { done = document.execCommand("copy"); } catch { }
+  }
+  document.getElementById("copied").textContent = done ? "Copied. Paste it into the Browser source's URL in OBS." : "Select the address and press Ctrl+C.";
+};
+
+/* ===== Add to OBS (obs-websocket protocol 5) ===== */
+
+const sha256Base64 = async text => {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return btoa(String.fromCharCode(...new Uint8Array(digest)));
+};
+
+function obsStatus(text, kind) {
+  const el = document.getElementById("obs-status");
+  el.textContent = text;
+  el.className = `obs-status ${kind ?? ""}`;
+}
+
+function addToObs() {
+  const port = parseInt(document.getElementById("i-obs-port").value, 10) || 4455;
+  const password = document.getElementById("i-obs-pass").value;
+  let socket;
+  try { socket = new WebSocket(`ws://127.0.0.1:${port}/`); } catch { obsStatus("Couldn't connect to OBS.", "bad"); return; }
+  obsStatus("Connecting to OBS…");
+
+  let next = 0;
+  const waiting = new Map();
+  const request = (requestType, requestData) => new Promise(resolve => {
+    const requestId = String(++next);
+    waiting.set(requestId, resolve);
+    socket.send(JSON.stringify({ op: 6, d: { requestType, requestId, requestData } }));
+  });
+
+  socket.onerror = () => obsStatus("Couldn't connect to OBS. Check that its WebSocket server is enabled and the port is correct.", "bad");
+  socket.onclose = event => {
+    if (event.code === 4009) obsStatus("OBS rejected the password.", "bad");
+  };
+  socket.onmessage = async event => {
+    const message = JSON.parse(event.data);
+    if (message.op === 0) { // Hello. Identify, with the password hash if OBS asks for one.
+      const identify = { rpcVersion: 1 };
+      const auth = message.d.authentication;
+      if (auth) identify.authentication = await sha256Base64(await sha256Base64(password + auth.salt) + auth.challenge);
+      socket.send(JSON.stringify({ op: 1, d: identify }));
+    } else if (message.op === 2) { // Identified
+      try { await place(request); } catch (error) { obsStatus(`OBS error: ${error.message}`, "bad"); }
+      socket.close();
+    } else if (message.op === 7) { // RequestResponse
+      const resolve = waiting.get(message.d.requestId);
+      if (resolve) { waiting.delete(message.d.requestId); resolve(message.d); }
+    }
+  };
+}
+
+async function place(request) {
+  const check = answer => {
+    if (!answer.requestStatus.result) throw new Error(answer.requestStatus.comment ?? `code ${answer.requestStatus.code}`);
+    return answer.responseData ?? {};
+  };
+
+  // Size the source to OBS's canvas and scale the overlay to match.
+  const video = check(await request("GetVideoSettings"));
+  const width = video.baseWidth, height = video.baseHeight;
+  const s = settings();
+  s.delete("scale");
+  if (width !== 1920) s.set("scale", String(+(width / 1920).toFixed(4)));
+  const url = overlayUrl.href + (s.toString() ? `?${s}` : "");
+  // Shut the source down when it isn't visible. The page then only runs while its scene is showing,
+  // so switching scenes gives the game its sidebar back.
+  const inputSettings = { is_local_file: false, url, width, height, reroute_audio: false, shutdown: true, restart_when_active: false };
+
+  const existing = await request("GetInputSettings", { inputName: SOURCE_NAME });
+  if (existing.requestStatus.result) {
+    check(await request("SetInputSettings", { inputName: SOURCE_NAME, inputSettings }));
+    obsStatus(`Updated "${SOURCE_NAME}" in OBS.`, "good");
+    return;
+  }
+
+  const scene = check(await request("GetCurrentProgramScene")).currentProgramSceneName;
+  const created = check(await request("CreateInput", { sceneName: scene, inputName: SOURCE_NAME, inputKind: "browser_source", inputSettings, sceneItemEnabled: true }));
+  check(await request("SetSceneItemTransform", { sceneName: scene, sceneItemId: created.sceneItemId,
+    sceneItemTransform: { positionX: 0, positionY: 0, scaleX: 1, scaleY: 1, rotation: 0 } }));
+  obsStatus(`Added "${SOURCE_NAME}" to "${scene}". Make sure it's above the game capture.`, "good");
+}
+
+document.getElementById("obs-add").onclick = addToObs;
+
+update();
+</script>
+</body>
+</html>
