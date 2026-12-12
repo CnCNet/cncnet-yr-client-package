@@ -8,12 +8,12 @@
     "start": "tsx index.ts"
   },
   "dependencies": {
-    "tsx": "^4.21.0",
+    "tsx": "^4.23.15",
     "cncnet-core": "1.0.0",
     "js-ini": "^1.6.0",
-    "adm-zip": "^0.5.10",
+    "adm-zip": "^0.6.1",
     "commander": "^12.1.0",
-    "sharp": "^0.33.2"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/node": "^24.12.2",
