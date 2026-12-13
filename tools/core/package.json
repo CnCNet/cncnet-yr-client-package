@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "tsx": "^4.21.0",
+    "tsx": "^4.23.15",
     "@actions/github": "^9.1.0",
     "commander": "^12.1.0",
     "irc": "^0.5.2",

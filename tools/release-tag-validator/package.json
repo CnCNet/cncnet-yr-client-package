@@ -9,7 +9,7 @@
     "test": "tsx test.ts"
   },
   "dependencies": {
-    "tsx": "^4.21.0",
+    "tsx": "^4.23.15",
     "@actions/github": "^9.1.0",
     "cncnet-core": "1.0.0"
   },
