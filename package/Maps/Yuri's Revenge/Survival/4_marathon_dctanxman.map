@@ -2371,10 +2371,11 @@ Name=M1-Attack@22
 
 [01000011]
 0=1,BFRT
-1=2,SNIPE
-2=14,GGI
+1=1,SNIPE
+2=16,GGI
 3=4,SHK
 4=6,BORIS
+5=2,AMBU
 Name=BattleFortressForUs
 Group=-1
 
@@ -3665,7 +3666,7 @@ Name=M4-Attack@89
 0=4,DNOA
 1=4,APOC
 2=2,DISK
-3=1,MIND
+3=2,V3
 Name=M1-Wave-1
 Group=-1
 
@@ -3689,7 +3690,7 @@ Group=-1
 0=5,BORIS
 1=5,SNIPE
 2=5,DCTANXMANSCHP
-3=1,MIND
+3=3,HOWI
 Name=M1-Wave-4
 Group=-1
 
@@ -3727,7 +3728,7 @@ Group=-1
 [01000198]
 0=3,APOC
 1=3,TTNK
-2=2,YURIPR
+2=1,MIND
 3=2,DISK
 4=2,ZEP
 Name=M1-Wave-9
@@ -8841,6 +8842,7 @@ Name=BFsD
 
 [01001078]
 0=1,BFRT
+1=2,AMBU
 Name=BFs
 Group=-1
 
@@ -9412,7 +9414,75 @@ Anim=INVISO
 0ECCFCAC-G=yes
 
 [AMBU]
-Speed=10
+ROT=5
+Cost=800
+Name=NOSTR:Repair Vehicle
+Size=1
+Armor=light
+Image=REPAIR
+Owner=British,French,Germans,Americans,Alliance,Russians,Confederation,Africans,Arabs,YuriCountry
+Sight=8
+Speed=6
+Crewed=no
+Points=20
+Turret=no
+UIName=NOSTR:Repair Vehicle
+Weight=.5
+Crusher=no
+Primary=RepairGun
+Soylent=200
+Category=AFV
+DieSound=TerrorDroneDie
+Explodes=no
+IsTilter=no
+Strength=2000
+Explosion=TWLT070,S_BANG48,S_BRNL58,S_CLSN58,S_TUMU60
+Locomotor={4A582741-9839-11d1-B709-00A024DDAFD1}
+MaxDebris=3
+BuildLimit=10
+MoveSound=TerrorDroneMoveLoop
+TechLevel=-1
+Trainable=no
+VoiceMove=TerrorDroneMove
+Bunkerable=no
+Accelerates=false
+CrateGoodie=yes
+DebrisTypes=TIRE
+SelfHealing=yes
+ThreatPosed=10
+VoiceAttack=TerrorDroneAttackCommand
+VoiceSelect=TerrorDroneSelect
+MovementZone=Destroyer
+Parasiteable=no
+Prerequisite=NAWEAP
+ZFudgeColumn=8
+ZFudgeTunnel=13
+Insignificant=no
+DebrisMaximums=6
+NavalTargeting=6
+ImmuneToPsionics=no
+ImmuneToRadiation=no
+ReselectIfLimboed=yes
+AccelerationFactor=5
+DefaultToGuardArea=yes
+TargetZoneScanType=any
+DeaccelerationFactor=5
+SuppressionThreshold=5
+DamageParticleSystems=SparkSys,SmallGreySSys
+IsSelectableCombatant=yes
+TargetDistanceCoefficient=-1
+AllowedToStartInMultiplayer=no
+
+[RepairGun]
+ROF=80
+Range=1.8
+Speed=100
+Damage=-100
+Report=IFVRepair
+Warhead=Mechanical
+Projectile=Invisible
+UseSparkParticles=yes
+AttachedParticleSystem=WeldingSys
 
 [AMCV]
 Speed=7
@@ -9924,7 +9994,7 @@ TargetDistanceCoefficient=-1
 
 [BFRT]
 Speed=10
-Strength=2500
+Strength=3000
 Explosion=INVISO
 MaxDebris=1
 BuildLimit=5
@@ -9951,7 +10021,7 @@ TargetDistanceCoefficient=-1
 Name=[4] Marathon (4)MapsIn(1) - Dctanxman
 Author=Dctanxman
 Percent=0
-Briefing==============================@    Welcome To Marathon@  The First Ever 4 Maps In 1@=============================@@Human Spots 1 & 2 & 3 & 4 - AI Spot 5@----------------------------------------------@-Short Game OFF@-All Spots Must Be Occupied@-To Progress Onto Each Map@@-Map 1 - Protect the White House@-Map 2 - Destroy the Einstein Lab@-Map 3 - Survive The Timer@-Map 4 - Protect The Flag & Survive@@@By Dctanxman - Special Thanks To C1thunder@Survival Game Mode Version
+Briefing========================@    Welcome To Marathon@  The First Ever 4 Maps In 1@=======================@@Human Spots 1 & 2 & 3 & 4 - AI Spot 5@--------------------------------------------------@-Short Game OFF@-All Spots Must Be Occupied@-To Progress Onto Each Map@@-Map 1 - Protect the White House@-Map 2 - Destroy the Einstein Lab@-Map 3 - Survive The Timer@-Map 4 - Protect The Flag & Survive@@@By Dctanxman - Special Thanks To C1thunder@Survival Game Mode Version
 GameMode=standard
 HomeCell=98
 InitTime=10000
@@ -10380,7 +10450,7 @@ Strength=10000
 SelfHealing=yes
 
 [CAWASH01]
-Strength=10000
+Strength=15000
 SelfHealing=yes
 LightRedTint=0
 CanBeOccupied=no
@@ -10430,9 +10500,7 @@ Anim=INVISO
 Anim=INVISO
 
 [CoilBolt]
-ROF=60
-Range=10
-Damage=400
+Range=9
 
 [CombatDamage]
 BridgeStrength=2000000
@@ -10456,6 +10524,17 @@ PlayerControl=no
 WoodCrate=Veteran
 CrateMinimum=5
 UnitCrateType=BFRT
+FreeMCV=no
+
+[Powerups]
+Unit=50,<none>,no
+Armor=10,ARMOR,yes,1.5
+Money=5,MONEY,yes,5000
+Speed=15,SPEED,yes,1.2
+Reveal=0,REVEAL,yes
+Veteran=10,VETERAN,yes,1
+HealBase=10,HEALALL,yes
+Firepower=10,FIREPOWR,yes,2.0
 
 [DCTANXMANAPOC]
 ROT=5
@@ -10532,7 +10611,7 @@ Category=AFV
 DieSound=GenVehicleDie
 IsTilter=yes
 PipScale=Passengers
-Strength=3000
+Strength=4000
 Explosion=INVISO
 Locomotor={4A582741-9839-11d1-B709-00A024DDAFD1}
 MaxDebris=1
@@ -11466,6 +11545,7 @@ PlayerControl=no
 [GGI]
 Speed=6
 Prerequisite=BARRACKS
+BuildTimeMultiplier=0.8
 TargetDistanceCoefficient=-1
 
 [GHOST]
@@ -19793,9 +19873,7 @@ LegalTarget=no
 Speed=7
 
 [PrismShot]
-ROF=35
 Range=10
-Damage=240
 
 [RMNV]
 Speed=6
