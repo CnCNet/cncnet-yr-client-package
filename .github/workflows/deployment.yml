@@ -42,25 +42,16 @@ jobs:
           submodules: true
           fetch-depth: 0 # required for gitversion
 
-      # Set up Node.js
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "26"
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
 
-      # Restore Tools NPM Libs from Cache
-      - name: Restore Tools NPM Libs from Cache
-        id: npm-cache
-        uses: actions/cache@v4
-        with:
-          path: tools/node_modules
-          key: ${{ runner.os }}-node-tools-prod-${{ hashFiles('tools/package-lock.json', 'tools/package.json') }}
-          restore-keys: ${{ runner.os }}-node-tools-prod-
-
-      - name: Install Tools NPM Libs
-        if: steps.npm-cache.outputs.cache-hit != 'true'
+      - name: Install tools dependencies
         working-directory: tools
-        run: npm ci --omit=dev
+        run: npm ci --omit=dev --no-audit --no-fund
 
       # This step validates the format of the tag created, if this was a published release.
       # Currently, it must be in the format "yr-X.Y" or "yr-X.Y.Z"
