@@ -1,5 +1,21 @@
-﻿import { type OptionValues } from 'commander';
+import { parseArgs, type ParseArgsOptionsConfig } from 'node:util';
 
-export class AbstractOptionValues implements OptionValues {
+export class AbstractOptionValues {
     token!: string;
+
+    protected static parseOptions(command: string, names: string[]) {
+        const flags = ['token', ...names];
+        const options: ParseArgsOptionsConfig = { help: { type: 'boolean', short: 'h' } };
+        for (const name of flags) options[name] = { type: 'string' };
+        const { values } = parseArgs({ options });
+
+        if (values.help) {
+            console.log(`Usage: ${command} [options]\n\nOptions:`);
+            for (const name of flags) console.log(`  --${name} <${name}>`);
+            console.log('  -h, --help  Show help');
+            process.exit(0);
+        }
+
+        return values;
+    }
 }

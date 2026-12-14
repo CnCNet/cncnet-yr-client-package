@@ -1,5 +1,3 @@
-import { Command } from 'commander';
-
 import { AbstractOptionValues } from './abstract-option-values.class.ts';
 
 export class PublishReleaseOptionValues extends AbstractOptionValues {
@@ -17,22 +15,25 @@ export class PublishReleaseOptionValues extends AbstractOptionValues {
     ircRealName!: string;
 
     static parse(): PublishReleaseOptionValues {
-        return new Command()
-            .option('--token <token>')
-            .option('--sshHost <sshHost>')
-            .option('--sshPort <sshPort>')
-            .option('--sshUsername <sshUser>')
-            .option('--sshPassphrase <sshPass>')
-            .option('--sshKey <sshKey>')
-            .option('--sshKeyBase64 <sshKey>')
-            .option('--yrGamePath <yrGamePath>')
-            .option('--ircServer <ircServer>')
-            .option('--ircChannel <ircChannel>')
-            .option('--ircNick <ircNick>')
-            .option('--ircUserName <ircUserName>')
-            .option('--ircPassword <ircPassword>')
-            .option('--ircRealName <ircRealName>')
-            .parse()
-            .opts<PublishReleaseOptionValues>();
+        const values = this.parseOptions('publish-release', [
+            'sshHost',
+            'sshPort',
+            'sshUsername',
+            'sshPassphrase',
+            'sshKey',
+            'sshKeyBase64',
+            'yrGamePath',
+            'ircServer',
+            'ircChannel',
+            'ircNick',
+            'ircUserName',
+            'ircPassword',
+            'ircRealName',
+        ]);
+        const sshPort = Number(values.sshPort ?? 22);
+        if (!Number.isInteger(sshPort) || sshPort < 1 || sshPort > 65535) {
+            throw new Error('Invalid --sshPort. Expected an integer from 1 to 65535.');
+        }
+        return Object.assign(new PublishReleaseOptionValues(), values, { sshPort });
     }
 }

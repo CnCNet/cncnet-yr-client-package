@@ -1,24 +1,40 @@
 #!/usr/bin/env node
 
-import { Command } from 'commander';
+import { parseArgs } from 'node:util';
 import { LadderMapsSyncService } from './service/ladder-maps-sync.service.ts';
 
-const program = new Command();
+const { values: options } = parseArgs({
+  options: {
+    ladder: { type: 'string' },
+    'dry-run': { type: 'boolean', default: false },
+    force: { type: 'boolean' },
+    help: { type: 'boolean', short: 'h' },
+    version: { type: 'boolean', short: 'V' },
+  },
+});
 
-program
-  .name('ladder-maps-sync')
-  .description('Synchronize ladder maps from CnCNet API to local client package')
-  .version('1.0.0')
-  .option('--ladder <name>', 'Sync specific ladder (e.g., blitz, ra2, yr, blitz-2v2)')
-  .option('--dry-run', 'Preview changes without making them')
-  .option('--force', 'Force redownload of all maps (not yet implemented)')
-  .parse(process.argv);
+if (options.version) {
+  console.log('1.0.0');
+  process.exit(0);
+}
 
-const options = program.opts();
+if (options.help) {
+  console.log(`Usage: ladder-maps-sync [options]
+
+Synchronize ladder maps from CnCNet API to local client package
+
+Options:
+  -V, --version    output the version number
+  --ladder <name>  Sync specific ladder (e.g., blitz, ra2, yr, blitz-2v2)
+  --dry-run        Preview changes without making them
+  --force          Force redownload of all maps (not yet implemented)
+  -h, --help       display help for command`);
+  process.exit(0);
+}
 
 async function main() {
   try {
-    const dryRun = options.dryRun || false;
+    const dryRun = options['dry-run'];
     const ladderFilter = options.ladder || null;
 
     if (dryRun) {

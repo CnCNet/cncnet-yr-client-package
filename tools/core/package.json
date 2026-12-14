@@ -8,7 +8,6 @@
   },
   "dependencies": {
     "@actions/github": "^9.1.0",
-    "commander": "^12.1.0",
     "irc": "^0.5.2",
     "ssh2": "^1.17.0"
   },

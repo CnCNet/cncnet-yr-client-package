@@ -276,7 +276,6 @@ ladder-maps-sync/
 
 - **js-ini**: INI file parsing
 - **adm-zip**: ZIP file extraction
-- **commander**: CLI argument parsing
 - **cncnet-core**: Core utilities (workspace dependency)
 
 ## Future Enhancements
