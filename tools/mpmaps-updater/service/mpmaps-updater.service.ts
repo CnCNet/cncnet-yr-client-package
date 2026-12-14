@@ -277,7 +277,7 @@ export class MpMapsUpdaterService {
 
         // Get current GameModes as array
         const gameModesValue = section['GameModes'];
-        const gameModes = typeof gameModesValue === 'string' ? gameModesValue.split(',').map(g => g.trim()) : [];
+        const gameModes = typeof gameModesValue === 'string' ? gameModesValue.split(',').map((g) => g.trim()) : [];
 
         let ladderGameMode: string | null = null;
 
@@ -384,7 +384,7 @@ export class MpMapsUpdaterService {
 
         // Find maps that exist in both MPMaps.ini and on disk
         const existingMapFiles = mapIniFiles.filter(
-            (mapFile) => mpMapKeys.includes(mapFile.getMpMapsKey()) && mpMapsIniFile.getSection(mapFile.getMpMapsKey())
+            (mapFile) => mpMapKeys.includes(mapFile.getMpMapsKey()) && mpMapsIniFile.getSection(mapFile.getMpMapsKey()),
         );
 
         if (!existingMapFiles.length) {
@@ -420,9 +420,8 @@ export class MpMapsUpdaterService {
             }
 
             // Update GameModes if ladder GameMode is missing or incorrect
-            const currentGameModes = typeof section['GameModes'] === 'string'
-                ? section['GameModes'].split(',').map(g => g.trim())
-                : [];
+            const currentGameModes =
+                typeof section['GameModes'] === 'string' ? section['GameModes'].split(',').map((g) => g.trim()) : [];
 
             // Check if we need to add/replace with ladder GameMode
             if (ladderGameMode) {

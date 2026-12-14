@@ -6,10 +6,7 @@ export class MpMapsFileService {
     private readonly packagePath: string;
     private readonly mpMapsIniPath: string;
 
-    public constructor(
-        packagePath: string,
-        mpMapsIniPath: string = path.join(packagePath, 'INI', 'MPMaps.ini'),
-    ) {
+    public constructor(packagePath: string, mpMapsIniPath: string = path.join(packagePath, 'INI', 'MPMaps.ini')) {
         this.packagePath = packagePath;
         this.mpMapsIniPath = mpMapsIniPath;
     }

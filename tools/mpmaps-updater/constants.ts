@@ -7,7 +7,13 @@ export function createConstants(workingDir: string) {
     const iniPath = path.resolve(packagePath, 'INI');
     const mpMapsIniPath = path.resolve(iniPath, 'MPMaps.ini');
     const updateExecPath = path.resolve(packagePath, 'updateexec');
-    const ladderMapsMetadataPath = path.resolve(packagePath, '..', 'tools', 'ladder-maps-sync', 'ladder-maps-metadata.json');
+    const ladderMapsMetadataPath = path.resolve(
+        packagePath,
+        '..',
+        'tools',
+        'ladder-maps-sync',
+        'ladder-maps-metadata.json',
+    );
 
     return {
         regex: {

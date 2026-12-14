@@ -7,10 +7,7 @@ export class MapLoaderService {
     private readonly packagePath: string;
     private readonly mapsPath: string;
 
-    public constructor(
-        packagePath: string,
-        mapsPath: string,
-    ) {
+    public constructor(packagePath: string, mapsPath: string) {
         this.packagePath = packagePath;
         this.mapsPath = mapsPath;
     }

@@ -18,11 +18,7 @@ export class IrcClientService {
      * @param channel the channel to post this update message to
      * @param releaseVersion the release version to include in the update message
      */
-    public constructor(
-        config: IIrcServerConfig,
-        channel: string,
-        releaseVersion: string,
-    ) {
+    public constructor(config: IIrcServerConfig, channel: string, releaseVersion: string) {
         this.config = config;
         this.channel = channel;
         this.releaseVersion = releaseVersion;

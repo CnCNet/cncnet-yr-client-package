@@ -1,6 +1,6 @@
 export interface LocalMapFile {
-  filename: string;
-  fullPath: string;
-  hash?: string;
-  exists: boolean;
+    filename: string;
+    fullPath: string;
+    hash?: string;
+    exists: boolean;
 }
