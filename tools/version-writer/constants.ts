@@ -1,8 +1,7 @@
-import * as path from 'path';
-import * as url from 'url';
+import * as path from 'node:path';
 
 export function createConstants(workingDir: string) {
-    const currentDir = path.dirname(url.fileURLToPath(import.meta.url));
+    const currentDir = import.meta.dirname;
     const resolvedWorkingDir = path.resolve(workingDir);
     const versionWriterBinary = path.resolve(currentDir, 'bin/VersionWriter.exe');
     const runnerBinary = path.resolve(resolvedWorkingDir, 'VersionWriter.runtime.exe');

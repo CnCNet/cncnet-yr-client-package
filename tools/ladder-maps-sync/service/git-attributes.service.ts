@@ -15,7 +15,11 @@ const HEADER = [
  * rules override '*.map text eol=crlf'.
  */
 export class GitAttributesService {
-  constructor(private readonly path: string) {}
+  private readonly path: string;
+
+  constructor(path: string) {
+    this.path = path;
+  }
 
   /** Repository-relative paths (forward slashes) currently in the block */
   async readByteExactPaths(): Promise<Set<string>> {
@@ -24,7 +28,7 @@ export class GitAttributesService {
     for (const line of block) {
       const match = /^"((?:[^"\\]|\\.)*)"\s+-text\s*$/.exec(line);
       if (match) {
-        paths.add(match[1].replace(/\\(.)/g, '$1'));
+        paths.add(match[1]!.replace(/\\(.)/g, '$1'));
       }
     }
     return paths;
@@ -81,7 +85,7 @@ function quote(path: string): string {
 
 function trimTrailingBlank(lines: string[]): string[] {
   const result = [...lines];
-  while (result.length > 0 && result[result.length - 1].trim() === '') {
+  while (result.length > 0 && result[result.length - 1]!.trim() === '') {
     result.pop();
   }
   return result;

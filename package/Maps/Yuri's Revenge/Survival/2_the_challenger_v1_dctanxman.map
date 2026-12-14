@@ -1598,14 +1598,14 @@ Name=011
 Group=-1
 
 [01000113]
-0=2,DCTANXMANTELE
-1=2,YTNK
+0=2,YTNK
+1=2,DCTANXMANTELE
 Name=012
 Group=-1
 
 [01000114]
 0=2,DCTANXMANCMIN
-1=1,FV
+1=1,DCTANXMANFVV
 2=2,DCTANXMANROBO
 Name=013
 Group=-1
@@ -1629,21 +1629,20 @@ Name=016-Transports
 Group=-1
 
 [01000118]
-0=1,TAXI
-1=3,HARV
-2=3,SUVB
+0=3,SUVB
+1=1,TAXI
+2=3,HARV
 Name=017
 Group=-1
 
 [01000119]
-0=3,DCTANXMANCMIN
-1=2,DCTANXMANFV
+0=2,DCTANXMANFV
+1=3,DCTANXMANCMIN
 Name=018
 Group=-1
 
 [01000120]
-0=3,TAXI
-1=2,YTNK
+0=4,TAXI
 Name=019
 Group=-1
 
@@ -1684,8 +1683,8 @@ Group=-1
 1=1,TAXI
 2=1,APOC
 3=1,SUVW
-4=1,LIMO
-5=1,SUVB
+4=1,SUVB
+5=1,LIMO
 Name=025
 Group=-1
 
@@ -15603,7 +15602,7 @@ GuardSlower=no
 OnTransOnly=no
 AvoidThreats=no
 LooseRecruit=no
-VeteranLevel=3
+VeteranLevel=2
 IsBaseDefense=no
 UseTransportOrigin=no
 MindControlDecision=0
@@ -16520,7 +16519,7 @@ PlayerControl=no
 [AudioVisual]
 CloakSound=Dummy
 CreditTicks=none,none
-MessageDelay=2
+MessageDelay=3
 ChronoInSound=Dummy
 
 [AuthorInfo]
@@ -16655,7 +16654,7 @@ TargetDistanceCoefficient=-1
 Name=[2] The Challenger V1 - Dctanxman
 Author=Dctanxman
 Percent=0
-Briefing=Human Spots 1 & 2@----------------------@AI Spot 3@-----------@@-Multi-MCV ~ Enabled@-Build AA Or ~ Lose@-First 7 Waves ~Infantry XD@@-Game Speed ~ 30fps Locked@-Potato CPU ~ Bad Lag@-Solo or Duo ~ Possible@@-Extremely Hard Map@-For Pro Players Only@@By Dctanxman® ~Survival Game Mode Version
+Briefing=Human Spots 1 & 2@-------------------------@AI Spot 3@------------@@-Multi-MCV ~ Enabled@-Build AA Or ~ Lose@-First 7 Waves ~Infantry XD@@-Game Speed ~ 30fps Locked@-Potato CPU ~ Bad Lag@-Solo or Duo ~ Possible@@-Extremely Hard Map@-For Pro Players Only@@By Dctanxman® ~Survival Game Mode Version
 GameMode=standard
 HomeCell=98
 InitTime=10000
@@ -17213,7 +17212,7 @@ AllowedToStartInMultiplayer=no
 [DCTANXMANBOMBER]
 ROT=3
 Ammo=1
-Cost=1200
+Cost=2000
 Dock=GAAIRC,AMRADR
 Name=MiG 29M
 Armor=light
@@ -17225,13 +17224,13 @@ Crewed=no
 Points=20
 UIName=NOSTR:Mikoyan MiG 29M
 Fighter=yes
-Primary=Maverick2EX
+Primary=Maverick2X
 Category=AirPower
 DieSound=
 Landable=yes
 OmniFire=yes
 PipScale=Ammo
-Strength=1000
+Strength=500
 Explosion=TWLT070,S_BANG48,S_BRNL58,S_CLSN58,S_TUMU60
 Locomotor={4A582746-9839-11d1-B709-00A024DDAFD1}
 MaxDebris=1
@@ -18527,7 +18526,7 @@ SubjectToElevation=no
 01001204=2,13,0,2230,36,0,1
 01001206=2,13,0,2220,36,0,0
 01001208=2,13,0,2220,36,0,1
-01001210=9,13,0,5710,61,2,0,JEEP,61,2,0,APOC,61,2,0,TAXI,61,2,0,SUVW,61,2,0,HOWI,61,2,0,LIMO,61,2,0,DCTANXMANMIND,61,2,0,DCTANXMANFV
+01001210=12,13,0,5710,61,2,0,JEEP,61,2,0,APOC,61,2,0,TAXI,61,2,0,SUVW,61,2,0,HOWI,61,2,0,LIMO,61,2,0,DCTANXMANMIND,61,2,0,DCTANXMANFV,61,2,0,DCTANXMANBOMBER,61,2,0,STANG,61,2,0,DCTANXMANBFRT
 01001212=1,13,0,5700
 01001214=1,13,0,62
 01001216=2,13,0,5000,36,0,0
@@ -20857,11 +20856,10 @@ SubjectToElevation=no
 
 [LCRF]
 Name=Bomb Car
-Size=9999
 Naval=no
 Speed=6
 UIName=NOSTR:Upgraded Bomb Car
-Weight=9999
+Weight=100
 Crusher=yes
 Primary=120mmxE
 Strength=5000
@@ -21010,8 +21008,18 @@ Size=0,0,100,100
 Theater=Urban
 LocalSize=2,5,96,91
 
+[Maverick2X]
+ROF=80
+Burst=2
+Range=6
+Speed=90
+Damage=1000
+Report=BlackEagleAttack
+Warhead=ORCAAP
+Projectile=AirToGroundMissile
+
 [Maverick2EX]
-ROF=20
+ROF=30
 Burst=2
 Range=6
 Speed=90
@@ -21337,7 +21345,7 @@ TargetDistanceCoefficient=-1
 Unit=20,<none>,no
 Armor=10,ARMOR,yes,1.5
 Money=20,MONEY,yes,5000
-Speed=10,SPEED,yes,1.2
+Speed=20,SPEED,yes,1.2
 Reveal=0,REVEAL,yes
 Veteran=30,VETERAN,yes,1
 HealBase=0,HEALALL,yes

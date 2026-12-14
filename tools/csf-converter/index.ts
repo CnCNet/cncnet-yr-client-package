@@ -1,3 +1,8 @@
-import { CsfConverterService } from './service/csf-converter.service';
+import { CsfConverterService } from './service/csf-converter.service.ts';
 
-CsfConverterService.run();
+try {
+    CsfConverterService.run();
+} catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+}

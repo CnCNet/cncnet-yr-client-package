@@ -13,15 +13,15 @@ working directory works, but this is the documented one):
 
 ```bash
 cd tools/ladder-maps-sync
-npx tsx index.ts --dry-run                      # preview every pool, change nothing in package/
-npx tsx index.ts --dry-run --report out.json    # same, plus a JSON report of every action
-npx tsx index.ts                                # apply
-npx tsx index.ts --ladder blitz                 # one pool only (RA2, YR, ra2-2v2, blitz, blitz-2v2)
-npx tsx index.ts --prune-orphans                # also delete orphaned old copies (see below)
+node index.ts --dry-run                      # preview every pool, change nothing in package/
+node index.ts --dry-run --report out.json    # same, plus a JSON report of every action
+node index.ts                                # apply
+node index.ts --ladder blitz                 # one pool only (RA2, YR, ra2-2v2, blitz, blitz-2v2)
+node index.ts --prune-orphans                # also delete orphaned old copies (see below)
 ```
 
 `npm run ladder-maps-sync -- <flags>` from `tools/` also works, but **npm 8 workspaces report exit
-code 0 even when the tool fails**. Call `npx tsx index.ts` directly when the exit code matters.
+code 0 even when the tool fails**. Call `node index.ts` directly when the exit code matters.
 
 Exit code is `1` if any pool failed to fetch, any map failed to download/verify, a tracked map doesn't
 match its ladder hash, or mpmaps-updater failed. A dry run with problems also exits `1`.

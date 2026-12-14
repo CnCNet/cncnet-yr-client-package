@@ -1,4 +1,4 @@
-import * as path from 'path';
+import * as path from 'node:path';
 
 const root = path.join('../../');
 const mapIniFilePath = path.join(root, 'package', 'INI', 'MPMaps.ini');

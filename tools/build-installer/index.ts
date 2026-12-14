@@ -1,3 +1,8 @@
-import { BuildInstallerService } from './service/build-installer.service';
+import { BuildInstallerService } from './service/build-installer.service.ts';
 
-BuildInstallerService.run();
+try {
+    await BuildInstallerService.run();
+} catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+}

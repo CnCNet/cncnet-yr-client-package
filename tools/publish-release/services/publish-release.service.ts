@@ -1,10 +1,10 @@
 import { context as githubContext } from '@actions/github';
 
-import { type IIrcServerConfig } from 'cncnet-core/interface/irc-server-config.interface';
-import { PublishReleaseOptionValues } from 'cncnet-core/class/publish-release-option-values.class';
-import { AbstractRepoService } from 'cncnet-core/service/abstract-repo.service';
-import { IrcClientService } from 'cncnet-core/service/irc-client.service';
-import { SshClientService } from 'cncnet-core/service/ssh-client.service';
+import { PublishReleaseOptionValues } from 'cncnet-core/class/publish-release-option-values.class.ts';
+import type { IIrcServerConfig } from 'cncnet-core/interface/irc-server-config.interface.ts';
+import { AbstractRepoService } from 'cncnet-core/service/abstract-repo.service.ts';
+import { IrcClientService } from 'cncnet-core/service/irc-client.service.ts';
+import { SshClientService } from 'cncnet-core/service/ssh-client.service.ts';
 
 const tagRegex = /^yr-(?<major>\d+).(?<minor>\d+)(?:\.(?<patch>\d+))*$/;
 
@@ -13,7 +13,10 @@ type PublishReleaseContext = Pick<typeof githubContext, 'repo'>;
 type PublishReleaseGitHub = {
     rest: {
         repos: {
-            getLatestRelease(args: { owner: string; repo: string }): Promise<any>;
+            getLatestRelease(args: {
+                owner: string;
+                repo: string;
+            }): Promise<{ status: number; data: { tag_name: string } }>;
         };
     };
 };
@@ -34,6 +37,8 @@ type PublishReleaseDependencies = {
 };
 
 export class PublishReleaseService extends AbstractRepoService<PublishReleaseOptionValues> {
+    private readonly github: PublishReleaseGitHub | undefined;
+
     private options: PublishReleaseOptionValues;
     private createSshClient: (options: PublishReleaseOptionValues) => SshClientLike;
     private createIrcClient: (options: PublishReleaseOptionValues, releaseVersion: string) => IrcClientLike;
@@ -42,9 +47,7 @@ export class PublishReleaseService extends AbstractRepoService<PublishReleaseOpt
         super();
 
         this.options = dependencies.optionValues || this.optionValues;
-        if (dependencies.github) {
-            this.github = dependencies.github as any;
-        }
+        this.github = dependencies.github ?? this.octokit;
         this.createSshClient =
             dependencies.createSshClient ||
             ((options) =>
@@ -75,7 +78,8 @@ export class PublishReleaseService extends AbstractRepoService<PublishReleaseOpt
         context: PublishReleaseContext = githubContext,
         dependencies?: PublishReleaseDependencies,
     ): Promise<void> {
-        return new PublishReleaseService(dependencies).run(context);
+        const service = new PublishReleaseService(dependencies);
+        if (!service.optionValues.help) await service.run(context);
     }
 
     private async run(context: PublishReleaseContext): Promise<void> {
@@ -100,14 +104,13 @@ export class PublishReleaseService extends AbstractRepoService<PublishReleaseOpt
         });
 
         if (response?.status !== 200) {
-            console.error(response);
-            throw 'Unable to get response for latest release';
+            throw new Error(`Unable to get latest release (HTTP ${response?.status})`);
         }
 
         let tagName = response.data.tag_name;
-        if (!tagName) throw 'Unable to get tag name for latest release';
+        if (!tagName) throw new Error('Unable to get tag name for latest release');
 
-        return await this.getReleaseVersionForTag(tagName);
+        return this.getReleaseVersionForTag(tagName);
     }
 
     /**
@@ -138,9 +141,9 @@ export class PublishReleaseService extends AbstractRepoService<PublishReleaseOpt
      * @param tagName the tag name to parse, expected in the form "yr-x.y.z"
      * @private
      */
-    private async getReleaseVersionForTag(tagName: string): Promise<string> {
+    private getReleaseVersionForTag(tagName: string): string {
         const matches = tagRegex.exec(tagName);
-        if (!matches?.groups) throw `Unable to match tag name to regex: ${tagRegex}`;
+        if (!matches?.groups) throw new Error(`Unable to match tag name to regex: ${tagRegex}`);
 
         return `${matches.groups.major}.${matches.groups.minor}.${matches.groups.patch || '0'}`;
     }
@@ -154,6 +157,6 @@ export class PublishReleaseService extends AbstractRepoService<PublishReleaseOpt
             throw new Error('Missing GitHub token/client. Pass --token when running publish-release.');
         }
 
-        return this.github as any;
+        return this.github;
     }
 }
