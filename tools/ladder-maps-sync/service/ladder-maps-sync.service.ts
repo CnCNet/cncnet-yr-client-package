@@ -266,6 +266,9 @@ export class LadderMapsSyncService {
                 }
             }
 
+            // Keep existing maps when their replacements could not be downloaded.
+            if (result.failedDownloads.length > 0) return result;
+
             // 5. Detect and remove maps that are no longer in the ladder pool
             console.log(`  Checking for removed maps...`);
             for (const localMap of localMaps) {
