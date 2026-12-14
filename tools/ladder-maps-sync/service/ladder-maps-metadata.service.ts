@@ -1,6 +1,7 @@
-import { readFile, writeFile, mkdir } from 'fs/promises';
-import { existsSync } from 'fs';
-import { join, dirname } from 'path';
+import { existsSync } from 'node:fs';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { join, dirname } from 'node:path';
+
 import type { LadderMapsMetadataFile, LadderMapMetadata } from '#/interface/ladder-maps-metadata.interface.ts';
 
 /**

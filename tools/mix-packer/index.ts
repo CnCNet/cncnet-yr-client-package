@@ -1,5 +1,5 @@
-import { parseArgs } from 'util';
-import * as path from 'path';
+import * as path from 'node:path';
+import { parseArgs } from 'node:util';
 
 import ExFS from './ExFS.ts';
 import MIXFile from './MIXFile.ts';

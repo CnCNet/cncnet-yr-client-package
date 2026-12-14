@@ -1,7 +1,6 @@
-import { PublishReleaseOptionValues } from 'cncnet-core/class/publish-release-option-values.class.ts';
-
 import { PublishReleaseService } from './services/publish-release.service.ts';
 import { testPublishRelease } from './test-data/test-publish-release.ts';
+import type { PublishReleaseOptionValues } from 'cncnet-core/class/publish-release-option-values.class.ts';
 
 const mockGitHub = {
     rest: {

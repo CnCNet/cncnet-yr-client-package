@@ -1,5 +1,5 @@
-import * as fsPromises from 'fs/promises';
-import * as path from 'path';
+import * as fsPromises from 'node:fs/promises';
+import * as path from 'node:path';
 
 import { parse as parseIni, stringify as stringifyIni } from 'js-ini';
 import type { IIniObject, IIniObjectSection, IniValue } from 'js-ini';

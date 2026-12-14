@@ -1,14 +1,15 @@
-import { parseArgs } from 'util';
-import * as childProcess from 'child_process';
-import * as fs from 'fs';
-import * as fsPromises from 'fs/promises';
-import * as path from 'path';
+import * as childProcess from 'node:child_process';
+import * as fs from 'node:fs';
+import * as fsPromises from 'node:fs/promises';
+import * as path from 'node:path';
+import { parseArgs } from 'node:util';
 
-import { parse as parseIni, type IIniObjectSection } from 'js-ini';
+import { parse as parseIni } from 'js-ini';
+import type { IIniObjectSection } from 'js-ini';
 import Twig from 'twig';
 
+import type { TemplateModel } from '#/class/template-model.class.ts';
 import { createConstants } from '#/constants.ts';
-import { type TemplateModel } from '#/class/template-model.class.ts';
 
 interface IBuildCommandOptions {
     command: string;

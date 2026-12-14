@@ -1,6 +1,6 @@
-import { Client, type ClientChannel } from 'ssh2';
+import { Client } from 'ssh2';
 
-import { type ISshConfig } from '#/interface/ssh-config.interface.ts';
+import type { ISshConfig } from '#/interface/ssh-config.interface.ts';
 
 export class SshClientService {
     private readonly sshConfig: ISshConfig;

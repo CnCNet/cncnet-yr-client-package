@@ -1,18 +1,19 @@
-import { readdir, readFile, unlink, mkdir } from 'fs/promises';
-import { join, dirname } from 'path';
-import { existsSync } from 'fs';
+import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { readdir, readFile, unlink } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import { parse as parseIni } from 'js-ini';
-import { execSync } from 'child_process';
-import type { LadderMap } from '#/interface/ladder-map.interface.ts';
+
+import type { LadderPoolConfig, LadderMapsConfig } from '#/interface/config.interface.ts';
 import type { LocalMapFile } from '#/interface/local-map-file.interface.ts';
 import type { SyncResult } from '#/interface/sync-result.interface.ts';
-import type { LadderPoolConfig, LadderMapsConfig } from '#/interface/config.interface.ts';
-import { LadderApiService } from './ladder-api.service.ts';
-import { MapDownloadService } from './map-download.service.ts';
-import { MapHashService } from './map-hash.service.ts';
-import { MapExtractionService } from './map-extraction.service.ts';
 import { ConfigService } from './config.service.ts';
+import { LadderApiService } from './ladder-api.service.ts';
 import { LadderMapsMetadataService } from './ladder-maps-metadata.service.ts';
+import { MapDownloadService } from './map-download.service.ts';
+import { MapExtractionService } from './map-extraction.service.ts';
+import { MapHashService } from './map-hash.service.ts';
 
 export class LadderMapsSyncService {
   private readonly ladderApiService: LadderApiService;

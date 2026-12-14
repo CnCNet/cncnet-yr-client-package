@@ -1,6 +1,6 @@
-import { parseArgs } from 'util';
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { parseArgs } from 'node:util';
 
 import { MpMapsFileService } from 'mpmaps-updater/class/mp-maps-file.service.ts';
 interface IMapKeyPairing {

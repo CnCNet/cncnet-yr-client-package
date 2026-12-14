@@ -1,7 +1,7 @@
-import { parseArgs } from 'util';
-import * as childProcess from 'child_process';
-import * as fsPromises from 'fs/promises';
-import * as path from 'path';
+import * as childProcess from 'node:child_process';
+import * as fsPromises from 'node:fs/promises';
+import * as path from 'node:path';
+import { parseArgs } from 'node:util';
 
 import { createConstants } from '#/constants.ts';
 

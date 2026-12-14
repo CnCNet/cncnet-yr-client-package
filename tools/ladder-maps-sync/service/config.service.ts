@@ -1,10 +1,7 @@
-import { readFile } from 'fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
-import type { LadderMapsConfig, LadderPoolConfig } from '#/interface/config.interface.ts';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+import type { LadderMapsConfig, LadderPoolConfig } from '#/interface/config.interface.ts';
 
 export class ConfigService {
   private config: LadderMapsConfig | null = null;
@@ -14,7 +11,7 @@ export class ConfigService {
       return this.config;
     }
 
-    const configPath = join(__dirname, '..', 'config', 'ladder-pools.json');
+    const configPath = join(import.meta.dirname, '..', 'config', 'ladder-pools.json');
     const configContent = await readFile(configPath, 'utf-8');
     this.config = JSON.parse(configContent) as LadderMapsConfig;
 

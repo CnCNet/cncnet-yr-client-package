@@ -1,4 +1,4 @@
-import * as path from 'path';
+import * as path from 'node:path';
 
 export function createConstants(workingDir: string) {
     const packagePath = path.resolve(workingDir);

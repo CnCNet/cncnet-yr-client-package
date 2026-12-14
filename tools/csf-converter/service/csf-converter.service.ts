@@ -1,14 +1,12 @@
-import { spawnSync } from 'child_process';
-import * as fs from 'fs';
-import * as path from 'path';
-import * as url from 'url';
-import { parseArgs } from 'util';
+import { spawnSync } from 'node:child_process';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { parseArgs } from 'node:util';
 
 const CSF_SOURCE_FILE_SUFFIX = '.csf.ini';
 
-const moduleDir = path.dirname(url.fileURLToPath(import.meta.url));
-const repositoryRoot = path.resolve(moduleDir, '../../..');
-const defaultToolPath = path.resolve(moduleDir, '../Ra2CsfFileCLI/Ra2CsfFileCLI.dll');
+const repositoryRoot = path.resolve(import.meta.dirname, '../../..');
+const defaultToolPath = path.resolve(import.meta.dirname, '../Ra2CsfFileCLI/Ra2CsfFileCLI.dll');
 const defaultSearchDirs = [
     path.join(repositoryRoot, 'game-assets'),
     path.join(repositoryRoot, 'package', 'Resources', 'Translations'),

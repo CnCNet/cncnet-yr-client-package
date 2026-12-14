@@ -1,14 +1,14 @@
-import { parseArgs } from 'util';
-import * as fsPromises from 'fs/promises';
+import * as fsPromises from 'node:fs/promises';
+import { parseArgs } from 'node:util';
 
 import { parse as parseIni, stringify } from 'js-ini';
 import type { IIniObject, IIniObjectSection } from 'js-ini';
 
-import { createConstants } from '#/constants.ts';
-import { IniFile } from '#/class/ini-file.class.ts';
-import { MapLoaderService } from './map-loader.service.ts';
+import type { IniFile } from '#/class/ini-file.class.ts';
 import { MpMapsFileService } from '#/class/mp-maps-file.service.ts';
-import { type ISortedMapSection } from '#/interface/sorted-map-section.interface.ts';
+import { createConstants } from '#/constants.ts';
+import type { ISortedMapSection } from '#/interface/sorted-map-section.interface.ts';
+import { MapLoaderService } from './map-loader.service.ts';
 
 function isIniSection(value: unknown): value is IIniObjectSection {
     return typeof value === 'object' && value !== null && !Array.isArray(value);

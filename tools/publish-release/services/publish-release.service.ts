@@ -1,7 +1,7 @@
 import { context as githubContext } from '@actions/github';
 
-import { type IIrcServerConfig } from 'cncnet-core/interface/irc-server-config.interface.ts';
 import { PublishReleaseOptionValues } from 'cncnet-core/class/publish-release-option-values.class.ts';
+import type { IIrcServerConfig } from 'cncnet-core/interface/irc-server-config.interface.ts';
 import { AbstractRepoService } from 'cncnet-core/service/abstract-repo.service.ts';
 import { IrcClientService } from 'cncnet-core/service/irc-client.service.ts';
 import { SshClientService } from 'cncnet-core/service/ssh-client.service.ts';

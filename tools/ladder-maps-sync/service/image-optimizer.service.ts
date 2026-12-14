@@ -1,5 +1,6 @@
+import { rename, stat, unlink } from 'node:fs/promises';
+
 import sharp from 'sharp';
-import { stat } from 'fs/promises';
 
 export interface ImageOptimizationOptions {
   enabled: boolean;
@@ -67,15 +68,13 @@ export class ImageOptimizerService {
 
       // Only replace if we actually reduced the size
       if (newFileSizeKB < fileSizeKB) {
-        const fs = await import('fs/promises');
-        await fs.rename(imagePath + '.tmp', imagePath);
+        await rename(imagePath + '.tmp', imagePath);
         console.log(
           `    [INFO] Optimized: ${fileSizeKB.toFixed(1)}KB → ${newFileSizeKB.toFixed(1)}KB (saved ${savings.toFixed(1)}KB, ${savingsPercent.toFixed(1)}%)`
         );
       } else {
         // Keep original if optimization didn't help
-        const fs = await import('fs/promises');
-        await fs.unlink(imagePath + '.tmp');
+        await unlink(imagePath + '.tmp');
         console.log(`    [INFO] Kept original (optimization didn't reduce size)`);
       }
     } catch (error) {
@@ -85,8 +84,7 @@ export class ImageOptimizerService {
       );
       // Clean up temp file if it exists
       try {
-        const fs = await import('fs/promises');
-        await fs.unlink(imagePath + '.tmp');
+        await unlink(imagePath + '.tmp');
       } catch {
         // Ignore cleanup errors
       }

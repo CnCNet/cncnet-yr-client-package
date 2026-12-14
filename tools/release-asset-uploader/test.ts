@@ -2,14 +2,13 @@
  * This is a simple script to test the action.
  */
 
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
-
-import { ReleaseAssetUploaderOptionValues } from 'cncnet-core/class/release-asset-uploader-option-values.class.ts';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
 
 import { ReleaseAssetUploaderService } from './service/release-asset-uploader.service.ts';
 import { testPackageContext } from './test-data/test-package.ts';
+import type { ReleaseAssetUploaderOptionValues } from 'cncnet-core/class/release-asset-uploader-option-values.class.ts';
 
 const mockGitHub = {
     rest: {

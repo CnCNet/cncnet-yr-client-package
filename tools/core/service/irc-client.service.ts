@@ -1,6 +1,7 @@
-import { Client, type IMessage } from 'irc';
+import { Client } from 'irc';
+import type { IMessage } from 'irc';
 
-import { type IIrcServerConfig } from '#/interface/irc-server-config.interface.ts';
+import type { IIrcServerConfig } from '#/interface/irc-server-config.interface.ts';
 
 const timeout = 60000; // 1 minute
 /**

@@ -1,11 +1,14 @@
+import { readFile, copyFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import AdmZip from 'adm-zip';
-import { readFile, copyFile, mkdir } from 'fs/promises';
-import { join } from 'path';
 import { parse as parseIni } from 'js-ini';
+
 import type { LadderPoolConfig } from '#/interface/config.interface.ts';
+import { ImageOptimizerService } from './image-optimizer.service.ts';
+import type { ImageOptimizationOptions } from './image-optimizer.service.ts';
 import type { MapDownloadService } from './map-download.service.ts';
 import type { MapHashService } from './map-hash.service.ts';
-import { ImageOptimizerService, type ImageOptimizationOptions } from './image-optimizer.service.ts';
 
 export class MapExtractionService {
   private readonly imageOptimizer: ImageOptimizerService;

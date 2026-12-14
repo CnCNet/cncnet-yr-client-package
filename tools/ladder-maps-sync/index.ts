@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { parseArgs } from 'node:util';
+
 import { LadderMapsSyncService } from './service/ladder-maps-sync.service.ts';
 
 const { values: options } = parseArgs({
