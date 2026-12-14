@@ -8,7 +8,8 @@
   },
   "main": "./index.ts",
   "scripts": {
-    "start": "node index.ts"
+    "start": "node index.ts",
+    "test": "node test.ts"
   },
   "dependencies": {
     "js-ini": "^1.6.0",

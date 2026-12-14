@@ -86,6 +86,14 @@ export class LadderMapsSyncService {
             console.log('  [DRY RUN] Would run: npm run mpmaps-updater');
         }
 
+        const failures = [...results].flatMap(([name, result]) => [
+            ...result.errors.map((error) => new Error(`${name}: ${error.message}`, { cause: error })),
+            ...result.failedDownloads.map((failure) => new Error(`${name}: ${failure.mapName}: ${failure.error}`)),
+        ]);
+        if (failures.length) {
+            throw new AggregateError(failures, `Ladder sync failed with ${failures.length} error(s).`);
+        }
+
         console.log('\n=== Sync Complete ===\n');
 
         return results;
@@ -217,13 +225,11 @@ export class LadderMapsSyncService {
 
                         result.updatedMaps++;
                     } catch (error) {
-                        if (!this.dryRun) {
-                            result.failedDownloads.push({
-                                hash: ladderMap.hash,
-                                mapName: ladderMap.map.name,
-                                error: error instanceof Error ? error.message : String(error),
-                            });
-                        }
+                        result.failedDownloads.push({
+                            hash: ladderMap.hash,
+                            mapName: ladderMap.map.name,
+                            error: error instanceof Error ? error.message : String(error),
+                        });
                     }
                 } else {
                     // Map doesn't exist - download it
@@ -251,13 +257,11 @@ export class LadderMapsSyncService {
 
                         result.downloadedMaps++;
                     } catch (error) {
-                        if (!this.dryRun) {
-                            result.failedDownloads.push({
-                                hash: ladderMap.hash,
-                                mapName: ladderMap.map.name,
-                                error: error instanceof Error ? error.message : String(error),
-                            });
-                        }
+                        result.failedDownloads.push({
+                            hash: ladderMap.hash,
+                            mapName: ladderMap.map.name,
+                            error: error instanceof Error ? error.message : String(error),
+                        });
                     }
                 }
             }
@@ -296,8 +300,7 @@ export class LadderMapsSyncService {
                 }
             }
         } catch (error) {
-            result.errors.push(error as Error);
-            console.error(`  [ERROR] Sync failed:`, error instanceof Error ? error.message : String(error));
+            result.errors.push(error instanceof Error ? error : new Error(String(error)));
         }
 
         return result;
@@ -412,11 +415,7 @@ export class LadderMapsSyncService {
 
             console.log(`  MPMaps.ini updated successfully`);
         } catch (error) {
-            console.error(
-                `  [ERROR] Failed to run MPMaps updater:`,
-                error instanceof Error ? error.message : String(error),
-            );
-            throw error;
+            throw new Error('Failed to run MPMaps updater', { cause: error });
         }
     }
 
