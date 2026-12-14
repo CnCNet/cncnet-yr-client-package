@@ -37,7 +37,7 @@ type PublishReleaseDependencies = {
 };
 
 export class PublishReleaseService extends AbstractRepoService<PublishReleaseOptionValues> {
-    private readonly github?: PublishReleaseGitHub;
+    private readonly github: PublishReleaseGitHub | undefined;
 
     private options: PublishReleaseOptionValues;
     private createSshClient: (options: PublishReleaseOptionValues) => SshClientLike;

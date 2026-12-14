@@ -77,7 +77,7 @@ export class LadderMapsMetadataService {
             gameMode,
             ladder,
             downloadedAt: new Date().toISOString(),
-            originalName,
+            ...(originalName !== undefined && { originalName }),
         };
     }
 

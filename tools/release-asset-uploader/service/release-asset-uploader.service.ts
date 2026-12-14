@@ -33,7 +33,7 @@ type ReleaseAssetUploaderDependencies = {
 };
 
 export class ReleaseAssetUploaderService extends AbstractRepoService<ReleaseAssetUploaderOptionValues> {
-    private readonly github?: ReleaseAssetUploaderGitHub;
+    private readonly github: ReleaseAssetUploaderGitHub | undefined;
 
     public constructor(dependencies: ReleaseAssetUploaderDependencies = {}) {
         super();
