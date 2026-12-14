@@ -9,7 +9,7 @@
     "test": "node test.ts"
   },
   "dependencies": {
-    "@actions/github": "^9.1.0",
+    "@actions/github": "^9.1.1",
     "cncnet-core": "1.0.0"
   }
 }
