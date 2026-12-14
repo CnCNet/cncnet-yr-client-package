@@ -30,9 +30,8 @@ export default class MIXFile {
         const bodySize = filesArray.reduce((sum, filePath) => sum + ExFS.GetFileSize(filePath), 0);
         this.body = new ExBuffer(bodySize);
 
-        for (let i = 0; i < filesArray.length; i++) {
-            this.addFile(filesArray[i]);
-            // console.log(i + 1, " of ", filesArray.length, "\r");
+        for (const filePath of filesArray) {
+            this.addFile(filePath);
         }
     }
 

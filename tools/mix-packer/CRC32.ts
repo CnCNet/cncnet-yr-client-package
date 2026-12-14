@@ -34,7 +34,8 @@ export default function CRC32(str: string): number {
     let crc = 0xffffffff;
 
     for (let i = 0; i < str.length; i++) {
-        crc = (crc >>> 8) ^ CRC32_table[str.charCodeAt(i) ^ (crc & 0x000000ff)];
+        const index = str.charCodeAt(i) ^ (crc & 0x000000ff);
+        crc = (crc >>> 8) ^ (CRC32_table[index] ?? 0);
     }
     crc = ~crc;
     // int to uint

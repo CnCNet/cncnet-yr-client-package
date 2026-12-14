@@ -85,19 +85,11 @@ export class MapNameCaseFixService {
 
     private getInvalidMapPairing(mapKey: string): IMapKeyPairing | null {
         const mapFilePreviewImg = this.getMapKeyImagePath(mapKey);
-        const fileLowerIndex = this.mapDirectoryFilesLower.indexOf(mapFilePreviewImg.toLowerCase());
+        if (this.mapDirectoryFiles.includes(mapFilePreviewImg)) return null;
 
-        if (
-            this.mapDirectoryFiles.indexOf(mapFilePreviewImg) === -1 &&
-            this.mapDirectoryFilesLower.indexOf(mapFilePreviewImg.toLowerCase()) !== -1
-        ) {
-            return {
-                mapKey,
-                imageName: this.mapDirectoryFiles[fileLowerIndex],
-            };
-        }
-
-        return null;
+        const index = this.mapDirectoryFilesLower.indexOf(mapFilePreviewImg.toLowerCase());
+        const imageName = this.mapDirectoryFiles[index];
+        return imageName === undefined ? null : { mapKey, imageName };
     }
 
     private getMapKeyImagePath(mapKey: string): string {

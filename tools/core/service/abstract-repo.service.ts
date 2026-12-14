@@ -23,11 +23,6 @@ export abstract class AbstractRepoService<T extends AbstractOptionValues> {
     }
 
     protected getTagName(ref: string): string | null {
-        const match = ref.match(TAG_REGEX);
-        if (!match || match?.length < 2) {
-            return null;
-        }
-
-        return match[1];
+        return ref.match(TAG_REGEX)?.[1] ?? null;
     }
 }

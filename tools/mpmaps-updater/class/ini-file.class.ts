@@ -82,21 +82,21 @@ export class IniFile {
     /**
      * Get the object at the [MultiMaps] section.
      */
-    public getMultiMapsSection(): IniValue {
+    public getMultiMapsSection(): IniValue | undefined {
         return this.getSection('MultiMaps');
     }
 
     /**
      * Gets the [Basic] section of the file. This is most commonly used for .map files.
      */
-    public getBasicSection(): IniValue {
+    public getBasicSection(): IniValue | undefined {
         return this.getSection('Basic');
     }
 
     /**
      * Gets the [Header] section of the file. This is most commonly used for .map files.
      */
-    public getHeaderSection(): IniValue {
+    public getHeaderSection(): IniValue | undefined {
         return this.getSection('Header');
     }
 
@@ -104,14 +104,14 @@ export class IniFile {
      * Get any data section by name
      * @param sectionName the name of the section to retrieve
      */
-    public getSection(sectionName: string): IniValue {
+    public getSection(sectionName: string): IniValue | undefined {
         return this.data[sectionName];
     }
 
     /**
      * Gets the [Waypoints] section of the file. This is most commonly used for .map files.
      */
-    public getWaypointsSection(): IniValue {
+    public getWaypointsSection(): IniValue | undefined {
         return this.getSection('Waypoints');
     }
 
@@ -127,7 +127,7 @@ export class IniFile {
     /**
      * Gets the [Map] section of the file. This is most commonly used for .map files.
      */
-    public getMapSection(): IniValue {
+    public getMapSection(): IniValue | undefined {
         return this.getSection('Map');
     }
 

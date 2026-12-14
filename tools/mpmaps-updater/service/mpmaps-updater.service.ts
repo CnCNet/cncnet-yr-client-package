@@ -220,15 +220,7 @@ export class MpMapsUpdaterService {
         // Detect and append additional GameModes based on filename patterns
         await this.detectLadderGameModes(mapIniFile, newSection);
 
-        // sort properties alphabetically;
-        return Object.keys(newSection)
-            .sort((a, b) => {
-                return a > b ? 1 : -1;
-            })
-            .reduce<IIniObjectSection>((obj, key) => {
-                obj[key] = newSection[key];
-                return obj;
-            }, {});
+        return Object.fromEntries(Object.entries(newSection).sort(([a], [b]) => (a > b ? 1 : -1)));
     }
 
     private getRequiredSectionValue(mapIniFile: IniFile, section: IIniObjectSection, key: string): string {
@@ -245,10 +237,7 @@ export class MpMapsUpdaterService {
     private normalizeGameModes(section: IIniObjectSection): void {
         const gameModesValue = section['GameModes'];
         const gameModes = typeof gameModesValue === 'string' ? gameModesValue.split(',') : [];
-        for (let i = 0; i < gameModes.length; i++) {
-            gameModes[i] = this.normalizeGameMode(gameModes[i]);
-        }
-        section['GameModes'] = gameModes.join(',');
+        section['GameModes'] = gameModes.map((mode) => this.normalizeGameMode(mode)).join(',');
     }
 
     private getOptionalIniSection(value: unknown): IIniObjectSection {

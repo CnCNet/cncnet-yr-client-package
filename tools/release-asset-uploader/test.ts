@@ -22,9 +22,9 @@ test('uploads the original binary data to the release matching the tag', async (
     });
 
     assert.equal(getReleaseByTag.mock.callCount(), 1);
-    assert.deepEqual(getReleaseByTag.mock.calls[0].arguments, [{ ...testPackageContext.repo, tag: 'yr-8.28' }]);
+    assert.deepEqual(getReleaseByTag.mock.calls[0]?.arguments, [{ ...testPackageContext.repo, tag: 'yr-8.28' }]);
     assert.equal(uploadReleaseAsset.mock.callCount(), 1);
-    assert.deepEqual(uploadReleaseAsset.mock.calls[0].arguments, [
+    assert.deepEqual(uploadReleaseAsset.mock.calls[0]?.arguments, [
         { ...testPackageContext.repo, release_id: 123, name: 'release.bin', data },
     ]);
 });
@@ -44,7 +44,7 @@ test('skips GitHub requests for a branch ref', async (t) => {
 for (const [lookup, upload] of [
     [404, 201],
     [200, 500],
-]) {
+] as const) {
     test(`rejects failed GitHub responses (lookup ${lookup}, upload ${upload})`, async (t) => {
         const getReleaseByTag = async () => ({ status: lookup, data: { id: 123 } });
         const uploadReleaseAsset = t.mock.fn(async () => ({ status: upload }));

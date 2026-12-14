@@ -24,7 +24,7 @@ const testOptionValues = {
 for (const [tag, version] of [
     ['yr-8.28', '8.28.0'],
     ['yr-8.28.1', '8.28.1'],
-]) {
+] as const) {
     test(`publishes ${tag} before announcing ${version} on IRC`, async () => {
         const events: string[] = [];
         await PublishReleaseService.run(testPublishRelease, {
