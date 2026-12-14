@@ -110,7 +110,7 @@ export class PublishReleaseService extends AbstractRepoService<PublishReleaseOpt
         let tagName = response.data.tag_name;
         if (!tagName) throw 'Unable to get tag name for latest release';
 
-        return await this.getReleaseVersionForTag(tagName);
+        return this.getReleaseVersionForTag(tagName);
     }
 
     /**
@@ -141,7 +141,7 @@ export class PublishReleaseService extends AbstractRepoService<PublishReleaseOpt
      * @param tagName the tag name to parse, expected in the form "yr-x.y.z"
      * @private
      */
-    private async getReleaseVersionForTag(tagName: string): Promise<string> {
+    private getReleaseVersionForTag(tagName: string): string {
         const matches = tagRegex.exec(tagName);
         if (!matches?.groups) throw `Unable to match tag name to regex: ${tagRegex}`;
 

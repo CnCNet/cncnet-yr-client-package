@@ -55,8 +55,8 @@ export class VersionWriterService {
         await fsPromises.access(this.constants.paths.versionConfigPath);
     }
 
-    private async prepareRunnerBinary(): Promise<void> {
-        await fsPromises.copyFile(this.constants.paths.versionWriterBinary, this.constants.paths.runnerBinary);
+    private prepareRunnerBinary(): Promise<void> {
+        return fsPromises.copyFile(this.constants.paths.versionWriterBinary, this.constants.paths.runnerBinary);
     }
 
     private async getCommandOptions(): Promise<ICommandOptions> {
@@ -107,8 +107,8 @@ export class VersionWriterService {
         );
     }
 
-    private async isCommandAvailable(command: string, args: string[]): Promise<boolean> {
-        return await new Promise((resolvePromise) => {
+    private isCommandAvailable(command: string, args: string[]): Promise<boolean> {
+        return new Promise<boolean>((resolvePromise) => {
             const child = childProcess.spawn(command, args, {
                 stdio: 'ignore',
             });
@@ -128,8 +128,8 @@ export class VersionWriterService {
         });
     }
 
-    private async runCommand(options: ICommandOptions): Promise<void> {
-        await new Promise<void>((resolvePromise, reject) => {
+    private runCommand(options: ICommandOptions): Promise<void> {
+        return new Promise<void>((resolvePromise, reject) => {
             const versionWriter = childProcess.spawn(options.command, options.args, {
                 cwd: this.constants.paths.workingDir,
                 env: options.env,
@@ -162,13 +162,13 @@ export class VersionWriterService {
         return `Z:${filePath.replace(/\//g, '\\')}`;
     }
 
-    private async deleteRunnerBinary(): Promise<void> {
+    private deleteRunnerBinary(): Promise<void> {
         return fsPromises.rm(this.constants.paths.runnerBinary, {
             force: true,
         });
     }
 
-    private async deleteVersionWriterCopiedFiles(): Promise<void> {
+    private deleteVersionWriterCopiedFiles(): Promise<void> {
         return fsPromises.rm(path.resolve(this.constants.paths.workingDir, 'VersionWriter-CopiedFiles'), {
             force: true,
             recursive: true,

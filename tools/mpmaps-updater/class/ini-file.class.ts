@@ -27,7 +27,7 @@ export class IniFile {
     /**
      * Convert this file into a string that can be written to a file.
      */
-    public async stringify(): Promise<string> {
+    public stringify(): string {
         return stringifyIni(this.data, {
             skipUndefined: true, // don't write keys that have no values
         });
@@ -37,7 +37,7 @@ export class IniFile {
      * Write this file to disk.
      */
     public async writeAsync(): Promise<void> {
-        await fsPromises.writeFile(this.filePath, (await this.stringify()).trim());
+        await fsPromises.writeFile(this.filePath, this.stringify().trim());
     }
 
     /**

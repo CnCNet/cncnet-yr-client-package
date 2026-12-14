@@ -80,7 +80,7 @@ export class LadderMapsSyncService {
         // Run MPMaps updater once after all ladders are synced
         if (!this.dryRun) {
             console.log('\n--- Running MPMaps updater ---');
-            await this.runMpMapsUpdater();
+            this.runMpMapsUpdater();
         } else {
             console.log('\n--- MPMaps updater ---');
             console.log('  [DRY RUN] Would run: npm run mpmaps-updater');
@@ -400,7 +400,7 @@ export class LadderMapsSyncService {
         }
     }
 
-    private async runMpMapsUpdater(): Promise<void> {
+    private runMpMapsUpdater(): void {
         try {
             console.log(`  Running npm run mpmaps-updater from tools directory...`);
 

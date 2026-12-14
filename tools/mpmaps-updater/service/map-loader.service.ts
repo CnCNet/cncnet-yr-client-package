@@ -12,9 +12,9 @@ export class MapLoaderService {
         this.mapsPath = mapsPath;
     }
 
-    public async getMapIniFilesAsync(): Promise<IniFile[]> {
+    public getMapIniFilesAsync(): Promise<IniFile[]> {
         console.log('Reading all .map files');
-        return await this.getMapFilesFromDirAsync(this.mapsPath);
+        return this.getMapFilesFromDirAsync(this.mapsPath);
     }
 
     private async getMapFilesFromDirAsync(dir: string): Promise<IniFile[]> {
@@ -39,7 +39,7 @@ export class MapLoaderService {
     private async addMapFileAsync(mapIniFiles: IniFile[], filePath: string): Promise<void> {
         try {
             const mapIniFile = await IniFile.createAsync(filePath, this.packagePath);
-            await this.cleanUpMapIniFileAsync(mapIniFile);
+            this.cleanUpMapIniFile(mapIniFile);
             mapIniFiles.push(mapIniFile);
         } catch (e) {
             console.error(`Unable to parse map: ${filePath}`);
@@ -47,7 +47,7 @@ export class MapLoaderService {
         }
     }
 
-    private async cleanUpMapIniFileAsync(mapIniFile: IniFile): Promise<void> {
+    private cleanUpMapIniFile(mapIniFile: IniFile): void {
         // no-op, for now
     }
 

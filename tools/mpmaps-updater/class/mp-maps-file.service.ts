@@ -11,9 +11,9 @@ export class MpMapsFileService {
         this.mpMapsIniPath = mpMapsIniPath;
     }
 
-    public async getMpMapsIniFileAsync(): Promise<IniFile> {
+    public getMpMapsIniFileAsync(): Promise<IniFile> {
         console.log(`Reading MPMaps.ini file from ${this.mpMapsIniPath}`);
-        return await IniFile.createAsync(this.mpMapsIniPath, this.packagePath);
+        return IniFile.createAsync(this.mpMapsIniPath, this.packagePath);
     }
 
     public async getMapKeysAsync(mpMapsIniFile?: IniFile): Promise<string[]> {

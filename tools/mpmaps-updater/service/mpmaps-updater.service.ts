@@ -73,14 +73,10 @@ export class MpMapsUpdaterService {
         const addedMapFiles: IniFile[] = await this.addNewMapIniFiles(mpMapsIniFile, mapIniFiles);
         await this.updateExistingMapSections(mpMapsIniFile, mapIniFiles);
         const removedMapKeys: string[] = await this.removeMissingMaps(mpMapsIniFile, mapIniFiles);
-        await this.updateMultiMaps(mpMapsIniFile, addedMapFiles, removedMapKeys);
+        this.updateMultiMaps(mpMapsIniFile, addedMapFiles, removedMapKeys);
     }
 
-    private async updateMultiMaps(
-        mpMapsIniFile: IniFile,
-        addedMapIniFiles: IniFile[],
-        removedMapKeys: string[],
-    ): Promise<void> {
+    private updateMultiMaps(mpMapsIniFile: IniFile, addedMapIniFiles: IniFile[], removedMapKeys: string[]): void {
         const addedMapKeys = addedMapIniFiles.map((m) => m.getMpMapsKey());
         const allMapKeys = mpMapsIniFile
             // get all existing map keys from [MultiMaps]
@@ -130,7 +126,7 @@ export class MpMapsUpdaterService {
         mpMapsIniFile.setMultiMapsSection(multiMapsSection);
     }
 
-    private async getNewMapSection(mapIniFile: IniFile): Promise<IIniObjectSection> {
+    private getNewMapSection(mapIniFile: IniFile): Promise<IIniObjectSection> {
         const newSection: IIniObjectSection = Object.assign(
             {},
             this.getOptionalIniSection(mapIniFile.getMapSection()),
@@ -152,7 +148,7 @@ export class MpMapsUpdaterService {
             }
         }
 
-        return await this.normalizeSection(mapIniFile, newSection);
+        return this.normalizeSection(mapIniFile, newSection);
     }
 
     /**
@@ -219,7 +215,7 @@ export class MpMapsUpdaterService {
             }
         }
 
-        await this.normalizeGameModes(newSection);
+        this.normalizeGameModes(newSection);
 
         // Detect and append additional GameModes based on filename patterns
         await this.detectLadderGameModes(mapIniFile, newSection);
@@ -246,11 +242,11 @@ export class MpMapsUpdaterService {
         );
     }
 
-    private async normalizeGameModes(section: IIniObjectSection): Promise<void> {
+    private normalizeGameModes(section: IIniObjectSection): void {
         const gameModesValue = section['GameModes'];
         const gameModes = typeof gameModesValue === 'string' ? gameModesValue.split(',') : [];
         for (let i = 0; i < gameModes.length; i++) {
-            gameModes[i] = await this.normalizeGameMode(gameModes[i]);
+            gameModes[i] = this.normalizeGameMode(gameModes[i]);
         }
         section['GameModes'] = gameModes.join(',');
     }
@@ -259,7 +255,7 @@ export class MpMapsUpdaterService {
         return isIniSection(value) ? value : {};
     }
 
-    private async normalizeGameMode(gameMode: string): Promise<string> {
+    private normalizeGameMode(gameMode: string): string {
         return gameMode
             .split(/\s+/)
             .map((a) => `${a.slice(0, 1).toUpperCase()}${a.slice(1)}`)
@@ -500,7 +496,7 @@ export class MpMapsUpdaterService {
         }
 
         console.log(`${missingMapKeys.length} map(s) being removed`);
-        await this.removeMissingMapKeys(mpMapsIniFile, mpMapKeys, missingMapKeys);
+        this.removeMissingMapKeys(mpMapsIniFile, mpMapKeys, missingMapKeys);
         await this.addRemovedMapsToUpdateExec(missingMapKeys);
 
         return missingMapKeys;
@@ -513,11 +509,7 @@ export class MpMapsUpdaterService {
      * @param missingMapKeys the maps that should be removed from the MPMaps.ini file
      * @private
      */
-    private async removeMissingMapKeys(
-        mpMapsIniFile: IniFile,
-        currentMapKeys: string[],
-        missingMapKeys: string[],
-    ): Promise<void> {
+    private removeMissingMapKeys(mpMapsIniFile: IniFile, currentMapKeys: string[], missingMapKeys: string[]): void {
         for (let missingMapKey of missingMapKeys) {
             currentMapKeys.splice(currentMapKeys.indexOf(missingMapKey), 1);
             console.log(`Clearing map key from MPMaps.ini: '${missingMapKey}'`);

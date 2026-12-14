@@ -228,8 +228,8 @@ export class BuildInstallerService {
         };
     }
 
-    private async isCommandAvailable(command: string, args: string[]): Promise<boolean> {
-        return await new Promise((resolvePromise) => {
+    private isCommandAvailable(command: string, args: string[]): Promise<boolean> {
+        return new Promise<boolean>((resolvePromise) => {
             const child = childProcess.spawn(command, args, {
                 stdio: 'ignore',
             });
@@ -249,9 +249,9 @@ export class BuildInstallerService {
         });
     }
 
-    private async buildInstaller(commandOptions: IBuildCommandOptions): Promise<void> {
+    private buildInstaller(commandOptions: IBuildCommandOptions): Promise<void> {
         console.log(`Building installer from script '${this.constants.paths.installerScript}'`);
-        await new Promise<void>((resolvePromise, reject) => {
+        return new Promise<void>((resolvePromise, reject) => {
             const inno = childProcess.spawn(commandOptions.command, commandOptions.args, {
                 cwd: this.constants.paths.innoBinPath,
                 env: commandOptions.env,
