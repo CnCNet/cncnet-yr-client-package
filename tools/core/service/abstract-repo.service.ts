@@ -5,14 +5,14 @@ import type { AbstractOptionValues } from '#/class/abstract-option-values.class.
 const TAG_REGEX: RegExp = /^refs\/tags\/(yr-\d+.\d+(?:\.\d+){0,1})$/;
 
 export abstract class AbstractRepoService<T extends AbstractOptionValues> {
-    protected github?: ReturnType<typeof getOctokit>;
+    protected readonly octokit?: ReturnType<typeof getOctokit>;
 
     protected optionValues: T;
 
     public constructor() {
         this.optionValues = this.getOptionValues();
         if (this.optionValues.token) {
-            this.github = getOctokit(this.optionValues.token);
+            this.octokit = getOctokit(this.optionValues.token);
         }
     }
 

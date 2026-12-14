@@ -13,7 +13,10 @@ type PublishReleaseContext = Pick<typeof githubContext, 'repo'>;
 type PublishReleaseGitHub = {
     rest: {
         repos: {
-            getLatestRelease(args: { owner: string; repo: string }): Promise<any>;
+            getLatestRelease(args: {
+                owner: string;
+                repo: string;
+            }): Promise<{ status: number; data: { tag_name: string } }>;
         };
     };
 };
@@ -34,6 +37,8 @@ type PublishReleaseDependencies = {
 };
 
 export class PublishReleaseService extends AbstractRepoService<PublishReleaseOptionValues> {
+    private readonly github?: PublishReleaseGitHub;
+
     private options: PublishReleaseOptionValues;
     private createSshClient: (options: PublishReleaseOptionValues) => SshClientLike;
     private createIrcClient: (options: PublishReleaseOptionValues, releaseVersion: string) => IrcClientLike;
@@ -42,9 +47,7 @@ export class PublishReleaseService extends AbstractRepoService<PublishReleaseOpt
         super();
 
         this.options = dependencies.optionValues || this.optionValues;
-        if (dependencies.github) {
-            this.github = dependencies.github as any;
-        }
+        this.github = dependencies.github ?? this.octokit;
         this.createSshClient =
             dependencies.createSshClient ||
             ((options) =>
@@ -154,6 +157,6 @@ export class PublishReleaseService extends AbstractRepoService<PublishReleaseOpt
             throw new Error('Missing GitHub token/client. Pass --token when running publish-release.');
         }
 
-        return this.github as any;
+        return this.github;
     }
 }

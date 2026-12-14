@@ -13,7 +13,7 @@ import type { ReleaseAssetUploaderOptionValues } from 'cncnet-core/class/release
 const mockGitHub = {
     rest: {
         repos: {
-            async getReleaseByTag({ owner, repo, tag }: { owner: string; repo: string; tag: string }): Promise<any> {
+            async getReleaseByTag({ owner, repo, tag }: { owner: string; repo: string; tag: string }) {
                 console.log(`Mock getReleaseByTag for ${owner}/${repo}@${tag}`);
                 return {
                     status: 200,
@@ -34,7 +34,7 @@ const mockGitHub = {
                 release_id: number;
                 name: string;
                 data: Buffer;
-            }): Promise<any> {
+            }) {
                 console.log(`Mock uploadReleaseAsset for ${owner}/${repo} release ${release_id} as ${name}`);
                 if (!Buffer.isBuffer(data) || !data.length) {
                     throw new Error('Expected uploaded asset data to be a non-empty Buffer.');
@@ -55,9 +55,10 @@ async function run(): Promise<void> {
     fs.writeFileSync(assetPath, 'test release asset uploader payload');
 
     const testOptionValues = {
+        token: '',
         assetName: 'test-asset.txt',
         assetPath,
-    } as ReleaseAssetUploaderOptionValues;
+    } satisfies ReleaseAssetUploaderOptionValues;
 
     try {
         await ReleaseAssetUploaderService.run(testPackageContext, {

@@ -5,7 +5,7 @@ import type { PublishReleaseOptionValues } from 'cncnet-core/class/publish-relea
 const mockGitHub = {
     rest: {
         repos: {
-            async getLatestRelease({ owner, repo }: { owner: string; repo: string }): Promise<any> {
+            async getLatestRelease({ owner, repo }: { owner: string; repo: string }) {
                 console.log(`Mock getLatestRelease for ${owner}/${repo}`);
                 return {
                     status: 200,
@@ -19,6 +19,7 @@ const mockGitHub = {
 };
 
 const testOptionValues = {
+    token: '',
     sshHost: 'localhost',
     sshPort: 22,
     sshUsername: 'test-user',
@@ -31,7 +32,7 @@ const testOptionValues = {
     ircUserName: 'cncnet-user',
     ircPassword: 'secret',
     ircRealName: 'CnCNet Test',
-} as PublishReleaseOptionValues;
+} satisfies PublishReleaseOptionValues;
 
 PublishReleaseService.run(testPublishRelease, {
     github: mockGitHub,
