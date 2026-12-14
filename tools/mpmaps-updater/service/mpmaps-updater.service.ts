@@ -10,6 +10,8 @@ import { createConstants } from '#/constants.ts';
 import type { ISortedMapSection } from '#/interface/sorted-map-section.interface.ts';
 import { MapLoaderService } from './map-loader.service.ts';
 
+type LadderMapsMetadata = { maps: Record<string, { gameMode: string }> };
+
 function isIniSection(value: unknown): value is IIniObjectSection {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -19,7 +21,7 @@ export class MpMapsUpdaterService {
 
     private mpMapsIniFileService: MpMapsFileService;
     private mapLoaderService: MapLoaderService;
-    private ladderMapsMetadataCache: any | null = null;
+    private ladderMapsMetadataCache: LadderMapsMetadata | null = null;
 
     constructor(workingDir: string) {
         this.constants = createConstants(workingDir);
@@ -326,7 +328,7 @@ export class MpMapsUpdaterService {
      * Load ladder maps metadata file (if exists)
      * Uses caching to avoid repeated file I/O
      */
-    private async loadLadderMapsMetadata(): Promise<any> {
+    private async loadLadderMapsMetadata(): Promise<LadderMapsMetadata | null> {
         // Return cached metadata if already loaded
         if (this.ladderMapsMetadataCache !== null) {
             return this.ladderMapsMetadataCache;

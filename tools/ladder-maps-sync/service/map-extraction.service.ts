@@ -3,12 +3,17 @@ import { join } from 'node:path';
 
 import AdmZip from 'adm-zip';
 import { parse as parseIni } from 'js-ini';
+import type { IIniObject, IIniObjectSection, IniValue } from 'js-ini';
 
 import type { LadderPoolConfig } from '#/interface/config.interface.ts';
 import { ImageOptimizerService } from './image-optimizer.service.ts';
 import type { ImageOptimizationOptions } from './image-optimizer.service.ts';
 import type { MapDownloadService } from './map-download.service.ts';
 import type { MapHashService } from './map-hash.service.ts';
+
+function isIniSection(value: IniValue | undefined): value is IIniObjectSection {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
 export class MapExtractionService {
   private readonly imageOptimizer: ImageOptimizerService;
@@ -130,7 +135,7 @@ export class MapExtractionService {
 
     // 6. Extract and sanitize map name
     const basic = mapIni.Basic;
-    const name = typeof basic === 'object' && 'Name' in basic ? basic.Name : undefined;
+    const name = isIniSection(basic) ? basic.Name : undefined;
     const rawMapName = typeof name === 'string' && name ? name : mapName;
     const extractedName = this.extractMapName(rawMapName);
     let sanitizedName = this.sanitizeMapName(extractedName);
@@ -202,15 +207,15 @@ export class MapExtractionService {
     return extractedFiles;
   }
 
-  private extractPlayerCount(mapIni: any): number {
+  private extractPlayerCount(mapIni: IIniObject): number {
     // Try Header->NumberStartingPoints first
-    const fromHeader = mapIni.Header?.NumberStartingPoints;
+    const fromHeader = isIniSection(mapIni.Header) && mapIni.Header.NumberStartingPoints;
     if (fromHeader) {
       return parseInt(String(fromHeader), 10);
     }
 
     // Fallback to Basic->MaxPlayer
-    const fromBasic = mapIni.Basic?.MaxPlayer;
+    const fromBasic = isIniSection(mapIni.Basic) && mapIni.Basic.MaxPlayer;
     if (fromBasic) {
       return parseInt(String(fromBasic), 10);
     }

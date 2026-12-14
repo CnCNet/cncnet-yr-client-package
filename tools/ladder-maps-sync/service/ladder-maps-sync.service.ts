@@ -4,6 +4,7 @@ import { readdir, readFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { parse as parseIni } from 'js-ini';
+import type { IIniObject, IIniObjectSection } from 'js-ini';
 
 import type { LadderPoolConfig, LadderMapsConfig } from '#/interface/config.interface.ts';
 import type { LocalMapFile } from '#/interface/local-map-file.interface.ts';
@@ -345,7 +346,7 @@ export class LadderMapsSyncService {
     return null;
   }
 
-  private async loadMPMapsIni(mpMapsIniPath: string): Promise<any> {
+  private async loadMPMapsIni(mpMapsIniPath: string): Promise<IIniObject> {
     if (!existsSync(mpMapsIniPath)) {
       return {};
     }
@@ -354,8 +355,8 @@ export class LadderMapsSyncService {
     return parseIni(iniContent);
   }
 
-  private getMapsForGameMode(mpMapsIni: any, gameMode: string): Record<string, any> {
-    const maps: Record<string, any> = {};
+  private getMapsForGameMode(mpMapsIni: IIniObject, gameMode: string): Record<string, IIniObjectSection> {
+    const maps: Record<string, IIniObjectSection> = {};
 
     for (const [key, section] of Object.entries(mpMapsIni)) {
       // Skip non-map sections
@@ -364,14 +365,15 @@ export class LadderMapsSyncService {
         key === 'GameModes' ||
         key.includes('Forced') ||
         typeof section !== 'object' ||
-        section === null
+        section === null ||
+        Array.isArray(section)
       ) {
         continue;
       }
 
       // Check if this map belongs to the target game mode
-      const gameModes = (section as any).GameModes as string | undefined;
-      if (gameModes) {
+      const gameModes = section.GameModes;
+      if (typeof gameModes === 'string' && gameModes) {
         // Split on commas and compare trimmed tokens for exact equality
         const gameModeList = gameModes.split(',').map(gm => gm.trim());
         if (gameModeList.includes(gameMode)) {
