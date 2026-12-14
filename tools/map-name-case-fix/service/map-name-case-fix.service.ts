@@ -44,7 +44,7 @@ export class MapNameCaseFixService {
     private async run(): Promise<void> {
         // scan MPMaps.ini file for eligible maps
         // compare keys found in MPMaps.ini to filenames for *.map and *.png files
-        await this.loadMapDirectoryFilesAsync();
+        this.loadMapDirectoryFiles();
         const invalidMapPairings: IMapKeyPairing[] = (await this.mpMapsFileService.getMapKeysAsync())
             .map((mapKey) => this.getInvalidMapPairing(mapKey))
             .filter((pairing) => !!pairing);
@@ -64,21 +64,21 @@ export class MapNameCaseFixService {
         fs.renameSync(oldName, newName);
     }
 
-    private async loadMapDirectoryFilesAsync(): Promise<void> {
-        this.mapDirectoryFiles = await this.readDirAsync(this.yrMapsPath);
+    private loadMapDirectoryFiles(): void {
+        this.mapDirectoryFiles = this.readDir(this.yrMapsPath);
         this.mapDirectoryFilesLower = this.mapDirectoryFiles.map((f) => f.toLowerCase());
     }
 
-    private async readDirAsync(filePath: string): Promise<Array<string>> {
+    private readDir(filePath: string): Array<string> {
         const files: Array<string> = [];
-        fs.readdirSync(filePath, { withFileTypes: true }).map(async (f) => {
+        for (const f of fs.readdirSync(filePath, { withFileTypes: true })) {
             if (f.isFile()) {
                 files.push(path.join(filePath, f.name));
-                return;
+                continue;
             }
 
-            files.push(...(await this.readDirAsync(path.join(filePath, f.name))));
-        });
+            files.push(...this.readDir(path.join(filePath, f.name)));
+        }
 
         return files;
     }
