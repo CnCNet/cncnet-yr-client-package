@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { Command } from 'commander';
-import { LadderMapsSyncService } from './service/ladder-maps-sync.service.js';
+import { LadderMapsSyncService } from './service/ladder-maps-sync.service.ts';
 
 const program = new Command();
 

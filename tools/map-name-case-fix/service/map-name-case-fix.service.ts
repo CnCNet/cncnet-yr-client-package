@@ -2,7 +2,7 @@ import { parseArgs } from 'util';
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { MpMapsFileService } from 'mpmaps-updater/class/mp-maps-file.service';
+import { MpMapsFileService } from 'mpmaps-updater/class/mp-maps-file.service.ts';
 interface IMapKeyPairing {
     mapKey: string;
     imageName: string;
@@ -14,7 +14,9 @@ export class MapNameCaseFixService {
     private mapDirectoryFilesLower: string[] = [];
     private yrMapsPath: string;
 
-    public constructor(private workingDir: string) {
+    private readonly workingDir: string;
+
+    public constructor(workingDir: string) {
         this.workingDir = path.resolve(workingDir);
         this.yrMapsPath = path.join(this.workingDir, 'Maps', `Yuri's Revenge`);
         this.mpMapsFileService = new MpMapsFileService(this.workingDir);

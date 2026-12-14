@@ -3,7 +3,11 @@ import { pipeline } from 'stream/promises';
 import { Readable } from 'stream';
 
 export class MapDownloadService {
-  constructor(private readonly dryRun: boolean = false) {}
+  private readonly dryRun: boolean;
+
+  constructor(dryRun: boolean = false) {
+    this.dryRun = dryRun;
+  }
 
   private async fetchWithRetry(
     url: string,

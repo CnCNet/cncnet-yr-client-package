@@ -1,13 +1,19 @@
 import * as fsPromises from 'fs/promises';
 import * as path from 'path';
 
-import { IniFile } from 'mpmaps-updater/class/ini-file.class';
+import { IniFile } from '#/class/ini-file.class.ts';
 
 export class MapLoaderService {
+    private readonly packagePath: string;
+    private readonly mapsPath: string;
+
     public constructor(
-        private packagePath: string,
-        private mapsPath: string,
-    ) {}
+        packagePath: string,
+        mapsPath: string,
+    ) {
+        this.packagePath = packagePath;
+        this.mapsPath = mapsPath;
+    }
 
     public async getMapIniFilesAsync(): Promise<IniFile[]> {
         console.log('Reading all .map files');

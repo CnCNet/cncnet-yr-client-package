@@ -1,4 +1,4 @@
-﻿import { AbstractOptionValues } from './abstract-option-values.class';
+﻿import { AbstractOptionValues } from './abstract-option-values.class.ts';
 import { Command } from 'commander';
 
 export class ReleaseAssetUploaderOptionValues extends AbstractOptionValues {

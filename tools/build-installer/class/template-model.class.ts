@@ -1,4 +1,4 @@
-import { TemplateAppModel } from './template-app-model.class';
+import { TemplateAppModel } from './template-app-model.class.ts';
 
 export class TemplateModel {
     app!: TemplateAppModel;

@@ -1,6 +1,6 @@
 import { Client, type IMessage } from 'irc';
 
-import { type IIrcServerConfig } from 'cncnet-core/interface/irc-server-config.interface';
+import { type IIrcServerConfig } from '#/interface/irc-server-config.interface.ts';
 
 const timeout = 60000; // 1 minute
 /**
@@ -8,6 +8,9 @@ const timeout = 60000; // 1 minute
  */
 export class IrcClientService {
     private client: Client;
+    private readonly config: IIrcServerConfig;
+    private readonly channel: string;
+    private readonly releaseVersion: string;
 
     /**
      * @param config the IRC server connection settings
@@ -15,10 +18,13 @@ export class IrcClientService {
      * @param releaseVersion the release version to include in the update message
      */
     public constructor(
-        private config: IIrcServerConfig,
-        private channel: string,
-        private releaseVersion: string,
+        config: IIrcServerConfig,
+        channel: string,
+        releaseVersion: string,
     ) {
+        this.config = config;
+        this.channel = channel;
+        this.releaseVersion = releaseVersion;
         this.client = new Client(this.config.server, this.config.nick, {
             autoConnect: false,
             userName: this.config.userName,

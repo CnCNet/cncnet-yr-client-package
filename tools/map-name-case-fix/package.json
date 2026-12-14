@@ -5,10 +5,9 @@
   "type": "module",
   "main": "./index.ts",
   "scripts": {
-    "start": "tsx index.ts"
+    "start": "node index.ts"
   },
   "dependencies": {
-    "tsx": "^4.23.15",
     "mpmaps-updater": "1.0.0"
   },
   "devDependencies": {

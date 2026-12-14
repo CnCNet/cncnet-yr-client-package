@@ -3,12 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#/*": "./*"
+  },
   "main": "./index.ts",
   "scripts": {
-    "start": "tsx index.ts"
+    "start": "node index.ts"
   },
   "dependencies": {
-    "tsx": "^4.23.15",
     "cncnet-core": "1.0.0",
     "js-ini": "^1.6.0",
     "adm-zip": "^0.6.1",

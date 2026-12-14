@@ -1,4 +1,4 @@
-﻿import { ReleaseTagValidatorService } from './service/release-tag-validator.service';
+﻿import { ReleaseTagValidatorService } from './service/release-tag-validator.service.ts';
 
 ReleaseTagValidatorService.run() //
     .catch((error) => {

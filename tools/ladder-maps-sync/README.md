@@ -25,18 +25,18 @@ npm run ladder-maps-sync
 
 ```bash
 cd tools/ladder-maps-sync
-npx tsx index.ts
+node index.ts
 ```
 
 ### Command Line Options
 
 ```bash
-npx tsx index.ts --help          # Show help
-npx tsx index.ts --ladder blitz  # Sync only the blitz ladder
-npx tsx index.ts --ladder YR     # Sync only the YR ladder
-npx tsx index.ts --dry-run       # Preview changes without modifying files
-npx tsx index.ts --dry-run --ladder blitz  # Preview blitz ladder changes only
-npx tsx index.ts --force         # Force redownload (not yet implemented)
+node index.ts --help          # Show help
+node index.ts --ladder blitz  # Sync only the blitz ladder
+node index.ts --ladder YR     # Sync only the YR ladder
+node index.ts --dry-run       # Preview changes without modifying files
+node index.ts --dry-run --ladder blitz  # Preview blitz ladder changes only
+node index.ts --force         # Force redownload (not yet implemented)
 ```
 
 #### --dry-run Mode
@@ -51,7 +51,7 @@ Dry-run mode allows you to preview what changes would be made without actually m
 
 **Example:**
 ```bash
-npx tsx index.ts --dry-run --ladder blitz
+node index.ts --dry-run --ladder blitz
 ```
 
 Output will show:
@@ -78,10 +78,10 @@ The `--ladder` option allows you to sync only a specific ladder instead of all e
 **Example:**
 ```bash
 # Sync only blitz maps
-npx tsx index.ts --ladder blitz
+node index.ts --ladder blitz
 
 # Preview YR ladder changes
-npx tsx index.ts --dry-run --ladder YR
+node index.ts --dry-run --ladder YR
 ```
 
 If you specify an invalid ladder name, the tool will show an error with available options:
@@ -274,7 +274,6 @@ ladder-maps-sync/
 
 ## Dependencies
 
-- **tsx**: TypeScript execution
 - **js-ini**: INI file parsing
 - **adm-zip**: ZIP file extraction
 - **commander**: CLI argument parsing

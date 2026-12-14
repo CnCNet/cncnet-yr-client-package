@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir } from 'fs/promises';
 import { existsSync } from 'fs';
 import { join, dirname } from 'path';
-import type { LadderMapsMetadataFile, LadderMapMetadata } from '../interface/ladder-maps-metadata.interface.js';
+import type { LadderMapsMetadataFile, LadderMapMetadata } from '#/interface/ladder-maps-metadata.interface.ts';
 
 /**
  * Service for managing ladder maps metadata
@@ -26,7 +26,8 @@ export class LadderMapsMetadataService {
 
     if (existsSync(this.metadataPath)) {
       const content = await readFile(this.metadataPath, 'utf-8');
-      this.metadata = JSON.parse(content);
+      const parsed: LadderMapsMetadataFile | null = JSON.parse(content);
+      this.metadata = parsed ?? this.createEmptyMetadata();
     } else {
       this.metadata = this.createEmptyMetadata();
     }

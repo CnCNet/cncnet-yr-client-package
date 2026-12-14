@@ -1,7 +1,7 @@
 import { context as githubContext } from '@actions/github';
 
-import { DefaultOptionValues } from 'cncnet-core/class/default-option-values.class';
-import { AbstractRepoService } from 'cncnet-core/service/abstract-repo.service';
+import { DefaultOptionValues } from 'cncnet-core/class/default-option-values.class.ts';
+import { AbstractRepoService } from 'cncnet-core/service/abstract-repo.service.ts';
 
 type ReleaseTagValidatorContext = Pick<typeof githubContext, 'eventName' | 'ref'>;
 

@@ -10,7 +10,11 @@ export interface ImageOptimizationOptions {
 }
 
 export class ImageOptimizerService {
-  constructor(private readonly options: ImageOptimizationOptions) {}
+  private readonly options: ImageOptimizationOptions;
+
+  constructor(options: ImageOptimizationOptions) {
+    this.options = options;
+  }
 
   async optimizeImage(imagePath: string): Promise<void> {
     if (!this.options.enabled) {

@@ -1,6 +1,6 @@
 import { Command } from 'commander';
 
-import { AbstractOptionValues } from './abstract-option-values.class';
+import { AbstractOptionValues } from './abstract-option-values.class.ts';
 
 export class PublishReleaseOptionValues extends AbstractOptionValues {
     sshHost!: string;

@@ -3,7 +3,7 @@ import * as childProcess from 'child_process';
 import * as fsPromises from 'fs/promises';
 import * as path from 'path';
 
-import { createConstants } from 'version-writer/constants';
+import { createConstants } from '#/constants.ts';
 
 interface ICommandOptions {
     command: string;
@@ -14,7 +14,7 @@ interface ICommandOptions {
 export class VersionWriterService {
     private constants: ReturnType<typeof createConstants>;
 
-    public constructor(private workingDir: string) {
+    public constructor(workingDir: string) {
         this.constants = createConstants(workingDir);
     }
 

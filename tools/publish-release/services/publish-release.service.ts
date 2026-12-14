@@ -1,10 +1,10 @@
 import { context as githubContext } from '@actions/github';
 
-import { type IIrcServerConfig } from 'cncnet-core/interface/irc-server-config.interface';
-import { PublishReleaseOptionValues } from 'cncnet-core/class/publish-release-option-values.class';
-import { AbstractRepoService } from 'cncnet-core/service/abstract-repo.service';
-import { IrcClientService } from 'cncnet-core/service/irc-client.service';
-import { SshClientService } from 'cncnet-core/service/ssh-client.service';
+import { type IIrcServerConfig } from 'cncnet-core/interface/irc-server-config.interface.ts';
+import { PublishReleaseOptionValues } from 'cncnet-core/class/publish-release-option-values.class.ts';
+import { AbstractRepoService } from 'cncnet-core/service/abstract-repo.service.ts';
+import { IrcClientService } from 'cncnet-core/service/irc-client.service.ts';
+import { SshClientService } from 'cncnet-core/service/ssh-client.service.ts';
 
 const tagRegex = /^yr-(?<major>\d+).(?<minor>\d+)(?:\.(?<patch>\d+))*$/;
 

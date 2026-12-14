@@ -7,8 +7,8 @@ import * as path from 'path';
 import { parse as parseIni, type IIniObjectSection } from 'js-ini';
 import Twig from 'twig';
 
-import { createConstants } from 'build-installer/constants';
-import { type TemplateModel } from 'build-installer/class/template-model.class';
+import { createConstants } from '#/constants.ts';
+import { type TemplateModel } from '#/class/template-model.class.ts';
 
 interface IBuildCommandOptions {
     command: string;
@@ -24,7 +24,7 @@ function isIniSection(value: unknown): value is IIniObjectSection {
 export class BuildInstallerService {
     private constants: ReturnType<typeof createConstants>;
 
-    public constructor(private workingDir: string) {
+    public constructor(workingDir: string) {
         this.constants = createConstants(workingDir);
     }
 

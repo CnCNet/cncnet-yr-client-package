@@ -1,9 +1,13 @@
 import { Client, type ClientChannel } from 'ssh2';
 
-import { type ISshConfig } from 'cncnet-core/interface/ssh-config.interface';
+import { type ISshConfig } from '#/interface/ssh-config.interface.ts';
 
 export class SshClientService {
-    constructor(private sshConfig: ISshConfig) {}
+    private readonly sshConfig: ISshConfig;
+
+    constructor(sshConfig: ISshConfig) {
+        this.sshConfig = sshConfig;
+    }
 
     public async executeCommands(commands: string[]): Promise<void> {
         const conn = new Client();

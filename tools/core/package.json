@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#/*": "./*"
+  },
   "dependencies": {
-    "tsx": "^4.23.15",
     "@actions/github": "^9.1.0",
     "commander": "^12.1.0",
     "irc": "^0.5.2",

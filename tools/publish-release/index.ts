@@ -1,4 +1,4 @@
-import { PublishReleaseService } from './services/publish-release.service';
+import { PublishReleaseService } from './services/publish-release.service.ts';
 
 PublishReleaseService.run() //
     .catch((error) => {

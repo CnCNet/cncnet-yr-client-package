@@ -1,7 +1,7 @@
 import { readFile } from 'fs/promises';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import type { LadderMapsConfig, LadderPoolConfig } from '../interface/config.interface.js';
+import type { LadderMapsConfig, LadderPoolConfig } from '#/interface/config.interface.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);

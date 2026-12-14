@@ -80,7 +80,11 @@ Options:
 See tools/csf-converter/README.md for setup instructions.`);
     }
 
-    public constructor(private readonly options: IConverterOptions) {}
+    private readonly options: IConverterOptions;
+
+    public constructor(options: IConverterOptions) {
+        this.options = options;
+    }
 
     private convertAll(): void {
         this.validateSetup();

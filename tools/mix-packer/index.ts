@@ -1,8 +1,8 @@
 import { parseArgs } from 'util';
 import * as path from 'path';
 
-import ExFS from './ExFS';
-import MIXFile from './MIXFile';
+import ExFS from './ExFS.ts';
+import MIXFile from './MIXFile.ts';
 
 function getOptions() {
     const { values } = parseArgs({

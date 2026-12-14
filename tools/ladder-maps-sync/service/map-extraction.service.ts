@@ -2,27 +2,48 @@ import AdmZip from 'adm-zip';
 import { readFile, copyFile, mkdir } from 'fs/promises';
 import { join } from 'path';
 import { parse as parseIni } from 'js-ini';
-import type { LadderPoolConfig } from '../interface/config.interface.js';
-import type { MapDownloadService } from './map-download.service.js';
-import type { MapHashService } from './map-hash.service.js';
-import { ImageOptimizerService, type ImageOptimizationOptions } from './image-optimizer.service.js';
+import type { LadderPoolConfig } from '#/interface/config.interface.ts';
+import type { MapDownloadService } from './map-download.service.ts';
+import type { MapHashService } from './map-hash.service.ts';
+import { ImageOptimizerService, type ImageOptimizationOptions } from './image-optimizer.service.ts';
 
 export class MapExtractionService {
   private readonly imageOptimizer: ImageOptimizerService;
 
+  private readonly downloadService: MapDownloadService;
+  private readonly hashService: MapHashService;
+  private readonly mapDatabaseUrl: string;
+  private readonly mapImageBaseUrl: string;
+  private readonly tempDirectory: string;
+  private readonly mapsDirectory: string;
+  private readonly maxRetries: number;
+  private readonly retryDelayMs: number;
+  private readonly timeoutMs: number;
+  private readonly dryRun: boolean;
+
   constructor(
-    private readonly downloadService: MapDownloadService,
-    private readonly hashService: MapHashService,
-    private readonly mapDatabaseUrl: string,
-    private readonly mapImageBaseUrl: string,
-    private readonly tempDirectory: string,
-    private readonly mapsDirectory: string,
-    private readonly maxRetries: number,
-    private readonly retryDelayMs: number,
-    private readonly timeoutMs: number,
-    private readonly imageOptimizationSettings: ImageOptimizationOptions,
-    private readonly dryRun: boolean = false
+    downloadService: MapDownloadService,
+    hashService: MapHashService,
+    mapDatabaseUrl: string,
+    mapImageBaseUrl: string,
+    tempDirectory: string,
+    mapsDirectory: string,
+    maxRetries: number,
+    retryDelayMs: number,
+    timeoutMs: number,
+    imageOptimizationSettings: ImageOptimizationOptions,
+    dryRun: boolean = false
   ) {
+    this.downloadService = downloadService;
+    this.hashService = hashService;
+    this.mapDatabaseUrl = mapDatabaseUrl;
+    this.mapImageBaseUrl = mapImageBaseUrl;
+    this.tempDirectory = tempDirectory;
+    this.mapsDirectory = mapsDirectory;
+    this.maxRetries = maxRetries;
+    this.retryDelayMs = retryDelayMs;
+    this.timeoutMs = timeoutMs;
+    this.dryRun = dryRun;
     this.imageOptimizer = new ImageOptimizerService(imageOptimizationSettings);
   }
 
@@ -105,7 +126,9 @@ export class MapExtractionService {
     const playerCount = this.extractPlayerCount(mapIni);
 
     // 6. Extract and sanitize map name
-    const rawMapName = mapIni.Basic?.Name || mapName;
+    const basic = mapIni.Basic;
+    const name = typeof basic === 'object' && 'Name' in basic ? basic.Name : undefined;
+    const rawMapName = typeof name === 'string' && name ? name : mapName;
     const extractedName = this.extractMapName(rawMapName);
     let sanitizedName = this.sanitizeMapName(extractedName);
 

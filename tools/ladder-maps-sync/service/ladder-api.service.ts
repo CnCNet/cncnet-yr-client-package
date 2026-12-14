@@ -1,4 +1,4 @@
-import type { LadderMap } from '../interface/ladder-map.interface.js';
+import type { LadderMap } from '#/interface/ladder-map.interface.ts';
 
 export class LadderApiService {
   private async fetchWithRetry(

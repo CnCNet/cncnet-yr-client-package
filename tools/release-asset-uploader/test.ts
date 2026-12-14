@@ -6,10 +6,10 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-import { ReleaseAssetUploaderOptionValues } from 'cncnet-core/class/release-asset-uploader-option-values.class';
+import { ReleaseAssetUploaderOptionValues } from 'cncnet-core/class/release-asset-uploader-option-values.class.ts';
 
-import { ReleaseAssetUploaderService } from './service/release-asset-uploader.service';
-import { testPackageContext } from './test-data/test-package';
+import { ReleaseAssetUploaderService } from './service/release-asset-uploader.service.ts';
+import { testPackageContext } from './test-data/test-package.ts';
 
 const mockGitHub = {
     rest: {

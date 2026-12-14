@@ -1,3 +1,3 @@
-import { VersionWriterService } from './service/version-writer.service';
+import { VersionWriterService } from './service/version-writer.service.ts';
 
 VersionWriterService.run();

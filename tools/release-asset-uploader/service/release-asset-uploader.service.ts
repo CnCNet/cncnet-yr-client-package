@@ -3,8 +3,8 @@ import * as path from 'path';
 
 import { context as githubContext } from '@actions/github';
 
-import { ReleaseAssetUploaderOptionValues } from 'cncnet-core/class/release-asset-uploader-option-values.class';
-import { AbstractRepoService } from 'cncnet-core/service/abstract-repo.service';
+import { ReleaseAssetUploaderOptionValues } from 'cncnet-core/class/release-asset-uploader-option-values.class.ts';
+import { AbstractRepoService } from 'cncnet-core/service/abstract-repo.service.ts';
 
 type ReleaseAssetUploaderContext = Pick<typeof githubContext, 'ref' | 'repo'>;
 

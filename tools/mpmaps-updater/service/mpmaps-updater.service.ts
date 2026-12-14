@@ -4,11 +4,11 @@ import * as fsPromises from 'fs/promises';
 import { parse as parseIni, stringify } from 'js-ini';
 import type { IIniObject, IIniObjectSection } from 'js-ini';
 
-import { createConstants } from 'mpmaps-updater/constants';
-import { IniFile } from 'mpmaps-updater/class/ini-file.class';
-import { MapLoaderService } from 'mpmaps-updater/service/map-loader.service';
-import { MpMapsFileService } from 'mpmaps-updater/class/mp-maps-file.service';
-import { type ISortedMapSection } from 'mpmaps-updater/interface/sorted-map-section.interface';
+import { createConstants } from '#/constants.ts';
+import { IniFile } from '#/class/ini-file.class.ts';
+import { MapLoaderService } from './map-loader.service.ts';
+import { MpMapsFileService } from '#/class/mp-maps-file.service.ts';
+import { type ISortedMapSection } from '#/interface/sorted-map-section.interface.ts';
 
 function isIniSection(value: unknown): value is IIniObjectSection {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -21,7 +21,7 @@ export class MpMapsUpdaterService {
     private mapLoaderService: MapLoaderService;
     private ladderMapsMetadataCache: any | null = null;
 
-    constructor(private workingDir: string) {
+    constructor(workingDir: string) {
         this.constants = createConstants(workingDir);
         this.mpMapsIniFileService = new MpMapsFileService(this.constants.paths.package);
         this.mapLoaderService = new MapLoaderService(this.constants.paths.package, this.constants.paths.maps);

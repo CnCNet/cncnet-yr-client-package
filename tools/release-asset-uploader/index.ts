@@ -1,4 +1,4 @@
-﻿import { ReleaseAssetUploaderService } from './service/release-asset-uploader.service';
+﻿import { ReleaseAssetUploaderService } from './service/release-asset-uploader.service.ts';
 
 ReleaseAssetUploaderService.run() //
     .catch((error) => {

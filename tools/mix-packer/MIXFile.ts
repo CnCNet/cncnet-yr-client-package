@@ -1,9 +1,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import CRC32 from './CRC32';
-import ExBuffer from './ExBuffer';
-import ExFS from './ExFS';
+import CRC32 from './CRC32.ts';
+import ExBuffer from './ExBuffer.ts';
+import ExFS from './ExFS.ts';
 
 export default class MIXFile {
     folderPath: string;

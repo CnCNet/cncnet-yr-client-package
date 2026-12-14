@@ -1,6 +1,6 @@
 import { getOctokit } from '@actions/github';
 
-import { AbstractOptionValues } from 'cncnet-core/class/abstract-option-values.class';
+import { AbstractOptionValues } from '#/class/abstract-option-values.class.ts';
 
 const TAG_REGEX: RegExp = /^refs\/tags\/(yr-\d+.\d+(?:\.\d+){0,1})$/;
 
