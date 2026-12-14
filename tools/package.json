@@ -19,7 +19,11 @@
     "version-writer"
   ],
   "scripts": {
+    "spellcheck": "cspell --no-progress \"**/*.{ts,md,json}\"",
+    "typecheck": "tsc --noEmit",
     "test": "node --test --test-isolation=none \"./*/test.ts\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "csf-converter": "npm run start --workspace csf-converter --",
     "ladder-maps-sync": "npm run start --workspace ladder-maps-sync",
     "map-name-case-fix": "npm run start --workspace map-name-case-fix -- --workingDir ../../package",
@@ -33,6 +37,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "cspell": "^10.7.0",
     "prettier": "^3.10.3",
     "typescript": "^7.0.2"
   },

@@ -1,3 +1,5 @@
+// cspell:words nodir
+
 import * as path from 'path';
 
 import fs from 'fs-extra';
