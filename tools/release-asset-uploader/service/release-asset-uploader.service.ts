@@ -74,17 +74,15 @@ export class ReleaseAssetUploaderService extends AbstractRepoService<ReleaseAsse
             tag: tagName,
         });
 
-        if (!releaseResponse || releaseResponse.status != 200) {
-            console.error(
-                `Unable to get ID for owner: ${context.repo.owner}, repo: ${context.repo.repo}, tag: ${tagName}`,
+        if (releaseResponse?.status !== 200) {
+            throw new Error(
+                `Unable to find release ${tagName} in ${context.repo.owner}/${context.repo.repo} (HTTP ${releaseResponse?.status})`,
             );
-            console.error(releaseResponse);
-            return;
         }
 
         const fullAssetPath = path.resolve(process.cwd(), assetPath);
         console.log(`Checking to see if asset exists at ${fullAssetPath}`);
-        if (!fs.existsSync(fullAssetPath)) throw `Asset does not exist at: ${fullAssetPath}`;
+        if (!fs.existsSync(fullAssetPath)) throw new Error(`Asset does not exist at: ${fullAssetPath}`);
 
         console.log(`Reading asset file data`);
         const data = fs.readFileSync(fullAssetPath);
@@ -98,13 +96,10 @@ export class ReleaseAssetUploaderService extends AbstractRepoService<ReleaseAsse
             data,
         });
 
-        if (uploadResponse.status != 201) {
-            console.error(`Failed to upload asset to release`);
-            console.error(uploadResponse);
-            return;
-        } else {
-            console.log('Asset upload complete');
+        if (uploadResponse.status !== 201) {
+            throw new Error(`Failed to upload asset ${assetName} (HTTP ${uploadResponse.status})`);
         }
+        console.log('Asset upload complete');
     }
 
     private getRequiredGitHub(): ReleaseAssetUploaderGitHub {

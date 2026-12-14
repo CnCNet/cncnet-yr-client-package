@@ -40,3 +40,22 @@ test('skips GitHub requests for a branch ref', async (t) => {
     assert.equal(getReleaseByTag.mock.callCount(), 0);
     assert.equal(uploadReleaseAsset.mock.callCount(), 0);
 });
+
+for (const [lookup, upload] of [
+    [404, 201],
+    [200, 500],
+]) {
+    test(`rejects failed GitHub responses (lookup ${lookup}, upload ${upload})`, async (t) => {
+        const getReleaseByTag = async () => ({ status: lookup, data: { id: 123 } });
+        const uploadReleaseAsset = t.mock.fn(async () => ({ status: upload }));
+
+        await assert.rejects(
+            ReleaseAssetUploaderService.run(testPackageContext, {
+                github: { rest: { repos: { getReleaseByTag, uploadReleaseAsset } } },
+                optionValues: { token: '', assetName: 'test.ts', assetPath: import.meta.filename },
+            }),
+            { name: 'Error', message: lookup === 404 ? /HTTP 404/ : /HTTP 500/ },
+        );
+        assert.equal(uploadReleaseAsset.mock.callCount(), lookup === 404 ? 0 : 1);
+    });
+}

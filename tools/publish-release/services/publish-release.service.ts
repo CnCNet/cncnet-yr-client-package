@@ -104,12 +104,11 @@ export class PublishReleaseService extends AbstractRepoService<PublishReleaseOpt
         });
 
         if (response?.status !== 200) {
-            console.error(response);
-            throw 'Unable to get response for latest release';
+            throw new Error(`Unable to get latest release (HTTP ${response?.status})`);
         }
 
         let tagName = response.data.tag_name;
-        if (!tagName) throw 'Unable to get tag name for latest release';
+        if (!tagName) throw new Error('Unable to get tag name for latest release');
 
         return this.getReleaseVersionForTag(tagName);
     }
@@ -144,7 +143,7 @@ export class PublishReleaseService extends AbstractRepoService<PublishReleaseOpt
      */
     private getReleaseVersionForTag(tagName: string): string {
         const matches = tagRegex.exec(tagName);
-        if (!matches?.groups) throw `Unable to match tag name to regex: ${tagRegex}`;
+        if (!matches?.groups) throw new Error(`Unable to match tag name to regex: ${tagRegex}`);
 
         return `${matches.groups.major}.${matches.groups.minor}.${matches.groups.patch || '0'}`;
     }
