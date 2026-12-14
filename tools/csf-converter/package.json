@@ -5,13 +5,6 @@
   "type": "module",
   "main": "./index.ts",
   "scripts": {
-    "start": "tsx index.ts"
-  },
-  "dependencies": {
-    "tsx": "^4.23.15"
-  },
-  "devDependencies": {
-    "@types/node": "^24.12.2",
-    "typescript": "^6.0.2"
+    "start": "node index.ts"
   }
 }

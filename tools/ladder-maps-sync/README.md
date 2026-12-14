@@ -5,6 +5,7 @@ Automated synchronization of CnCNet Quick Match ladder maps from the ladder API 
 ## Overview
 
 This tool automatically:
+
 - Fetches the current ladder map pool from the CnCNet API
 - Downloads missing maps from the map database
 - Updates maps when they change (hash-based detection)
@@ -25,18 +26,18 @@ npm run ladder-maps-sync
 
 ```bash
 cd tools/ladder-maps-sync
-npx tsx index.ts
+node index.ts
 ```
 
 ### Command Line Options
 
 ```bash
-npx tsx index.ts --help          # Show help
-npx tsx index.ts --ladder blitz  # Sync only the blitz ladder
-npx tsx index.ts --ladder YR     # Sync only the YR ladder
-npx tsx index.ts --dry-run       # Preview changes without modifying files
-npx tsx index.ts --dry-run --ladder blitz  # Preview blitz ladder changes only
-npx tsx index.ts --force         # Force redownload (not yet implemented)
+node index.ts --help                    # Show help
+node index.ts --ladder blitz            # Sync only the blitz ladder
+node index.ts --ladder YR               # Sync only the YR ladder
+node index.ts --dry-run                 # Preview changes without modifying files
+node index.ts --dry-run --ladder blitz  # Preview blitz ladder changes only
+node index.ts --force                   # Force redownload (not yet implemented)
 ```
 
 #### --dry-run Mode
@@ -50,11 +51,13 @@ Dry-run mode allows you to preview what changes would be made without actually m
 - Clearly marks all operations with `[DRY RUN]` prefix
 
 **Example:**
+
 ```bash
-npx tsx index.ts --dry-run --ladder blitz
+node index.ts --dry-run --ladder blitz
 ```
 
 Output will show:
+
 ```
 === DRY RUN MODE ===
 No files will be modified. This is a preview only.
@@ -70,21 +73,24 @@ No files will be modified. This is a preview only.
 The `--ladder` option allows you to sync only a specific ladder instead of all enabled ladders:
 
 **Valid ladder names:**
+
 - `RA2` - Red Alert 2 Ladder
 - `YR` - Yuri's Revenge Ladder
 - `blitz` - Blitz 1v1 Ladder
 - `blitz-2v2` - Blitz 2v2 Ladder
 
 **Example:**
+
 ```bash
 # Sync only blitz maps
-npx tsx index.ts --ladder blitz
+node index.ts --ladder blitz
 
 # Preview YR ladder changes
-npx tsx index.ts --dry-run --ladder YR
+node index.ts --dry-run --ladder YR
 ```
 
 If you specify an invalid ladder name, the tool will show an error with available options:
+
 ```
 [FATAL ERROR] Ladder 'invalid' not found or not enabled.
 Available ladders: RA2, YR, blitz, blitz-2v2
@@ -136,14 +142,15 @@ Configuration is stored in `config/ladder-pools.json`:
 
 Maps are named according to ladder-specific patterns:
 
-| Ladder | Pattern | Example |
-|--------|---------|---------|
-| RA2 | `{players}_{mapname}` | `2_arabian_oasis.map` |
-| YR | `{players}_{mapname}` | `2_cloud_nine.map` |
-| Blitz | `blitz_{mapname}` | `blitz_boom.map` |
+| Ladder    | Pattern               | Example                 |
+| --------- | --------------------- | ----------------------- |
+| RA2       | `{players}_{mapname}` | `2_arabian_oasis.map`   |
+| YR        | `{players}_{mapname}` | `2_cloud_nine.map`      |
+| Blitz     | `blitz_{mapname}`     | `blitz_boom.map`        |
 | Blitz 2v2 | `blitz_{mapname}_2v2` | `blitz_caladan_2v2.map` |
 
 Map names are:
+
 - Extracted from the map file's `[Basic]->Name` field
 - Player count prefix removed (e.g., `[2] Arabian Oasis` → `Arabian Oasis`)
 - Sanitized (lowercase, spaces→underscores, special chars removed)
@@ -151,6 +158,7 @@ Map names are:
 ## Temporary Files
 
 Downloaded ZIPs and extracted files are stored in `.temp/`:
+
 - `.temp/downloads/`: Downloaded ZIP files
 - `.temp/extracted/{hash}/`: Extracted map files before renaming
 
@@ -274,11 +282,8 @@ ladder-maps-sync/
 
 ## Dependencies
 
-- **tsx**: TypeScript execution
 - **js-ini**: INI file parsing
 - **adm-zip**: ZIP file extraction
-- **commander**: CLI argument parsing
-- **cncnet-core**: Core utilities (workspace dependency)
 
 ## Future Enhancements
 
@@ -295,15 +300,19 @@ ladder-maps-sync/
 ## Troubleshooting
 
 ### Issue: Sync fails with network error
+
 **Solution**: Check internet connection, verify API endpoints are accessible, increase timeout in config
 
 ### Issue: Maps are not appearing in game
+
 **Solution**: Verify MPMaps.ini was updated, check GameMode values match configuration
 
 ### Issue: Wrong maps being deleted
+
 **Solution**: Verify GameMode values in configuration exactly match MPMaps.ini values
 
 ### Issue: Hash mismatch errors
+
 **Solution**: Corrupted download - tool will retry automatically. If persistent, report to map database maintainers
 
 ## Related Documentation
@@ -316,6 +325,7 @@ ladder-maps-sync/
 ## Support
 
 For issues or questions:
+
 1. Check the specification documents in `docs/specs/`
 2. Review the implementation checklist in `docs/specs/README.md`
 3. Open an issue on the GitHub repository

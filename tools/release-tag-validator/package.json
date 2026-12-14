@@ -5,16 +5,11 @@
   "type": "module",
   "main": "./index.ts",
   "scripts": {
-    "start": "tsx index.ts",
-    "test": "tsx test.ts"
+    "start": "node index.ts",
+    "test": "node test.ts"
   },
   "dependencies": {
-    "tsx": "^4.23.15",
-    "@actions/github": "^9.1.0",
+    "@actions/github": "^9.1.1",
     "cncnet-core": "1.0.0"
-  },
-  "devDependencies": {
-    "@types/node": "^24.12.2",
-    "typescript": "^6.0.2"
   }
 }

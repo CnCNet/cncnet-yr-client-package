@@ -1,8 +1,8 @@
-import { parseArgs } from 'util';
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { parseArgs } from 'node:util';
 
-import { MpMapsFileService } from 'mpmaps-updater/class/mp-maps-file.service';
+import { MpMapsFileService } from 'mpmaps-updater/class/mp-maps-file.service.ts';
 interface IMapKeyPairing {
     mapKey: string;
     imageName: string;
@@ -14,13 +14,15 @@ export class MapNameCaseFixService {
     private mapDirectoryFilesLower: string[] = [];
     private yrMapsPath: string;
 
-    public constructor(private workingDir: string) {
+    private readonly workingDir: string;
+
+    public constructor(workingDir: string) {
         this.workingDir = path.resolve(workingDir);
         this.yrMapsPath = path.join(this.workingDir, 'Maps', `Yuri's Revenge`);
         this.mpMapsFileService = new MpMapsFileService(this.workingDir);
     }
 
-    public static run(): void {
+    public static run(): Promise<void> {
         const { values } = parseArgs({
             options: {
                 workingDir: {
@@ -31,18 +33,18 @@ export class MapNameCaseFixService {
         });
 
         if (!values.workingDir) {
-            console.error('Missing required argument: --workingDir');
-            console.error('Example: npm run map-name-case-fix -- --workingDir /path/to/package');
-            process.exit(1);
+            throw new Error(
+                'Missing required argument: --workingDir\nExample: npm run map-name-case-fix -- --workingDir /path/to/package',
+            );
         }
 
-        new MapNameCaseFixService(values.workingDir).run();
+        return new MapNameCaseFixService(values.workingDir).run();
     }
 
     private async run(): Promise<void> {
         // scan MPMaps.ini file for eligible maps
         // compare keys found in MPMaps.ini to filenames for *.map and *.png files
-        await this.loadMapDirectoryFilesAsync();
+        this.loadMapDirectoryFiles();
         const invalidMapPairings: IMapKeyPairing[] = (await this.mpMapsFileService.getMapKeysAsync())
             .map((mapKey) => this.getInvalidMapPairing(mapKey))
             .filter((pairing) => !!pairing);
@@ -62,40 +64,32 @@ export class MapNameCaseFixService {
         fs.renameSync(oldName, newName);
     }
 
-    private async loadMapDirectoryFilesAsync(): Promise<void> {
-        this.mapDirectoryFiles = await this.readDirAsync(this.yrMapsPath);
+    private loadMapDirectoryFiles(): void {
+        this.mapDirectoryFiles = this.readDir(this.yrMapsPath);
         this.mapDirectoryFilesLower = this.mapDirectoryFiles.map((f) => f.toLowerCase());
     }
 
-    private async readDirAsync(filePath: string): Promise<Array<string>> {
+    private readDir(filePath: string): Array<string> {
         const files: Array<string> = [];
-        fs.readdirSync(filePath, { withFileTypes: true }).map(async (f) => {
+        for (const f of fs.readdirSync(filePath, { withFileTypes: true })) {
             if (f.isFile()) {
                 files.push(path.join(filePath, f.name));
-                return;
+                continue;
             }
 
-            files.push(...(await this.readDirAsync(path.join(filePath, f.name))));
-        });
+            files.push(...this.readDir(path.join(filePath, f.name)));
+        }
 
         return files;
     }
 
     private getInvalidMapPairing(mapKey: string): IMapKeyPairing | null {
         const mapFilePreviewImg = this.getMapKeyImagePath(mapKey);
-        const fileLowerIndex = this.mapDirectoryFilesLower.indexOf(mapFilePreviewImg.toLowerCase());
+        if (this.mapDirectoryFiles.includes(mapFilePreviewImg)) return null;
 
-        if (
-            this.mapDirectoryFiles.indexOf(mapFilePreviewImg) === -1 &&
-            this.mapDirectoryFilesLower.indexOf(mapFilePreviewImg.toLowerCase()) !== -1
-        ) {
-            return {
-                mapKey,
-                imageName: this.mapDirectoryFiles[fileLowerIndex],
-            };
-        }
-
-        return null;
+        const index = this.mapDirectoryFilesLower.indexOf(mapFilePreviewImg.toLowerCase());
+        const imageName = this.mapDirectoryFiles[index];
+        return imageName === undefined ? null : { mapKey, imageName };
     }
 
     private getMapKeyImagePath(mapKey: string): string {

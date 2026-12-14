@@ -1,14 +1,14 @@
-import { parseArgs } from 'util';
-import * as childProcess from 'child_process';
-import * as fs from 'fs';
-import * as fsPromises from 'fs/promises';
-import * as path from 'path';
+import * as childProcess from 'node:child_process';
+import * as fsPromises from 'node:fs/promises';
+import * as path from 'node:path';
+import { parseArgs } from 'node:util';
 
-import { parse as parseIni, type IIniObjectSection } from 'js-ini';
+import { parse as parseIni } from 'js-ini';
+import type { IIniObjectSection } from 'js-ini';
 import Twig from 'twig';
 
-import { createConstants } from 'build-installer/constants';
-import { type TemplateModel } from 'build-installer/class/template-model.class';
+import type { TemplateModel } from '#/class/template-model.class.ts';
+import { createConstants } from '#/constants.ts';
 
 interface IBuildCommandOptions {
     command: string;
@@ -24,11 +24,11 @@ function isIniSection(value: unknown): value is IIniObjectSection {
 export class BuildInstallerService {
     private constants: ReturnType<typeof createConstants>;
 
-    public constructor(private workingDir: string) {
+    public constructor(workingDir: string) {
         this.constants = createConstants(workingDir);
     }
 
-    public static run(): void {
+    public static run(): Promise<void> {
         const { values } = parseArgs({
             options: {
                 workingDir: {
@@ -39,12 +39,12 @@ export class BuildInstallerService {
         });
 
         if (!values.workingDir) {
-            console.error('Missing required argument: --workingDir');
-            console.error('Example: npm run build-installer -- --workingDir /path/to/package');
-            process.exit(1);
+            throw new Error(
+                'Missing required argument: --workingDir\nExample: npm run build-installer -- --workingDir /path/to/package',
+            );
         }
 
-        new BuildInstallerService(values.workingDir).run();
+        return new BuildInstallerService(values.workingDir).run();
     }
 
     private async run(): Promise<void> {
@@ -59,19 +59,14 @@ export class BuildInstallerService {
         const templateModel = await this.getTemplateModel(useWindowsPaths);
         console.log('Template model:');
         console.log(templateModel);
-        return new Promise((resolvePromise, reject) => {
-            Twig.renderFile(this.constants.paths.installerTemplate, templateModel, (err, content) => {
-                if (err) throw err;
-
-                fs.writeFile(this.constants.paths.installerScript, content, (err) => {
-                    if (err) throw err;
-
-                    console.log(`Installer script written to '${this.constants.paths.installerScript}'`);
-
-                    resolvePromise();
-                });
+        const content = await new Promise<string>((resolve, reject) => {
+            Twig.renderFile(this.constants.paths.installerTemplate, templateModel, (error, result) => {
+                if (error) reject(error);
+                else resolve(result);
             });
         });
+        await fsPromises.writeFile(this.constants.paths.installerScript, content);
+        console.log(`Installer script written to '${this.constants.paths.installerScript}'`);
     }
 
     private async getTemplateModel(useWindowsPaths: boolean): Promise<TemplateModel> {
@@ -227,8 +222,8 @@ export class BuildInstallerService {
         };
     }
 
-    private async isCommandAvailable(command: string, args: string[]): Promise<boolean> {
-        return await new Promise((resolvePromise) => {
+    private isCommandAvailable(command: string, args: string[]): Promise<boolean> {
+        return new Promise<boolean>((resolvePromise) => {
             const child = childProcess.spawn(command, args, {
                 stdio: 'ignore',
             });
@@ -248,9 +243,9 @@ export class BuildInstallerService {
         });
     }
 
-    private async buildInstaller(commandOptions: IBuildCommandOptions): Promise<void> {
+    private buildInstaller(commandOptions: IBuildCommandOptions): Promise<void> {
         console.log(`Building installer from script '${this.constants.paths.installerScript}'`);
-        await new Promise<void>((resolvePromise, reject) => {
+        return new Promise<void>((resolvePromise, reject) => {
             const inno = childProcess.spawn(commandOptions.command, commandOptions.args, {
                 cwd: this.constants.paths.innoBinPath,
                 env: commandOptions.env,
@@ -261,7 +256,7 @@ export class BuildInstallerService {
             });
 
             inno.stderr.on('data', (data) => {
-                console.error(data.toString());
+                process.stderr.write(data);
             });
 
             inno.on('error', (error) => {

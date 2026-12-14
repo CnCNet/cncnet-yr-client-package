@@ -1,17 +1,20 @@
-import * as fsPromises from 'fs/promises';
-import * as path from 'path';
+import * as fsPromises from 'node:fs/promises';
+import * as path from 'node:path';
 
-import { IniFile } from 'mpmaps-updater/class/ini-file.class';
+import { IniFile } from '#/class/ini-file.class.ts';
 
 export class MapLoaderService {
-    public constructor(
-        private packagePath: string,
-        private mapsPath: string,
-    ) {}
+    private readonly packagePath: string;
+    private readonly mapsPath: string;
 
-    public async getMapIniFilesAsync(): Promise<IniFile[]> {
+    public constructor(packagePath: string, mapsPath: string) {
+        this.packagePath = packagePath;
+        this.mapsPath = mapsPath;
+    }
+
+    public getMapIniFilesAsync(): Promise<IniFile[]> {
         console.log('Reading all .map files');
-        return await this.getMapFilesFromDirAsync(this.mapsPath);
+        return this.getMapFilesFromDirAsync(this.mapsPath);
     }
 
     private async getMapFilesFromDirAsync(dir: string): Promise<IniFile[]> {
@@ -36,16 +39,10 @@ export class MapLoaderService {
     private async addMapFileAsync(mapIniFiles: IniFile[], filePath: string): Promise<void> {
         try {
             const mapIniFile = await IniFile.createAsync(filePath, this.packagePath);
-            await this.cleanUpMapIniFileAsync(mapIniFile);
             mapIniFiles.push(mapIniFile);
         } catch (e) {
-            console.error(`Unable to parse map: ${filePath}`);
-            console.error(e);
+            throw new Error(`Unable to parse map: ${filePath}`, { cause: e });
         }
-    }
-
-    private async cleanUpMapIniFileAsync(mapIniFile: IniFile): Promise<void> {
-        // no-op, for now
     }
 
     private isMapFile(file: string): boolean {
