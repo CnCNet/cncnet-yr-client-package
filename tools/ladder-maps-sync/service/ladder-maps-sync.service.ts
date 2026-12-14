@@ -324,34 +324,6 @@ export class LadderMapsSyncService {
             }));
     }
 
-    private async findLocalMapByHash(
-        hash: string,
-        localMaps: LocalMapFile[],
-        hashService: MapHashService,
-    ): Promise<LocalMapFile | null> {
-        // First try filename-based check
-        const byFilename = localMaps.find((m) => m.filename.includes(hash));
-        if (byFilename) {
-            byFilename.hash = hash;
-            return byFilename;
-        }
-
-        // Fall back to content-based hash computation
-        for (const localMap of localMaps) {
-            try {
-                const computedHash = await hashService.computeFileHash(localMap.fullPath);
-                localMap.hash = computedHash;
-                if (computedHash === hash) {
-                    return localMap;
-                }
-            } catch {
-                continue;
-            }
-        }
-
-        return null;
-    }
-
     private async loadMPMapsIni(mpMapsIniPath: string): Promise<IIniObject> {
         if (!existsSync(mpMapsIniPath)) {
             return {};
@@ -420,33 +392,6 @@ export class LadderMapsSyncService {
         } catch (error) {
             throw new Error('Failed to run MPMaps updater', { cause: error });
         }
-    }
-
-    private matchesLadderPattern(filename: string, ladderPool: LadderPoolConfig): boolean {
-        // Remove .map extension
-        const baseName = filename.replace('.map', '');
-
-        // Check if the filename matches the ladder's pattern
-        const pattern = ladderPool.fileNamePattern;
-
-        // For patterns with {players}_{mapname}
-        if (pattern.includes('{players}')) {
-            // Match: <number>_<anything>
-            return /^\d+_.+/.test(baseName);
-        }
-
-        // For blitz patterns
-        if (pattern.startsWith('blitz_')) {
-            if (pattern.endsWith('_2v2')) {
-                // Match: blitz_<anything>_2v2
-                return /^blitz_.+_2v2$/.test(baseName);
-            } else {
-                // Match: blitz_<anything> but NOT ending in _2v2
-                return /^blitz_.+/.test(baseName) && !baseName.endsWith('_2v2');
-            }
-        }
-
-        return false;
     }
 
     private printSyncResult(ladderName: string, result: SyncResult): void {

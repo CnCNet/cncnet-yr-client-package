@@ -39,15 +39,10 @@ export class MapLoaderService {
     private async addMapFileAsync(mapIniFiles: IniFile[], filePath: string): Promise<void> {
         try {
             const mapIniFile = await IniFile.createAsync(filePath, this.packagePath);
-            this.cleanUpMapIniFile(mapIniFile);
             mapIniFiles.push(mapIniFile);
         } catch (e) {
             throw new Error(`Unable to parse map: ${filePath}`, { cause: e });
         }
-    }
-
-    private cleanUpMapIniFile(mapIniFile: IniFile): void {
-        // no-op, for now
     }
 
     private isMapFile(file: string): boolean {
