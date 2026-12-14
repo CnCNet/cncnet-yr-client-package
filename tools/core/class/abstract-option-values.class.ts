@@ -3,6 +3,7 @@ import type { ParseArgsOptionsConfig } from 'node:util';
 
 export class AbstractOptionValues {
     token!: string;
+    help?: boolean;
 
     protected static parseOptions(command: string, names: string[]) {
         const flags = ['token', ...names];
@@ -14,7 +15,7 @@ export class AbstractOptionValues {
             console.log(`Usage: ${command} [options]\n\nOptions:`);
             for (const name of flags) console.log(`  --${name} <${name}>`);
             console.log('  -h, --help  Show help');
-            process.exit(0);
+            return { help: true };
         }
 
         return values;

@@ -40,9 +40,9 @@ export default class MIXFile {
         const fileName = path.basename(filePath);
         const id = MIXFile.getID(fileName);
 
-        if (this.includedFilesID.has(id)) {
-            console.log(`fileID =${id.toString(16)}, filePath =${filePath} Has in ${path}`);
-            throw new Error();
+        const existing = this.includedFilesID.get(id);
+        if (existing) {
+            throw new Error(`MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${fileName}'.`);
         }
 
         const fileBuffer = ExFS.GetFile(filePath);

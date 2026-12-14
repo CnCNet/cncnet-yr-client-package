@@ -1,7 +1,8 @@
 ﻿import { ReleaseTagValidatorService } from './service/release-tag-validator.service.ts';
 
-ReleaseTagValidatorService.run() //
-    .catch((error) => {
-        console.error(error);
-        process.exitCode = 1;
-    });
+try {
+    await ReleaseTagValidatorService.run();
+} catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+}

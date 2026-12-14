@@ -19,9 +19,9 @@ function getOptions() {
     });
 
     if (!values.inDir || !values.outDir) {
-        console.error('Missing required arguments: --inDir and --outDir');
-        console.error('Example: npm run mix-packer -- --inDir /path/to/game-assets --outDir /path/to/package');
-        process.exit(1);
+        throw new Error(
+            'Missing required arguments: --inDir and --outDir\nExample: npm run mix-packer -- --inDir /path/to/game-assets --outDir /path/to/package',
+        );
     }
 
     return {
@@ -64,4 +64,9 @@ function inPack(mixDir: string, inDir: string) {
     );
 }
 
-main();
+try {
+    main();
+} catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+}

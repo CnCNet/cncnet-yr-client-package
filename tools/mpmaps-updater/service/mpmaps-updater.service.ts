@@ -29,7 +29,7 @@ export class MpMapsUpdaterService {
         this.mapLoaderService = new MapLoaderService(this.constants.paths.package, this.constants.paths.maps);
     }
 
-    public static run(): void {
+    public static run(): Promise<void> {
         const { values } = parseArgs({
             options: {
                 workingDir: {
@@ -40,12 +40,12 @@ export class MpMapsUpdaterService {
         });
 
         if (!values.workingDir) {
-            console.error('Missing required argument: --workingDir');
-            console.error('Example: npm run mpmaps-updater -- --workingDir /path/to/package');
-            process.exit(1);
+            throw new Error(
+                'Missing required argument: --workingDir\nExample: npm run mpmaps-updater -- --workingDir /path/to/package',
+            );
         }
 
-        new MpMapsUpdaterService(values.workingDir).run().catch(console.error);
+        return new MpMapsUpdaterService(values.workingDir).run();
     }
 
     /**
@@ -581,8 +581,7 @@ export class MpMapsUpdaterService {
         try {
             await fsPromises.access(fileOrDirPath);
         } catch (error) {
-            console.error(`Unable to access file ${fileOrDirPath}`);
-            throw error;
+            throw new Error(`Unable to access file ${fileOrDirPath}`, { cause: error });
         }
     }
 }

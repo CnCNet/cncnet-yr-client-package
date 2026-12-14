@@ -29,9 +29,9 @@ export class VersionWriterService {
         });
 
         if (!values.workingDir) {
-            console.error('Missing required argument: --workingDir');
-            console.error('Example: npm run version-writer -- --workingDir /path/to/package');
-            process.exit(1);
+            throw new Error(
+                'Missing required argument: --workingDir\nExample: npm run version-writer -- --workingDir /path/to/package',
+            );
         }
 
         await new VersionWriterService(values.workingDir).run();
@@ -140,7 +140,7 @@ export class VersionWriterService {
             });
 
             versionWriter.stderr.on('data', (data) => {
-                console.error(data.toString());
+                process.stderr.write(data);
             });
 
             versionWriter.on('error', (error) => {

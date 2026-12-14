@@ -78,7 +78,8 @@ export class PublishReleaseService extends AbstractRepoService<PublishReleaseOpt
         context: PublishReleaseContext = githubContext,
         dependencies?: PublishReleaseDependencies,
     ): Promise<void> {
-        return new PublishReleaseService(dependencies).run(context);
+        const service = new PublishReleaseService(dependencies);
+        if (!service.optionValues.help) await service.run(context);
     }
 
     private async run(context: PublishReleaseContext): Promise<void> {

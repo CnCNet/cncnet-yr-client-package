@@ -27,7 +27,7 @@ export class ReleaseTagValidatorService extends AbstractRepoService<DefaultOptio
             return;
         }
 
-        throw `Invalid tag specified: ${context.ref}. Must be in the format 'yr-0.0' or 'yr-0.0.0'.`;
+        throw new Error(`Invalid tag specified: ${context.ref}. Must be in the format 'yr-0.0' or 'yr-0.0.0'.`);
     }
 
     public static async run(context: ReleaseTagValidatorContext = githubContext): Promise<void> {

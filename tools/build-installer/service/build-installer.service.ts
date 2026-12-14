@@ -1,5 +1,4 @@
 import * as childProcess from 'node:child_process';
-import * as fs from 'node:fs';
 import * as fsPromises from 'node:fs/promises';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -29,7 +28,7 @@ export class BuildInstallerService {
         this.constants = createConstants(workingDir);
     }
 
-    public static run(): void {
+    public static run(): Promise<void> {
         const { values } = parseArgs({
             options: {
                 workingDir: {
@@ -40,12 +39,12 @@ export class BuildInstallerService {
         });
 
         if (!values.workingDir) {
-            console.error('Missing required argument: --workingDir');
-            console.error('Example: npm run build-installer -- --workingDir /path/to/package');
-            process.exit(1);
+            throw new Error(
+                'Missing required argument: --workingDir\nExample: npm run build-installer -- --workingDir /path/to/package',
+            );
         }
 
-        new BuildInstallerService(values.workingDir).run();
+        return new BuildInstallerService(values.workingDir).run();
     }
 
     private async run(): Promise<void> {
@@ -60,19 +59,14 @@ export class BuildInstallerService {
         const templateModel = await this.getTemplateModel(useWindowsPaths);
         console.log('Template model:');
         console.log(templateModel);
-        return new Promise((resolvePromise, reject) => {
-            Twig.renderFile(this.constants.paths.installerTemplate, templateModel, (err, content) => {
-                if (err) throw err;
-
-                fs.writeFile(this.constants.paths.installerScript, content, (err) => {
-                    if (err) throw err;
-
-                    console.log(`Installer script written to '${this.constants.paths.installerScript}'`);
-
-                    resolvePromise();
-                });
+        const content = await new Promise<string>((resolve, reject) => {
+            Twig.renderFile(this.constants.paths.installerTemplate, templateModel, (error, result) => {
+                if (error) reject(error);
+                else resolve(result);
             });
         });
+        await fsPromises.writeFile(this.constants.paths.installerScript, content);
+        console.log(`Installer script written to '${this.constants.paths.installerScript}'`);
     }
 
     private async getTemplateModel(useWindowsPaths: boolean): Promise<TemplateModel> {
@@ -262,7 +256,7 @@ export class BuildInstallerService {
             });
 
             inno.stderr.on('data', (data) => {
-                console.error(data.toString());
+                process.stderr.write(data);
             });
 
             inno.on('error', (error) => {

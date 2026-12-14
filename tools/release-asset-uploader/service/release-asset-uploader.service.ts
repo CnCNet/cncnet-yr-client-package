@@ -49,7 +49,8 @@ export class ReleaseAssetUploaderService extends AbstractRepoService<ReleaseAsse
         context: ReleaseAssetUploaderContext = githubContext,
         dependencies?: ReleaseAssetUploaderDependencies,
     ): Promise<void> {
-        return new ReleaseAssetUploaderService(dependencies).run(context);
+        const service = new ReleaseAssetUploaderService(dependencies);
+        if (!service.optionValues.help) await service.run(context);
     }
 
     protected getOptionValues(): ReleaseAssetUploaderOptionValues {

@@ -42,8 +42,7 @@ export class MapLoaderService {
             this.cleanUpMapIniFile(mapIniFile);
             mapIniFiles.push(mapIniFile);
         } catch (e) {
-            console.error(`Unable to parse map: ${filePath}`);
-            console.error(e);
+            throw new Error(`Unable to parse map: ${filePath}`, { cause: e });
         }
     }
 

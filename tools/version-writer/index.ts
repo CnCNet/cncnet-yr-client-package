@@ -1,3 +1,8 @@
 import { VersionWriterService } from './service/version-writer.service.ts';
 
-VersionWriterService.run();
+try {
+    await VersionWriterService.run();
+} catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+}

@@ -22,7 +22,7 @@ export class MapNameCaseFixService {
         this.mpMapsFileService = new MpMapsFileService(this.workingDir);
     }
 
-    public static run(): void {
+    public static run(): Promise<void> {
         const { values } = parseArgs({
             options: {
                 workingDir: {
@@ -33,12 +33,12 @@ export class MapNameCaseFixService {
         });
 
         if (!values.workingDir) {
-            console.error('Missing required argument: --workingDir');
-            console.error('Example: npm run map-name-case-fix -- --workingDir /path/to/package');
-            process.exit(1);
+            throw new Error(
+                'Missing required argument: --workingDir\nExample: npm run map-name-case-fix -- --workingDir /path/to/package',
+            );
         }
 
-        new MapNameCaseFixService(values.workingDir).run();
+        return new MapNameCaseFixService(values.workingDir).run();
     }
 
     private async run(): Promise<void> {
