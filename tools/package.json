@@ -19,6 +19,7 @@
     "version-writer"
   ],
   "scripts": {
+    "test": "node --test --test-isolation=none \"./*/test.ts\"",
     "csf-converter": "npm run start --workspace csf-converter --",
     "ladder-maps-sync": "npm run start --workspace ladder-maps-sync",
     "map-name-case-fix": "npm run start --workspace map-name-case-fix -- --workingDir ../../package",
@@ -27,11 +28,8 @@
     "version-writer": "npm run start --workspace version-writer -- --workingDir ../../package",
     "build-installer": "npm run start --workspace build-installer -- --workingDir ../../package",
     "release-tag-validator": "npm run start --workspace release-tag-validator",
-    "test-release-tag-validator": "npm run test --workspace release-tag-validator",
     "release-asset-uploader": "npm run start --workspace release-asset-uploader --",
-    "test-release-asset-uploader": "npm run test --workspace release-asset-uploader",
-    "publish-release": "npm run start --workspace publish-release --",
-    "test-publish-release": "npm run test --workspace publish-release"
+    "publish-release": "npm run start --workspace publish-release --"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -1,22 +1,9 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
 import { PublishReleaseService } from './services/publish-release.service.ts';
 import { testPublishRelease } from './test-data/test-publish-release.ts';
 import type { PublishReleaseOptionValues } from 'cncnet-core/class/publish-release-option-values.class.ts';
-
-const mockGitHub = {
-    rest: {
-        repos: {
-            async getLatestRelease({ owner, repo }: { owner: string; repo: string }) {
-                console.log(`Mock getLatestRelease for ${owner}/${repo}`);
-                return {
-                    status: 200,
-                    data: {
-                        tag_name: 'yr-8.28',
-                    },
-                };
-            },
-        },
-    },
-};
 
 const testOptionValues = {
     token: '',
@@ -34,20 +21,42 @@ const testOptionValues = {
     ircRealName: 'CnCNet Test',
 } satisfies PublishReleaseOptionValues;
 
-PublishReleaseService.run(testPublishRelease, {
-    github: mockGitHub,
-    optionValues: testOptionValues,
-    createSshClient: () => ({
-        async executeCommands(commands: string[]): Promise<void> {
-            console.log(`Mock SSH executeCommands: ${JSON.stringify(commands)}`);
-        },
-    }),
-    createIrcClient: (_options, releaseVersion) => ({
-        async postUpdateMessage(): Promise<void> {
-            console.log(`Mock IRC postUpdateMessage for release ${releaseVersion}`);
-        },
-    }),
-}).catch((error) => {
-    console.error(error);
-    process.exitCode = 1;
-});
+for (const [tag, version] of [
+    ['yr-8.28', '8.28.0'],
+    ['yr-8.28.1', '8.28.1'],
+]) {
+    test(`publishes ${tag} before announcing ${version} on IRC`, async () => {
+        const events: string[] = [];
+        await PublishReleaseService.run(testPublishRelease, {
+            github: {
+                rest: {
+                    repos: {
+                        async getLatestRelease(repo) {
+                            assert.deepEqual(repo, testPublishRelease.repo);
+                            events.push('latest release');
+                            return { status: 200, data: { tag_name: tag } };
+                        },
+                    },
+                },
+            },
+            optionValues: testOptionValues,
+            createSshClient: () => ({
+                async executeCommands(commands) {
+                    events.push(...commands);
+                },
+            }),
+            createIrcClient: (_options, releaseVersion) => ({
+                async postUpdateMessage() {
+                    events.push(`IRC: ${releaseVersion}`);
+                },
+            }),
+        });
+
+        assert.deepEqual(events, [
+            'latest release',
+            `cd ${testOptionValues.yrGamePath}`,
+            `ln -sfn updates/${version} live`,
+            `IRC: ${version}`,
+        ]);
+    });
+}
