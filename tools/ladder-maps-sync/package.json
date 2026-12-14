@@ -16,8 +16,6 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
-    "@types/adm-zip": "^0.5.5",
-    "typescript": "^6.0.2"
+    "@types/adm-zip": "^0.5.5"
   }
 }

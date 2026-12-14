@@ -9,9 +9,5 @@
   },
   "dependencies": {
     "mpmaps-updater": "1.0.0"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.12",
-    "typescript": "^6.0.2"
   }
 }

@@ -9,9 +9,5 @@
   "main": "./index.ts",
   "scripts": {
     "start": "node index.ts"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.12",
-    "typescript": "^6.0.2"
   }
 }

@@ -12,9 +12,5 @@
   },
   "dependencies": {
     "js-ini": "^1.6.0"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.12",
-    "typescript": "^6.0.2"
   }
 }
