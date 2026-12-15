@@ -36,7 +36,10 @@ export default class MixArchive {
     private readonly entries: MixEntry[] = [];
 
     constructor(files: readonly string[], options: MixOptions) {
-        // A zero entry count would make an empty classic archive look extended.
+        // The first two bytes of a classic MIX header store the entry count.
+        // MIX readers interpret zero here as the start of an extended header.
+        // If there are no files and the XCC database is disabled, add a zero-byte
+        // placeholder so the classic header reports one entry.
         const needsDatabaseEntry = options.includeLmd || (options.layout === 'classic' && files.length === 0);
         const count = files.length + Number(needsDatabaseEntry);
         if (count > constants.maxEntries) {
