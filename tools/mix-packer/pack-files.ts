@@ -15,7 +15,11 @@ function isInsidePack(root: string, directory: string): boolean {
 }
 
 function readEntries(directory: string): fs.Dirent[] {
-    return fs.readdirSync(directory, { withFileTypes: true }).filter((entry) => !entry.name.startsWith('.'));
+    return fs //
+        .readdirSync(directory, { withFileTypes: true })
+        .filter((entry) => {
+            return !entry.name.startsWith('.');
+        });
 }
 
 interface ArchivePath {
@@ -55,6 +59,7 @@ function getFiles(
     const files: string[] = [];
 
     function collectFiles(directory: string): void {
+        // readEntries skips dotfiles (including .gitkeep) and directories starting with a dot.
         for (const entry of readEntries(directory)) {
             const filePath = path.join(directory, entry.name);
             if (entry.isDirectory()) {
@@ -69,8 +74,7 @@ function getFiles(
                 fileName.endsWith('.mix') ||
                 fileName.endsWith('.md') ||
                 fileName.endsWith('.csf.ini') ||
-                fileName === localDatabaseName ||
-                fileName === '.gitkeep'
+                fileName === localDatabaseName
             ) {
                 continue;
             }
@@ -94,7 +98,9 @@ function getPackDirectories(folderPath: string): string[] {
 
             const child = path.join(directory, entry.name);
             collectPacks(child);
-            if (isPackDirectory(entry.name)) packs.push(child);
+            if (isPackDirectory(entry.name)) {
+                packs.push(child);
+            }
         }
     }
 
