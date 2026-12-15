@@ -25,7 +25,17 @@ test('nested packs are built first and only their generated archives enter the p
     const included = file('in/Main.PACK/extra/other.bin');
     const nested = path.join(input, 'Main.PACK/sub/Child.mix');
     const parent = path.join(output, 'Main.mix');
-    for (const name of ['old.MIX', 'notes.MD', 'rules.CSF.ini', 'LOCAL MIX DATABASE.DAT', '.gitkeep', '.hidden/file']) {
+    const excludedFiles = [
+        //
+        'old.MIX',
+        'notes.MD',
+        'stringtable00.CSF.ini',
+        'LOCAL MIX DATABASE.DAT',
+        '.gitkeep',
+        '.hidden/file',
+    ];
+
+    for (const name of excludedFiles) {
         file('in/Main.PACK/' + name);
     }
     const expected = [
