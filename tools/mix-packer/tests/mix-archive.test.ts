@@ -52,7 +52,8 @@ test('empty archives without XCC have unambiguous headers', (t) => {
     // The XCC placeholder has ID 0x366e051f, offset 0 and size 0.
     assert.deepEqual(fs.readFileSync(output), Buffer.from('0100000000001f056e360000000000000000', 'hex'));
     new MixArchive([], { ...options, layout: 'extended' }).save(output);
-    assert.deepEqual(fs.readFileSync(output), Buffer.alloc(10));
+    const extendedHeaderSize = 4 + 2 + 4; // Flags, entry count and body size.
+    assert.deepEqual(fs.readFileSync(output), Buffer.alloc(extendedHeaderSize));
 });
 
 test('validation precedes file reads and reports both conflicting sources', () => {
