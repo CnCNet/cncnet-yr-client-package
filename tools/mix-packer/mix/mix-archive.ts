@@ -23,6 +23,12 @@ interface MixEntry {
     fileName: string;
 }
 
+interface LocalDatabase {
+    id: number;
+    names: string[];
+    size: number;
+}
+
 export default class MixArchive {
     private readonly options: MixOptions;
     private readonly body: BinaryWriter;
@@ -30,68 +36,68 @@ export default class MixArchive {
 
     constructor(files: readonly string[], options: MixOptions) {
         this.options = options;
-
-        const bodySize = files.reduce((sum, filePath) => sum + fs.statSync(filePath).size, 0);
+        // A zero entry count would make an empty classic archive look extended.
+        const needsDatabaseEntry = options.includeLmd || (options.layout === 'classic' && files.length === 0);
+        const databaseNames = options.includeLmd
+            ? [...files.map((file) => path.basename(file)), constants.localDatabaseName].sort()
+            : [];
+        const databaseSize = options.includeLmd
+            ? databaseNames.reduce((size, name) => size + name.length + 1, constants.databaseHeaderSize)
+            : 0;
+        const bodySize = files.reduce((sum, file) => {
+            const size = fs.statSync(file).size;
+            return sum + size;
+        }, databaseSize);
         this.body = new BinaryWriter(bodySize);
 
         for (const file of files) {
-            this.addFile(file);
+            const fileName = path.basename(file);
+            const id = this.options.nameIdAlgorithm.getId(fileName);
+            const existing = this.entries.get(id);
+            if (existing) {
+                throw new Error(`MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${fileName}'.`);
+            }
+            const data = fs.readFileSync(file);
+            const offset = this.body.writeUniqueBuffer(data);
+            this.entries.set(id, { id, offset, size: data.length, fileName });
         }
-        this.addLocalMixDatabase();
+
+        if (needsDatabaseEntry) {
+            const id = this.options.nameIdAlgorithm.getId(constants.localDatabaseName);
+            const existing = this.entries.get(id);
+            if (existing) {
+                throw new Error(
+                    `MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${constants.localDatabaseName} (generated XCC database)'.`,
+                );
+            }
+            this.addLocalDatabase({ id, names: databaseNames, size: databaseSize }, options.xccGameId);
+        }
     }
 
-    private addFile(filePath: string) {
-        const fileName = path.basename(filePath);
-        const id = this.options.nameIdAlgorithm.getId(fileName);
-        const existing = this.entries.get(id);
-        if (existing) {
-            throw new Error(`MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${fileName}'.`);
-        }
-        const fileBuffer = fs.readFileSync(filePath);
-        const offset = this.body.writeUniqueBuffer(fileBuffer);
-        const size = fileBuffer.length;
-
-        this.entries.set(id, { id, offset, size, fileName });
-
-        return this;
+    private addLocalDatabase({ id, names, size }: LocalDatabase, xccGameId: number): void {
+        const offset = this.body.writeGeneratedBuffer(size, (target) => {
+            if (size > 0) this.writeLocalDatabase(target, names, xccGameId);
+        });
+        this.entries.set(id, { id, offset, size, fileName: constants.localDatabaseName });
     }
 
-    private buildLocalDatabase(): Buffer {
-        const fileList = Array.from(this.entries.values()).map((el) => el.fileName);
-        fileList.push(constants.localDatabaseName);
-        fileList.sort();
+    private writeLocalDatabase(target: Buffer, names: string[], xccGameId: number): void {
+        // The 32-byte XCC signature consists of 24 ASCII bytes followed by eight fixed bytes.
+        target.write('XCC by Olaf van der Spek', 0);
+        target.writeUInt32BE(0x1a041727, 0x18);
+        target.writeUInt32BE(0x10198000, 0x1c);
 
-        const body = fileList.join('\x00');
-        const size = 0x34 + body.length + 1;
+        // Five little-endian 32-bit fields follow the signature. BinaryWriter zeroes the buffer,
+        // so the type (0x24), version (0x28) and upper three bytes of the game ID stay zero.
+        target.writeUInt32LE(target.length, 0x20); // Total size including the 52-byte header.
+        target.writeUInt8(xccGameId, 0x2c);
+        target.writeUInt32LE(names.length, 0x30); // Includes the database's own filename.
 
-        const fileBuffer = Buffer.alloc(size, 0);
-        fileBuffer.write('XCC by Olaf van der Spek', 0);
-        fileBuffer.writeInt32BE(0x1a041727, 0x18);
-        fileBuffer.writeInt32BE(0x10198000, 0x1c);
-
-        fileBuffer.writeInt32LE(size, 0x20);
-
-        fileBuffer.writeUInt8(this.options.xccGameId, 0x2c);
-        fileBuffer.writeInt32LE(fileList.length, 0x30);
-        fileBuffer.write(body, 0x34);
-
-        return fileBuffer;
-    }
-
-    private addLocalMixDatabase() {
-        // A zero entry count would make an empty classic archive look extended.
-        if (!this.options.includeLmd && (this.options.layout === 'extended' || this.entries.size > 0)) return;
-
-        const id = this.options.nameIdAlgorithm.getId(constants.localDatabaseName);
-        const existing = this.entries.get(id);
-        if (existing) {
-            throw new Error(
-                `MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${constants.localDatabaseName} (generated XCC database)'.`,
-            );
+        // Each ASCII filename starts after the previous name's single zero terminator.
+        let offset = constants.databaseHeaderSize;
+        for (const name of names) {
+            offset += target.write(name, offset, 'ascii') + 1;
         }
-        const data = this.options.includeLmd ? this.buildLocalDatabase() : Buffer.alloc(0);
-        const offset = this.body.writeUniqueBuffer(data);
-        this.entries.set(id, { id, offset, size: data.length, fileName: constants.localDatabaseName });
     }
 
     private getHeader(bodySize: number): Buffer {

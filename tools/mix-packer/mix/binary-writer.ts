@@ -19,6 +19,15 @@ export default class BinaryWriter {
         return this.commit(source.length);
     }
 
+    // Generate data directly in the unused part of the buffer.
+    writeGeneratedBuffer(size: number, write: (target: Buffer) => void): number {
+        this.ensureCapacity(size);
+        const target = this.buffer.subarray(this.length, this.length + size);
+        target.fill(0);
+        write(target);
+        return this.findOffset(target) ?? this.commit(size);
+    }
+
     private findOffset(source: Buffer): number | undefined {
         return this.offsetsBySize
             .get(source.length)
