@@ -1,16 +1,19 @@
-import * as path from 'path';
+import * as path from 'node:path';
 
-import { IniFile } from './ini-file.class';
+import { IniFile } from './ini-file.class.ts';
 
 export class MpMapsFileService {
-    public constructor(
-        private packagePath: string,
-        private mpMapsIniPath: string = path.join(packagePath, 'INI', 'MPMaps.ini'),
-    ) {}
+    private readonly packagePath: string;
+    private readonly mpMapsIniPath: string;
 
-    public async getMpMapsIniFileAsync(): Promise<IniFile> {
+    public constructor(packagePath: string, mpMapsIniPath: string = path.join(packagePath, 'INI', 'MPMaps.ini')) {
+        this.packagePath = packagePath;
+        this.mpMapsIniPath = mpMapsIniPath;
+    }
+
+    public getMpMapsIniFileAsync(): Promise<IniFile> {
         console.log(`Reading MPMaps.ini file from ${this.mpMapsIniPath}`);
-        return await IniFile.createAsync(this.mpMapsIniPath, this.packagePath);
+        return IniFile.createAsync(this.mpMapsIniPath, this.packagePath);
     }
 
     public async getMapKeysAsync(mpMapsIniFile?: IniFile): Promise<string[]> {

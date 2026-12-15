@@ -19,6 +19,11 @@
     "version-writer"
   ],
   "scripts": {
+    "spellcheck": "cspell --no-progress \"**/*.{ts,md,json}\"",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-isolation=none \"./*/test.ts\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "csf-converter": "npm run start --workspace csf-converter --",
     "ladder-maps-sync": "npm run start --workspace ladder-maps-sync",
     "map-name-case-fix": "npm run start --workspace map-name-case-fix -- --workingDir ../../package",
@@ -27,16 +32,23 @@
     "version-writer": "npm run start --workspace version-writer -- --workingDir ../../package",
     "build-installer": "npm run start --workspace build-installer -- --workingDir ../../package",
     "release-tag-validator": "npm run start --workspace release-tag-validator",
-    "test-release-tag-validator": "npm run test --workspace release-tag-validator",
     "release-asset-uploader": "npm run start --workspace release-asset-uploader --",
-    "test-release-asset-uploader": "npm run test --workspace release-asset-uploader",
-    "publish-release": "npm run start --workspace publish-release --",
-    "test-publish-release": "npm run test --workspace publish-release"
+    "publish-release": "npm run start --workspace publish-release --"
   },
   "devDependencies": {
-    "prettier": "^3.8.1"
+    "@types/node": "^26.6.12",
+    "cspell": "^10.7.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2"
   },
   "engines": {
-    "node": ">= 24"
+    "node": ">= 26"
+  },
+  "allowScripts": {
+    "ssh2@1.17.0": true,
+    "cpu-features@0.0.10": true
+  },
+  "overrides": {
+    "minimatch": "^11.0.12"
   }
 }

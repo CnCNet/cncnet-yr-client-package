@@ -1,14 +1,16 @@
-import { parseArgs } from 'util';
-import * as fsPromises from 'fs/promises';
+import * as fsPromises from 'node:fs/promises';
+import { parseArgs } from 'node:util';
 
 import { parse as parseIni, stringify } from 'js-ini';
 import type { IIniObject, IIniObjectSection } from 'js-ini';
 
-import { createConstants } from 'mpmaps-updater/constants';
-import { IniFile } from 'mpmaps-updater/class/ini-file.class';
-import { MapLoaderService } from 'mpmaps-updater/service/map-loader.service';
-import { MpMapsFileService } from 'mpmaps-updater/class/mp-maps-file.service';
-import { type ISortedMapSection } from 'mpmaps-updater/interface/sorted-map-section.interface';
+import type { IniFile } from '#/class/ini-file.class.ts';
+import { MpMapsFileService } from '#/class/mp-maps-file.service.ts';
+import { createConstants } from '#/constants.ts';
+import type { ISortedMapSection } from '#/interface/sorted-map-section.interface.ts';
+import { MapLoaderService } from './map-loader.service.ts';
+
+type LadderMapsMetadata = { maps: Record<string, { gameMode: string }> };
 
 function isIniSection(value: unknown): value is IIniObjectSection {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -19,15 +21,15 @@ export class MpMapsUpdaterService {
 
     private mpMapsIniFileService: MpMapsFileService;
     private mapLoaderService: MapLoaderService;
-    private ladderMapsMetadataCache: any | null = null;
+    private ladderMapsMetadataCache: LadderMapsMetadata | null = null;
 
-    constructor(private workingDir: string) {
+    constructor(workingDir: string) {
         this.constants = createConstants(workingDir);
         this.mpMapsIniFileService = new MpMapsFileService(this.constants.paths.package);
         this.mapLoaderService = new MapLoaderService(this.constants.paths.package, this.constants.paths.maps);
     }
 
-    public static run(): void {
+    public static run(): Promise<void> {
         const { values } = parseArgs({
             options: {
                 workingDir: {
@@ -38,12 +40,12 @@ export class MpMapsUpdaterService {
         });
 
         if (!values.workingDir) {
-            console.error('Missing required argument: --workingDir');
-            console.error('Example: npm run mpmaps-updater -- --workingDir /path/to/package');
-            process.exit(1);
+            throw new Error(
+                'Missing required argument: --workingDir\nExample: npm run mpmaps-updater -- --workingDir /path/to/package',
+            );
         }
 
-        new MpMapsUpdaterService(values.workingDir).run().catch(console.error);
+        return new MpMapsUpdaterService(values.workingDir).run();
     }
 
     /**
@@ -71,14 +73,10 @@ export class MpMapsUpdaterService {
         const addedMapFiles: IniFile[] = await this.addNewMapIniFiles(mpMapsIniFile, mapIniFiles);
         await this.updateExistingMapSections(mpMapsIniFile, mapIniFiles);
         const removedMapKeys: string[] = await this.removeMissingMaps(mpMapsIniFile, mapIniFiles);
-        await this.updateMultiMaps(mpMapsIniFile, addedMapFiles, removedMapKeys);
+        this.updateMultiMaps(mpMapsIniFile, addedMapFiles, removedMapKeys);
     }
 
-    private async updateMultiMaps(
-        mpMapsIniFile: IniFile,
-        addedMapIniFiles: IniFile[],
-        removedMapKeys: string[],
-    ): Promise<void> {
+    private updateMultiMaps(mpMapsIniFile: IniFile, addedMapIniFiles: IniFile[], removedMapKeys: string[]): void {
         const addedMapKeys = addedMapIniFiles.map((m) => m.getMpMapsKey());
         const allMapKeys = mpMapsIniFile
             // get all existing map keys from [MultiMaps]
@@ -128,7 +126,7 @@ export class MpMapsUpdaterService {
         mpMapsIniFile.setMultiMapsSection(multiMapsSection);
     }
 
-    private async getNewMapSection(mapIniFile: IniFile): Promise<IIniObjectSection> {
+    private getNewMapSection(mapIniFile: IniFile): Promise<IIniObjectSection> {
         const newSection: IIniObjectSection = Object.assign(
             {},
             this.getOptionalIniSection(mapIniFile.getMapSection()),
@@ -150,7 +148,7 @@ export class MpMapsUpdaterService {
             }
         }
 
-        return await this.normalizeSection(mapIniFile, newSection);
+        return this.normalizeSection(mapIniFile, newSection);
     }
 
     /**
@@ -217,20 +215,12 @@ export class MpMapsUpdaterService {
             }
         }
 
-        await this.normalizeGameModes(newSection);
+        this.normalizeGameModes(newSection);
 
         // Detect and append additional GameModes based on filename patterns
         await this.detectLadderGameModes(mapIniFile, newSection);
 
-        // sort properties alphabetically;
-        return Object.keys(newSection)
-            .sort((a, b) => {
-                return a > b ? 1 : -1;
-            })
-            .reduce<IIniObjectSection>((obj, key) => {
-                obj[key] = newSection[key];
-                return obj;
-            }, {});
+        return Object.fromEntries(Object.entries(newSection).sort(([a], [b]) => (a > b ? 1 : -1)));
     }
 
     private getRequiredSectionValue(mapIniFile: IniFile, section: IIniObjectSection, key: string): string {
@@ -244,20 +234,17 @@ export class MpMapsUpdaterService {
         );
     }
 
-    private async normalizeGameModes(section: IIniObjectSection): Promise<void> {
+    private normalizeGameModes(section: IIniObjectSection): void {
         const gameModesValue = section['GameModes'];
         const gameModes = typeof gameModesValue === 'string' ? gameModesValue.split(',') : [];
-        for (let i = 0; i < gameModes.length; i++) {
-            gameModes[i] = await this.normalizeGameMode(gameModes[i]);
-        }
-        section['GameModes'] = gameModes.join(',');
+        section['GameModes'] = gameModes.map((mode) => this.normalizeGameMode(mode)).join(',');
     }
 
     private getOptionalIniSection(value: unknown): IIniObjectSection {
         return isIniSection(value) ? value : {};
     }
 
-    private async normalizeGameMode(gameMode: string): Promise<string> {
+    private normalizeGameMode(gameMode: string): string {
         return gameMode
             .split(/\s+/)
             .map((a) => `${a.slice(0, 1).toUpperCase()}${a.slice(1)}`)
@@ -275,7 +262,7 @@ export class MpMapsUpdaterService {
 
         // Get current GameModes as array
         const gameModesValue = section['GameModes'];
-        const gameModes = typeof gameModesValue === 'string' ? gameModesValue.split(',').map(g => g.trim()) : [];
+        const gameModes = typeof gameModesValue === 'string' ? gameModesValue.split(',').map((g) => g.trim()) : [];
 
         let ladderGameMode: string | null = null;
 
@@ -326,7 +313,7 @@ export class MpMapsUpdaterService {
      * Load ladder maps metadata file (if exists)
      * Uses caching to avoid repeated file I/O
      */
-    private async loadLadderMapsMetadata(): Promise<any> {
+    private async loadLadderMapsMetadata(): Promise<LadderMapsMetadata | null> {
         // Return cached metadata if already loaded
         if (this.ladderMapsMetadataCache !== null) {
             return this.ladderMapsMetadataCache;
@@ -382,7 +369,7 @@ export class MpMapsUpdaterService {
 
         // Find maps that exist in both MPMaps.ini and on disk
         const existingMapFiles = mapIniFiles.filter(
-            (mapFile) => mpMapKeys.includes(mapFile.getMpMapsKey()) && mpMapsIniFile.getSection(mapFile.getMpMapsKey())
+            (mapFile) => mpMapKeys.includes(mapFile.getMpMapsKey()) && mpMapsIniFile.getSection(mapFile.getMpMapsKey()),
         );
 
         if (!existingMapFiles.length) {
@@ -418,9 +405,8 @@ export class MpMapsUpdaterService {
             }
 
             // Update GameModes if ladder GameMode is missing or incorrect
-            const currentGameModes = typeof section['GameModes'] === 'string'
-                ? section['GameModes'].split(',').map(g => g.trim())
-                : [];
+            const currentGameModes =
+                typeof section['GameModes'] === 'string' ? section['GameModes'].split(',').map((g) => g.trim()) : [];
 
             // Check if we need to add/replace with ladder GameMode
             if (ladderGameMode) {
@@ -499,7 +485,7 @@ export class MpMapsUpdaterService {
         }
 
         console.log(`${missingMapKeys.length} map(s) being removed`);
-        await this.removeMissingMapKeys(mpMapsIniFile, mpMapKeys, missingMapKeys);
+        this.removeMissingMapKeys(mpMapsIniFile, mpMapKeys, missingMapKeys);
         await this.addRemovedMapsToUpdateExec(missingMapKeys);
 
         return missingMapKeys;
@@ -512,11 +498,7 @@ export class MpMapsUpdaterService {
      * @param missingMapKeys the maps that should be removed from the MPMaps.ini file
      * @private
      */
-    private async removeMissingMapKeys(
-        mpMapsIniFile: IniFile,
-        currentMapKeys: string[],
-        missingMapKeys: string[],
-    ): Promise<void> {
+    private removeMissingMapKeys(mpMapsIniFile: IniFile, currentMapKeys: string[], missingMapKeys: string[]): void {
         for (let missingMapKey of missingMapKeys) {
             currentMapKeys.splice(currentMapKeys.indexOf(missingMapKey), 1);
             console.log(`Clearing map key from MPMaps.ini: '${missingMapKey}'`);
@@ -588,8 +570,7 @@ export class MpMapsUpdaterService {
         try {
             await fsPromises.access(fileOrDirPath);
         } catch (error) {
-            console.error(`Unable to access file ${fileOrDirPath}`);
-            throw error;
+            throw new Error(`Unable to access file ${fileOrDirPath}`, { cause: error });
         }
     }
 }

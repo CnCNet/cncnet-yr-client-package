@@ -1,9 +1,9 @@
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
-import CRC32 from './CRC32';
-import ExBuffer from './ExBuffer';
-import ExFS from './ExFS';
+import CRC32 from './CRC32.ts';
+import ExBuffer from './ExBuffer.ts';
+import ExFS from './ExFS.ts';
 
 export default class MIXFile {
     folderPath: string;
@@ -30,9 +30,8 @@ export default class MIXFile {
         const bodySize = filesArray.reduce((sum, filePath) => sum + ExFS.GetFileSize(filePath), 0);
         this.body = new ExBuffer(bodySize);
 
-        for (let i = 0; i < filesArray.length; i++) {
-            this.addFile(filesArray[i]);
-            // console.log(i + 1, " of ", filesArray.length, "\r");
+        for (const filePath of filesArray) {
+            this.addFile(filePath);
         }
     }
 
@@ -40,9 +39,9 @@ export default class MIXFile {
         const fileName = path.basename(filePath);
         const id = MIXFile.getID(fileName);
 
-        if (this.includedFilesID.has(id)) {
-            console.log(`fileID =${id.toString(16)}, filePath =${filePath} Has in ${path}`);
-            throw new Error();
+        const existing = this.includedFilesID.get(id);
+        if (existing) {
+            throw new Error(`MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${fileName}'.`);
         }
 
         const fileBuffer = ExFS.GetFile(filePath);
