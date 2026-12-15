@@ -20,7 +20,6 @@ interface MixEntry {
     id: number;
     offset: number;
     size: number;
-    fileName: string;
 }
 
 interface LocalDatabase {
@@ -30,14 +29,12 @@ interface LocalDatabase {
 }
 
 export default class MixArchive {
-    private readonly options: MixOptions;
     private readonly flagsSize: number;
     private readonly headerSize: number;
     private readonly body: BinaryWriter;
-    private readonly entries = new Map<number, MixEntry>();
+    private readonly entries: MixEntry[] = [];
 
     constructor(files: readonly string[], options: MixOptions) {
-        this.options = options;
         // A zero entry count would make an empty classic archive look extended.
         const needsDatabaseEntry = options.includeLmd || (options.layout === 'classic' && files.length === 0);
         const count = files.length + Number(needsDatabaseEntry);
@@ -49,37 +46,45 @@ export default class MixArchive {
         this.headerSize = this.flagsSize + constants.classicHeaderSize + count * constants.indexEntrySize;
         const maxBodySize = constants.maxArchiveSize - this.headerSize;
 
-        const databaseNames = options.includeLmd
-            ? [...files.map((file) => path.basename(file)), constants.localDatabaseName].sort()
-            : [];
-        const databaseSize = options.includeLmd
-            ? databaseNames.reduce((size, name) => size + name.length + 1, constants.databaseHeaderSize)
-            : 0;
-        const bodySize = this.calculateBodySize(files, databaseSize, maxBodySize);
+        const { sources, database } = this.prepareFiles(files, options, needsDatabaseEntry);
+        const bodySize = this.calculateBodySize(files, database?.size ?? 0, maxBodySize);
         this.body = new BinaryWriter(bodySize, maxBodySize);
 
-        for (const file of files) {
-            const fileName = path.basename(file);
-            const id = this.options.nameIdAlgorithm.getId(fileName);
-            const existing = this.entries.get(id);
-            if (existing) {
-                throw new Error(`MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${fileName}'.`);
-            }
-            const data = fs.readFileSync(file);
-            const offset = this.body.writeUniqueBuffer(data);
-            this.entries.set(id, { id, offset, size: data.length, fileName });
+        for (const { filePath, id } of sources) {
+            this.addFile(filePath, id);
         }
+        if (database) {
+            this.addLocalDatabase(database, options.xccGameId);
+        }
+    }
 
-        if (needsDatabaseEntry) {
-            const id = this.options.nameIdAlgorithm.getId(constants.localDatabaseName);
-            const existing = this.entries.get(id);
-            if (existing) {
-                throw new Error(
-                    `MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${constants.localDatabaseName} (generated XCC database)'.`,
-                );
+    private prepareFiles(files: readonly string[], options: MixOptions, needsDatabaseEntry: boolean) {
+        const sourcesById = new Map<number, string>();
+        const names: string[] = [];
+        const registerName = (fileName: string, source: string): number => {
+            const id = options.nameIdAlgorithm.getId(fileName);
+            const existing = sourcesById.get(id);
+            if (existing !== undefined) {
+                throw new Error(`MIX ID 0x${id.toString(16)} collision: '${existing}' and '${source}'.`);
             }
-            this.addLocalDatabase({ id, names: databaseNames, size: databaseSize }, options.xccGameId);
-        }
+            sourcesById.set(id, source);
+            if (options.includeLmd) names.push(fileName);
+            return id;
+        };
+
+        const sources = files.map((filePath) => ({
+            filePath,
+            id: registerName(path.basename(filePath), filePath),
+        }));
+
+        if (!needsDatabaseEntry) return { sources, database: undefined };
+
+        const id = registerName(constants.localDatabaseName, `${constants.localDatabaseName} (generated XCC database)`);
+        names.sort();
+        const size = options.includeLmd
+            ? names.reduce((sum, name) => sum + name.length + 1, constants.databaseHeaderSize)
+            : 0;
+        return { sources, database: { id, names, size } };
     }
 
     private calculateBodySize(files: readonly string[], databaseSize: number, maxBodySize: number): number {
@@ -92,11 +97,17 @@ export default class MixArchive {
         return total;
     }
 
+    private addFile(filePath: string, id: number): void {
+        const data = fs.readFileSync(filePath);
+        const offset = this.body.writeUniqueBuffer(data);
+        this.entries.push({ id, offset, size: data.length });
+    }
+
     private addLocalDatabase({ id, names, size }: LocalDatabase, xccGameId: number): void {
         const offset = this.body.writeGeneratedBuffer(size, (target) => {
             if (size > 0) this.writeLocalDatabase(target, names, xccGameId);
         });
-        this.entries.set(id, { id, offset, size, fileName: constants.localDatabaseName });
+        this.entries.push({ id, offset, size });
     }
 
     private writeLocalDatabase(target: Buffer, names: string[], xccGameId: number): void {
@@ -119,12 +130,12 @@ export default class MixArchive {
     }
 
     private getHeader(bodySize: number): Buffer {
-        const entries = [...this.entries.values()].sort((a, b) => toInt32(a.id) - toInt32(b.id));
+        this.entries.sort((a, b) => toInt32(a.id) - toInt32(b.id));
         const header = Buffer.alloc(this.headerSize);
-        let offset = header.writeUInt16LE(entries.length, this.flagsSize);
+        let offset = header.writeUInt16LE(this.entries.length, this.flagsSize);
         offset = header.writeUInt32LE(bodySize, offset);
 
-        for (const entry of entries) {
+        for (const entry of this.entries) {
             offset = header.writeUInt32LE(entry.id, offset);
             offset = header.writeUInt32LE(entry.offset, offset);
             offset = header.writeUInt32LE(entry.size, offset);
@@ -143,7 +154,7 @@ export default class MixArchive {
         if (written !== expected) {
             throw new Error(`${mixPath}: wrote ${written} bytes, expected ${expected}`);
         }
-        console.log(`${mixPath}: ${this.entries.size} files, ${written} bytes`);
+        console.log(`${mixPath}: ${this.entries.length} files, ${written} bytes`);
         return this;
     }
 }
