@@ -2,6 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { getGameProfile } from './game-profiles.ts';
 import MixArchive, { type MixOptions } from './mix/mix-archive.ts';
 import { getNameIdAlgorithm } from './mix/name-format.ts';
 import * as packFiles from './pack-files.ts';
@@ -9,9 +10,12 @@ import * as packFiles from './pack-files.ts';
 function getOptions() {
     const { values } = parseArgs({
         options: {
+            game: { type: 'string', short: 'g', default: 'yr' },
             inDir: { type: 'string', short: 'i' },
             outDir: { type: 'string', short: 'o' },
+            xccGameId: { type: 'string' },
             nameFormat: { type: 'string' },
+            'no-lmd': { type: 'boolean', default: false },
         },
     });
 
@@ -19,8 +23,15 @@ function getOptions() {
         throw new Error('Missing required arguments: --inDir and --outDir.');
     }
 
+    const profile = getGameProfile(values.game);
+    const xccGameId = values.xccGameId ?? String(profile.xccGameId);
+    if (!/^\d+$/.test(xccGameId) || Number(xccGameId) > 255) {
+        throw new Error('Invalid --xccGameId. Use an integer from 0 to 255.');
+    }
     const options: MixOptions = {
-        nameIdAlgorithm: getNameIdAlgorithm(values.nameFormat ?? 'padded-crc32'),
+        xccGameId: Number(xccGameId),
+        nameIdAlgorithm: getNameIdAlgorithm(values.nameFormat ?? profile.nameFormat),
+        includeLmd: !values['no-lmd'],
     };
     return {
         inDir: path.resolve(values.inDir),

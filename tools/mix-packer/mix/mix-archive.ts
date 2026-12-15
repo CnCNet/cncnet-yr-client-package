@@ -8,7 +8,9 @@ import * as constants from './constants.ts';
 import type { NameIdAlgorithm } from './name-format.ts';
 
 export interface MixOptions {
+    xccGameId: number;
     nameIdAlgorithm: NameIdAlgorithm;
+    includeLmd: boolean;
 }
 
 interface MixEntry {
@@ -51,18 +53,9 @@ export default class MixArchive {
         return this;
     }
 
-    private addLocalMixDatabase() {
-        const fileName = constants.localDatabaseName;
-        const id = this.options.nameIdAlgorithm.getId(constants.localDatabaseName);
-        const existing = this.entries.get(id);
-        if (existing) {
-            throw new Error(
-                `MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${constants.localDatabaseName} (generated XCC database)'.`,
-            );
-        }
-
+    private buildLocalDatabase(): Buffer {
         const fileList = Array.from(this.entries.values()).map((el) => el.fileName);
-        fileList.push(fileName);
+        fileList.push(constants.localDatabaseName);
         fileList.sort();
 
         const body = fileList.join('\x00');
@@ -75,12 +68,26 @@ export default class MixArchive {
 
         fileBuffer.writeInt32LE(size, 0x20);
 
-        fileBuffer.writeInt8(0x05, 0x2c);
+        fileBuffer.writeUInt8(this.options.xccGameId, 0x2c);
         fileBuffer.writeInt32LE(fileList.length, 0x30);
         fileBuffer.write(body, 0x34);
 
-        const offset = this.body.writeUniqueBuffer(fileBuffer);
-        this.entries.set(id, { id, offset, size, fileName });
+        return fileBuffer;
+    }
+
+    private addLocalMixDatabase() {
+        if (!this.options.includeLmd) return;
+
+        const id = this.options.nameIdAlgorithm.getId(constants.localDatabaseName);
+        const existing = this.entries.get(id);
+        if (existing) {
+            throw new Error(
+                `MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${constants.localDatabaseName} (generated XCC database)'.`,
+            );
+        }
+        const data = this.buildLocalDatabase();
+        const offset = this.body.writeUniqueBuffer(data);
+        this.entries.set(id, { id, offset, size: data.length, fileName: constants.localDatabaseName });
     }
 
     private getHeader(bodySize: number): Buffer {
