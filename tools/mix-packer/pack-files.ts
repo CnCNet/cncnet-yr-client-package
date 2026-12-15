@@ -34,7 +34,7 @@ function isLinkedFile(filePath: string, outputs: ReadonlyMap<string, ArchivePath
         // Check each hop because an existing output may itself be a symbolic link.
         const target = fs.readlinkSync(link);
         const absolute = path.isAbsolute(target) ? target : path.dirname(link) + path.sep + target;
-        const directory = resolveDirectory(path.dirname(absolute));
+        const directory = resolveDirectoryThroughExistingParents(path.dirname(absolute));
         const resolved = path.join(directory, path.basename(absolute));
         const output = outputs.get(resolved.toLowerCase());
         if (output) {
@@ -113,7 +113,7 @@ function containsPath(directory: string, target: string): boolean {
     return !path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep);
 }
 
-function resolveDirectory(outDir: string): string {
+function resolveDirectoryThroughExistingParents(outDir: string): string {
     // The output directory may not exist yet. Resolve links in its existing parents.
     let ancestor = outDir;
     while (!fs.existsSync(ancestor) && path.dirname(ancestor) !== ancestor) {
@@ -125,7 +125,7 @@ function resolveDirectory(outDir: string): string {
 
 function validateOutputDirectory(inDir: string, outDir: string): void {
     const realInDir = fs.realpathSync.native(inDir);
-    const realOutDir = resolveDirectory(outDir);
+    const realOutDir = resolveDirectoryThroughExistingParents(outDir);
     if (
         (containsPath(inDir, outDir) && isInsidePack(inDir, outDir)) ||
         (containsPath(realInDir, realOutDir) && isInsidePack(realInDir, realOutDir))
@@ -157,7 +157,7 @@ export function getPackTargets(inDir: string, outDir: string): PackTarget[] {
             throw new Error(`MIX output '${destination}' is a directory.`);
         }
 
-        const key = path.join(resolveDirectory(outputDir), name + '.mix').toLowerCase();
+        const key = path.join(resolveDirectoryThroughExistingParents(outputDir), name + '.mix').toLowerCase();
         const existing = outputs.get(key);
         if (existing) {
             throw new Error(`Conflicting MIX output '${destination}' for '${existing.source}' and '${source}'.`);
