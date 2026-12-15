@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { crc32 } from 'node:zlib';
 
-import CRC32 from './CRC32.ts';
 import ExBuffer from './ExBuffer.ts';
 import ExFS from './ExFS.ts';
 
@@ -140,6 +140,6 @@ export default class MIXFile {
             while (b--) fileName += fileName[a2];
         }
 
-        return CRC32(fileName);
+        return crc32(Buffer.from(fileName, 'latin1'));
     }
 }
