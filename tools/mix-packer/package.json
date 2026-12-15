@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#/*": "./*"
+  },
   "main": "index.ts",
   "scripts": {
     "start": "node index.ts"

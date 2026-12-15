@@ -13,55 +13,49 @@ class FileItemArray {
     }
 }
 
-export default class ExBuffer {
+export default class BinaryWriter {
     fileItems = new FileItemArray();
-    buffer: Buffer;
-    offset: number;
+    private buffer: Buffer;
+    private length: number;
 
     // `size` is the expected number of bytes; the buffer grows if more is written.
     constructor(size: number) {
-        this.offset = 0;
+        this.length = 0;
         this.buffer = Buffer.allocUnsafe(Math.max(size, 1));
     }
 
-    GetBuffer(): Buffer {
-        return this.buffer.subarray(0, this.offset);
+    toBuffer(): Buffer {
+        return this.buffer.subarray(0, this.length);
     }
 
-    findOrCopy(source: Buffer) {
+    writeUniqueBuffer(source: Buffer) {
         let result = this.fileItems.find(source);
         if (result === -1) {
-            result = this.copy(source);
+            result = this.writeBuffer(source);
         }
         return result;
     }
 
-    copy(source: Buffer) {
-        const result = this.offset;
-        this.reserve(source.length);
+    writeBuffer(source: Buffer) {
+        const result = this.length;
+        this.ensureCapacity(source.length);
         source.copy(this.buffer, result);
-        this.offset += source.length;
-        this.fileItems.add(this.buffer.subarray(result, this.offset), result);
+        this.length += source.length;
+        this.fileItems.add(this.buffer.subarray(result, this.length), result);
 
         return result;
-    }
-
-    write(value: number) {
-        this.reserve(4);
-        this.buffer.writeUInt32LE(value, this.offset);
-        this.offset += 4;
     }
 
     // Make room for `length` more bytes. Buffer.copy drops whatever does not fit in the target
     // without an error, so a buffer that is too small would silently produce a MIX whose index
     // describes bytes that were never written.
-    private reserve(length: number) {
-        const needed = this.offset + length;
+    private ensureCapacity(length: number) {
+        const needed = this.length + length;
         if (needed <= this.buffer.length) {
             return;
         }
         const grown = Buffer.allocUnsafe(Math.max(needed, this.buffer.length * 2));
-        this.buffer.copy(grown, 0, 0, this.offset);
+        this.buffer.copy(grown, 0, 0, this.length);
         this.buffer = grown;
     }
 }

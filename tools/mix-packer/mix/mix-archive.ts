@@ -2,53 +2,52 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { crc32 } from 'node:zlib';
 
-import ExBuffer from './ExBuffer.ts';
-import ExFS from './ExFS.ts';
+import ExFS from '#/ExFS.ts';
+import { toInt32 } from '#/utils/bitwise.ts';
 
-export default class MIXFile {
+import BinaryWriter from './binary-writer.ts';
+
+interface MixEntry {
+    id: number;
+    offset: number;
+    size: number;
+    fileName: string;
+}
+
+export default class MixArchive {
     folderPath: string;
-    body: ExBuffer;
-
-    includedFilesID: Map<
-        number,
-        {
-            id: number;
-            offset: number;
-            size: number;
-            fileName: string;
-        }
-    >;
+    private readonly body: BinaryWriter;
+    private readonly entries = new Map<number, MixEntry>();
 
     // CreateFromFolder
     constructor(folderPath: string) {
         this.folderPath = folderPath;
-        this.includedFilesID = new Map();
 
         const filesArray = ExFS.GetFileArray(this.folderPath);
 
         // Size the body from the files that go into it, not from a folder-size estimate.
         const bodySize = filesArray.reduce((sum, filePath) => sum + ExFS.GetFileSize(filePath), 0);
-        this.body = new ExBuffer(bodySize);
+        this.body = new BinaryWriter(bodySize);
 
         for (const filePath of filesArray) {
             this.addFile(filePath);
         }
     }
 
-    addFile(filePath: string) {
+    private addFile(filePath: string) {
         const fileName = path.basename(filePath);
-        const id = MIXFile.getID(fileName);
+        const id = MixArchive.getID(fileName);
 
-        const existing = this.includedFilesID.get(id);
+        const existing = this.entries.get(id);
         if (existing) {
             throw new Error(`MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${fileName}'.`);
         }
 
         const fileBuffer = ExFS.GetFile(filePath);
-        const offset = this.body.findOrCopy(fileBuffer);
+        const offset = this.body.writeUniqueBuffer(fileBuffer);
         const size = fileBuffer.length;
 
-        this.includedFilesID.set(id, { id, offset, size, fileName });
+        this.entries.set(id, { id, offset, size, fileName });
 
         return this;
     }
@@ -56,7 +55,7 @@ export default class MIXFile {
     addLocalMixDatabase() {
         const fileName = 'local mix database.dat';
 
-        const fileList = Array.from(this.includedFilesID.values()).map((el) => el.fileName);
+        const fileList = Array.from(this.entries.values()).map((el) => el.fileName);
         fileList.push(fileName);
         fileList.sort();
 
@@ -74,61 +73,44 @@ export default class MIXFile {
         fileBuffer.writeInt32LE(fileList.length, 0x30);
         fileBuffer.write(body, 0x34);
 
-        const id = MIXFile.getID(fileName);
-        const offset = this.body.findOrCopy(fileBuffer);
-        this.includedFilesID.set(id, { id, offset, size, fileName });
+        const id = MixArchive.getID(fileName);
+        const offset = this.body.writeUniqueBuffer(fileBuffer);
+        this.entries.set(id, { id, offset, size, fileName });
 
         return this;
     }
 
-    getHeader() {
-        const array = Array.from(this.includedFilesID.values());
-        array.sort((a, b) => ~~a.id - ~~b.id);
+    private getHeader(bodySize: number): Buffer {
+        const entries = [...this.entries.values()].sort((a, b) => toInt32(a.id) - toInt32(b.id));
+        const flagsSize = 4;
+        const header = Buffer.alloc(flagsSize + 6 + entries.length * 12);
+        let offset = header.writeUInt16LE(entries.length, flagsSize);
+        offset = header.writeUInt32LE(bodySize, offset);
 
-        const buf = new ExBuffer(array.length * 12 + 10);
-        buf.offset = 10;
-
-        for (const item of array) {
-            buf.write(item.id);
-            buf.write(item.offset);
-            buf.write(item.size);
+        for (const entry of entries) {
+            offset = header.writeUInt32LE(entry.id, offset);
+            offset = header.writeUInt32LE(entry.offset, offset);
+            offset = header.writeUInt32LE(entry.size, offset);
         }
-
-        const result = buf.GetBuffer();
-        result.writeUInt32LE(0x00_00_00_00, 0);
-        result.writeUInt16LE(array.length, 4);
-        result.writeUInt32LE(this.body.offset, 6);
-
-        return result;
-    }
-
-    getBody() {
-        return this.body.GetBuffer();
+        return header;
     }
 
     save(mixPath: string): this {
         this.addLocalMixDatabase();
-        const headerBuffer = this.getHeader();
-        const bodyBuffer = this.getBody();
-        if (bodyBuffer.length !== this.body.offset) {
-            throw new Error(
-                `${mixPath}: the index describes ${this.body.offset} bytes but only ${bodyBuffer.length} were collected`,
-            );
-        }
-
-        fs.writeFileSync(mixPath, headerBuffer);
-        fs.appendFileSync(mixPath, bodyBuffer);
+        const body = this.body.toBuffer();
+        const header = this.getHeader(body.length);
+        fs.writeFileSync(mixPath, header);
+        fs.appendFileSync(mixPath, body);
 
         const written = fs.statSync(mixPath).size;
-        const expected = headerBuffer.length + bodyBuffer.length;
+        const expected = header.length + body.length;
         if (written !== expected) {
             throw new Error(`${mixPath}: wrote ${written} bytes, expected ${expected}`);
         }
-        console.log(`${mixPath}: ${this.includedFilesID.size} files, ${written} bytes`);
+        console.log(`${mixPath}: ${this.entries.size} files, ${written} bytes`);
         return this;
     }
 
-    // ===== statics =====
     static getID(fileName: string): number {
         fileName = fileName.toUpperCase();
 

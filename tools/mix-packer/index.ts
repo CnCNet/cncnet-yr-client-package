@@ -2,7 +2,7 @@ import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import ExFS from './ExFS.ts';
-import MIXFile from './MIXFile.ts';
+import MixArchive from './mix/mix-archive.ts';
 
 function getOptions() {
     const { values } = parseArgs({
@@ -51,7 +51,7 @@ function main() {
         const pack = path.join(parse.dir, parse.base);
 
         console.log(mix);
-        new MIXFile(pack).save(mix);
+        new MixArchive(pack).save(mix);
     }
 }
 
