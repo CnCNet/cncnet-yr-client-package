@@ -3,7 +3,6 @@ import { test } from 'node:test';
 
 import { getNameIdAlgorithm, type NameFormat } from '#/mix/name-format.ts';
 
-// Known IDs from mix-arc, src/internal/names/nameformat.
 const vectors: Record<NameFormat, [string, number][]> = {
     rol1: [
         ['', 0],
