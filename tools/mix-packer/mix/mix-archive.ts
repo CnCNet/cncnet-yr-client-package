@@ -1,11 +1,15 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { crc32 } from 'node:zlib';
 
 import { toInt32 } from '#/utils/bitwise.ts';
 
 import BinaryWriter from './binary-writer.ts';
 import * as constants from './constants.ts';
+import type { NameIdAlgorithm } from './name-format.ts';
+
+export interface MixOptions {
+    nameIdAlgorithm: NameIdAlgorithm;
+}
 
 interface MixEntry {
     id: number;
@@ -15,27 +19,29 @@ interface MixEntry {
 }
 
 export default class MixArchive {
+    private readonly options: MixOptions;
     private readonly body: BinaryWriter;
     private readonly entries = new Map<number, MixEntry>();
 
-    constructor(files: readonly string[]) {
+    constructor(files: readonly string[], options: MixOptions) {
+        this.options = options;
+
         const bodySize = files.reduce((sum, filePath) => sum + fs.statSync(filePath).size, 0);
         this.body = new BinaryWriter(bodySize);
 
         for (const file of files) {
             this.addFile(file);
         }
+        this.addLocalMixDatabase();
     }
 
     private addFile(filePath: string) {
         const fileName = path.basename(filePath);
-        const id = MixArchive.getID(fileName);
-
+        const id = this.options.nameIdAlgorithm.getId(fileName);
         const existing = this.entries.get(id);
         if (existing) {
             throw new Error(`MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${fileName}'.`);
         }
-
         const fileBuffer = fs.readFileSync(filePath);
         const offset = this.body.writeUniqueBuffer(fileBuffer);
         const size = fileBuffer.length;
@@ -45,8 +51,15 @@ export default class MixArchive {
         return this;
     }
 
-    addLocalMixDatabase() {
+    private addLocalMixDatabase() {
         const fileName = constants.localDatabaseName;
+        const id = this.options.nameIdAlgorithm.getId(constants.localDatabaseName);
+        const existing = this.entries.get(id);
+        if (existing) {
+            throw new Error(
+                `MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${constants.localDatabaseName} (generated XCC database)'.`,
+            );
+        }
 
         const fileList = Array.from(this.entries.values()).map((el) => el.fileName);
         fileList.push(fileName);
@@ -66,11 +79,8 @@ export default class MixArchive {
         fileBuffer.writeInt32LE(fileList.length, 0x30);
         fileBuffer.write(body, 0x34);
 
-        const id = MixArchive.getID(fileName);
         const offset = this.body.writeUniqueBuffer(fileBuffer);
         this.entries.set(id, { id, offset, size, fileName });
-
-        return this;
     }
 
     private getHeader(bodySize: number): Buffer {
@@ -89,7 +99,6 @@ export default class MixArchive {
     }
 
     save(mixPath: string): this {
-        this.addLocalMixDatabase();
         const body = this.body.toBuffer();
         const header = this.getHeader(body.length);
         fs.writeFileSync(mixPath, header);
@@ -102,19 +111,5 @@ export default class MixArchive {
         }
         console.log(`${mixPath}: ${this.entries.size} files, ${written} bytes`);
         return this;
-    }
-
-    static getID(fileName: string): number {
-        fileName = fileName.toUpperCase();
-
-        const a1 = fileName.length % 4;
-        if (a1) {
-            const a2 = fileName.length & ~3;
-            fileName += String.fromCharCode(a1);
-            let b = 3 - a1;
-            while (b--) fileName += fileName[a2];
-        }
-
-        return crc32(Buffer.from(fileName, 'latin1'));
     }
 }
