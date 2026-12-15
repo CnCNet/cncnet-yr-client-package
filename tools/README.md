@@ -35,6 +35,6 @@ Most utilities are run from the `tools` root via `npm run <script>`.
 ## Notes
 
 - `csf-converter` requires the .NET 8 runtime; `Ra2CsfFileCLI` is vendored in `csf-converter/Ra2CsfFileCLI`. The build workflow installs .NET automatically; for local setup see `csf-converter/README.md`.
-- `mix-packer` requires `--inDir` and `--outDir` when run directly. These arguments are already provided in the root script.
+- [MIX Packer](mix-packer/README.md) defaults to the `yr` profile and classic headers. Use `npm run mix-packer -- --layout extended` for the previous format.
 - `build-installer`, `mpmaps-updater`, `map-name-case-fix`, and `version-writer` require `--workingDir` when run directly. The root scripts use `../../package`.
 - `release-tag-validator`, `release-asset-uploader`, and `publish-release` are intended to run in CI or in an environment with the required GitHub, SSH, and IRC parameters.

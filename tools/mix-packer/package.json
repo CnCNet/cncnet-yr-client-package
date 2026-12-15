@@ -3,15 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#/*": "./*"
+  },
   "main": "index.ts",
   "scripts": {
     "start": "node index.ts"
-  },
-  "dependencies": {
-    "fs-extra": "^11.3.4",
-    "glob": "^15.0.3"
-  },
-  "devDependencies": {
-    "@types/fs-extra": "^11.0.4"
   }
 }
