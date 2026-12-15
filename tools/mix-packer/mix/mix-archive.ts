@@ -7,9 +7,12 @@ import BinaryWriter from './binary-writer.ts';
 import * as constants from './constants.ts';
 import type { NameIdAlgorithm } from './name-format.ts';
 
+export type MixLayout = 'classic' | 'extended';
+
 export interface MixOptions {
     xccGameId: number;
     nameIdAlgorithm: NameIdAlgorithm;
+    layout: MixLayout;
     includeLmd: boolean;
 }
 
@@ -76,7 +79,8 @@ export default class MixArchive {
     }
 
     private addLocalMixDatabase() {
-        if (!this.options.includeLmd) return;
+        // A zero entry count would make an empty classic archive look extended.
+        if (!this.options.includeLmd && (this.options.layout === 'extended' || this.entries.size > 0)) return;
 
         const id = this.options.nameIdAlgorithm.getId(constants.localDatabaseName);
         const existing = this.entries.get(id);
@@ -85,15 +89,15 @@ export default class MixArchive {
                 `MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${constants.localDatabaseName} (generated XCC database)'.`,
             );
         }
-        const data = this.buildLocalDatabase();
+        const data = this.options.includeLmd ? this.buildLocalDatabase() : Buffer.alloc(0);
         const offset = this.body.writeUniqueBuffer(data);
         this.entries.set(id, { id, offset, size: data.length, fileName: constants.localDatabaseName });
     }
 
     private getHeader(bodySize: number): Buffer {
         const entries = [...this.entries.values()].sort((a, b) => toInt32(a.id) - toInt32(b.id));
-        const flagsSize = 4;
-        const header = Buffer.alloc(flagsSize + 6 + entries.length * 12);
+        const flagsSize = this.options.layout === 'extended' ? constants.extendedFlagsSize : 0;
+        const header = Buffer.alloc(flagsSize + constants.classicHeaderSize + entries.length * 12);
         let offset = header.writeUInt16LE(entries.length, flagsSize);
         offset = header.writeUInt32LE(bodySize, offset);
 

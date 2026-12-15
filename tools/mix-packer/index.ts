@@ -15,6 +15,7 @@ function getOptions() {
             outDir: { type: 'string', short: 'o' },
             xccGameId: { type: 'string' },
             nameFormat: { type: 'string' },
+            layout: { type: 'string', default: 'classic' },
             'no-lmd': { type: 'boolean', default: false },
         },
     });
@@ -28,9 +29,17 @@ function getOptions() {
     if (!/^\d+$/.test(xccGameId) || Number(xccGameId) > 255) {
         throw new Error('Invalid --xccGameId. Use an integer from 0 to 255.');
     }
+    const layout = profile.supportedLayouts.find((value) => value === values.layout);
+    if (!layout) {
+        throw new Error(
+            `Invalid --layout '${values.layout}' for --game ${profile.id}. Supported layouts: ${profile.supportedLayouts.join(', ')}.`,
+        );
+    }
+
     const options: MixOptions = {
         xccGameId: Number(xccGameId),
         nameIdAlgorithm: getNameIdAlgorithm(values.nameFormat ?? profile.nameFormat),
+        layout,
         includeLmd: !values['no-lmd'],
     };
     return {
@@ -44,7 +53,7 @@ function main() {
     const { inDir, outDir, options } = getOptions();
     const targets = packFiles.getPackTargets(inDir, outDir);
 
-    console.log(`Packing MIX files from '${inDir}' to '${outDir}'`);
+    console.log(`Packing ${options.layout} MIX files from '${inDir}' to '${outDir}'`);
     fs.mkdirSync(outDir, { recursive: true });
 
     for (const { files, destination } of targets) {
