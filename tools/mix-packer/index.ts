@@ -1,8 +1,9 @@
+import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import ExFS from './ExFS.ts';
 import MixArchive from './mix/mix-archive.ts';
+import * as packFiles from './pack-files.ts';
 
 function getOptions() {
     const { values } = parseArgs({
@@ -32,36 +33,14 @@ function getOptions() {
 
 function main() {
     const { inDir, outDir } = getOptions();
+    const targets = packFiles.getPackTargets(inDir, outDir);
 
     console.log(`Packing MIX files from '${inDir}' to '${outDir}'`);
+    fs.mkdirSync(outDir, { recursive: true });
 
-    ExFS.deleteAllMix(inDir);
-    const packArray = ExFS.GetPackArray(inDir);
-
-    for (const item of packArray) {
-        const parse = path.parse(item);
-
-        let currentOutDir = path.normalize(parse.dir);
-        if (!inPack(currentOutDir, inDir)) {
-            currentOutDir = outDir;
-        }
-
-        ExFS.mkdir(currentOutDir);
-        const mix = path.join(currentOutDir, parse.name + '.mix');
-        const pack = path.join(parse.dir, parse.base);
-
-        console.log(mix);
-        new MixArchive(pack).save(mix);
+    for (const { files, destination } of targets) {
+        new MixArchive(files).save(destination);
     }
-}
-
-function inPack(mixDir: string, inDir: string) {
-    return (
-        mixDir
-            .replace(inDir, '')
-            .split(path.sep)
-            .findIndex((i) => i.endsWith('.pack')) !== -1
-    );
 }
 
 try {

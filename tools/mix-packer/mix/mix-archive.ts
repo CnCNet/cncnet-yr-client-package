@@ -2,10 +2,10 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { crc32 } from 'node:zlib';
 
-import ExFS from '#/ExFS.ts';
 import { toInt32 } from '#/utils/bitwise.ts';
 
 import BinaryWriter from './binary-writer.ts';
+import * as constants from './constants.ts';
 
 interface MixEntry {
     id: number;
@@ -15,22 +15,15 @@ interface MixEntry {
 }
 
 export default class MixArchive {
-    folderPath: string;
     private readonly body: BinaryWriter;
     private readonly entries = new Map<number, MixEntry>();
 
-    // CreateFromFolder
-    constructor(folderPath: string) {
-        this.folderPath = folderPath;
-
-        const filesArray = ExFS.GetFileArray(this.folderPath);
-
-        // Size the body from the files that go into it, not from a folder-size estimate.
-        const bodySize = filesArray.reduce((sum, filePath) => sum + ExFS.GetFileSize(filePath), 0);
+    constructor(files: readonly string[]) {
+        const bodySize = files.reduce((sum, filePath) => sum + fs.statSync(filePath).size, 0);
         this.body = new BinaryWriter(bodySize);
 
-        for (const filePath of filesArray) {
-            this.addFile(filePath);
+        for (const file of files) {
+            this.addFile(file);
         }
     }
 
@@ -43,7 +36,7 @@ export default class MixArchive {
             throw new Error(`MIX ID 0x${id.toString(16)} collision: '${existing.fileName}' and '${fileName}'.`);
         }
 
-        const fileBuffer = ExFS.GetFile(filePath);
+        const fileBuffer = fs.readFileSync(filePath);
         const offset = this.body.writeUniqueBuffer(fileBuffer);
         const size = fileBuffer.length;
 
@@ -53,7 +46,7 @@ export default class MixArchive {
     }
 
     addLocalMixDatabase() {
-        const fileName = 'local mix database.dat';
+        const fileName = constants.localDatabaseName;
 
         const fileList = Array.from(this.entries.values()).map((el) => el.fileName);
         fileList.push(fileName);
