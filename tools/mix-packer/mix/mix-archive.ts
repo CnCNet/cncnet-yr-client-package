@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
@@ -143,18 +144,33 @@ export default class MixArchive {
         return header;
     }
 
+    private writeArchive(fd: number, mixPath: string, header: Buffer, body: Buffer): void {
+        const expected = header.length + body.length;
+        try {
+            fs.writeFileSync(fd, header);
+            fs.writeFileSync(fd, body);
+            const written = fs.fstatSync(fd).size;
+            if (written !== expected) {
+                throw new Error(`${mixPath}: wrote ${written} bytes, expected ${expected}`);
+            }
+        } finally {
+            fs.closeSync(fd);
+        }
+    }
+
     save(mixPath: string): this {
         const body = this.body.toBuffer();
         const header = this.getHeader(body.length);
-        fs.writeFileSync(mixPath, header);
-        fs.appendFileSync(mixPath, body);
-
-        const written = fs.statSync(mixPath).size;
-        const expected = header.length + body.length;
-        if (written !== expected) {
-            throw new Error(`${mixPath}: wrote ${written} bytes, expected ${expected}`);
+        const tempPath = path.join(path.dirname(mixPath), `.${randomUUID()}.tmp`);
+        const fd = fs.openSync(tempPath, 'wx');
+        try {
+            this.writeArchive(fd, mixPath, header, body);
+            fs.renameSync(tempPath, mixPath);
+        } catch (error) {
+            fs.rmSync(tempPath, { force: true });
+            throw error;
         }
-        console.log(`${mixPath}: ${this.entries.length} files, ${written} bytes`);
+        console.log(`${mixPath}: ${this.entries.length} files, ${header.length + body.length} bytes`);
         return this;
     }
 }
