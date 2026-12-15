@@ -31,6 +31,8 @@ interface LocalDatabase {
 
 export default class MixArchive {
     private readonly options: MixOptions;
+    private readonly flagsSize: number;
+    private readonly headerSize: number;
     private readonly body: BinaryWriter;
     private readonly entries = new Map<number, MixEntry>();
 
@@ -38,17 +40,23 @@ export default class MixArchive {
         this.options = options;
         // A zero entry count would make an empty classic archive look extended.
         const needsDatabaseEntry = options.includeLmd || (options.layout === 'classic' && files.length === 0);
+        const count = files.length + Number(needsDatabaseEntry);
+        if (count > constants.maxEntries) {
+            throw new Error(`MIX has ${count} entries, exceeding the limit of ${constants.maxEntries}.`);
+        }
+
+        this.flagsSize = options.layout === 'extended' ? constants.extendedFlagsSize : 0;
+        this.headerSize = this.flagsSize + constants.classicHeaderSize + count * constants.indexEntrySize;
+        const maxBodySize = constants.maxArchiveSize - this.headerSize;
+
         const databaseNames = options.includeLmd
             ? [...files.map((file) => path.basename(file)), constants.localDatabaseName].sort()
             : [];
         const databaseSize = options.includeLmd
             ? databaseNames.reduce((size, name) => size + name.length + 1, constants.databaseHeaderSize)
             : 0;
-        const bodySize = files.reduce((sum, file) => {
-            const size = fs.statSync(file).size;
-            return sum + size;
-        }, databaseSize);
-        this.body = new BinaryWriter(bodySize);
+        const bodySize = this.calculateBodySize(files, databaseSize, maxBodySize);
+        this.body = new BinaryWriter(bodySize, maxBodySize);
 
         for (const file of files) {
             const fileName = path.basename(file);
@@ -72,6 +80,16 @@ export default class MixArchive {
             }
             this.addLocalDatabase({ id, names: databaseNames, size: databaseSize }, options.xccGameId);
         }
+    }
+
+    private calculateBodySize(files: readonly string[], databaseSize: number, maxBodySize: number): number {
+        let total = databaseSize;
+        for (const file of files) {
+            const size = fs.statSync(file).size;
+            if (size > maxBodySize) throw new Error(`File exceeds the MIX size limit: '${file}'.`);
+            total += size;
+        }
+        return total;
     }
 
     private addLocalDatabase({ id, names, size }: LocalDatabase, xccGameId: number): void {
@@ -102,9 +120,8 @@ export default class MixArchive {
 
     private getHeader(bodySize: number): Buffer {
         const entries = [...this.entries.values()].sort((a, b) => toInt32(a.id) - toInt32(b.id));
-        const flagsSize = this.options.layout === 'extended' ? constants.extendedFlagsSize : 0;
-        const header = Buffer.alloc(flagsSize + constants.classicHeaderSize + entries.length * 12);
-        let offset = header.writeUInt16LE(entries.length, flagsSize);
+        const header = Buffer.alloc(this.headerSize);
+        let offset = header.writeUInt16LE(entries.length, this.flagsSize);
         offset = header.writeUInt32LE(bodySize, offset);
 
         for (const entry of entries) {

@@ -2,8 +2,12 @@ export default class BinaryWriter {
     private readonly offsetsBySize = new Map<number, number[]>();
     private buffer: Buffer;
     private length = 0;
-    constructor(size: number) {
-        this.buffer = Buffer.allocUnsafe(size);
+    private readonly maxSize: number;
+
+    constructor(size: number, maxSize: number) {
+        this.maxSize = maxSize;
+        // An estimate above the limit may still fit after deduplication.
+        this.buffer = Buffer.allocUnsafe(size <= maxSize ? size : 0);
     }
 
     toBuffer(): Buffer {
@@ -21,6 +25,12 @@ export default class BinaryWriter {
 
     // Generate data directly in the unused part of the buffer.
     writeGeneratedBuffer(size: number, write: (target: Buffer) => void): number {
+        // At the limit, a generated entry can still match existing data.
+        if (this.length + size > this.maxSize && this.offsetsBySize.has(size)) {
+            const candidate = Buffer.alloc(size);
+            write(candidate);
+            return this.writeUniqueBuffer(candidate);
+        }
         this.ensureCapacity(size);
         const target = this.buffer.subarray(this.length, this.length + size);
         target.fill(0);
@@ -45,9 +55,12 @@ export default class BinaryWriter {
 
     private ensureCapacity(size: number): void {
         const needed = this.length + size;
+        if (needed > this.maxSize) {
+            throw new Error(`MIX body exceeds the maximum size of ${this.maxSize} bytes.`);
+        }
         if (needed <= this.buffer.length) return;
 
-        const capacity = Math.max(needed, this.buffer.length * 2);
+        const capacity = Math.min(this.maxSize, Math.max(needed, this.buffer.length * 2));
         const grown = Buffer.allocUnsafe(capacity);
         this.buffer.copy(grown, 0, 0, this.length);
         this.buffer = grown;
