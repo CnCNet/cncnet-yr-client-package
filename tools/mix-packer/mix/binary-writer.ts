@@ -23,21 +23,6 @@ export default class BinaryWriter {
         return this.commit(source.length);
     }
 
-    // Generate data directly in the unused part of the buffer.
-    writeGeneratedBuffer(size: number, write: (target: Buffer) => void): number {
-        // At the limit, a generated entry can still match existing data.
-        if (this.length + size > this.maxSize && this.offsetsBySize.has(size)) {
-            const candidate = Buffer.alloc(size);
-            write(candidate);
-            return this.writeUniqueBuffer(candidate);
-        }
-        this.ensureCapacity(size);
-        const target = this.buffer.subarray(this.length, this.length + size);
-        target.fill(0);
-        write(target);
-        return this.findOffset(target) ?? this.commit(size);
-    }
-
     private findOffset(source: Buffer): number | undefined {
         return this.offsetsBySize
             .get(source.length)

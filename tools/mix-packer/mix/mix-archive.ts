@@ -23,12 +23,6 @@ interface MixEntry {
     size: number;
 }
 
-interface LocalDatabase {
-    id: number;
-    names: string[];
-    size: number;
-}
-
 export default class MixArchive {
     private readonly flagsSize: number;
     private readonly headerSize: number;
@@ -51,14 +45,14 @@ export default class MixArchive {
         const maxBodySize = constants.maxArchiveSize - this.headerSize;
 
         const { sources, database } = this.prepareFiles(files, options, needsDatabaseEntry);
-        const bodySize = this.calculateBodySize(files, database?.size ?? 0, maxBodySize);
+        const bodySize = this.calculateBodySize(files, database?.data.length ?? 0, maxBodySize);
         this.body = new BinaryWriter(bodySize, maxBodySize);
 
         for (const { filePath, id } of sources) {
-            this.addFile(filePath, id);
+            this.addEntry(id, fs.readFileSync(filePath));
         }
         if (database) {
-            this.addLocalDatabase(database, options.xccGameId);
+            this.addEntry(database.id, database.data);
         }
     }
 
@@ -84,11 +78,8 @@ export default class MixArchive {
         if (!needsDatabaseEntry) return { sources, database: undefined };
 
         const id = registerName(constants.localDatabaseName, `${constants.localDatabaseName} (generated XCC database)`);
-        names.sort();
-        const size = options.includeLmd
-            ? names.reduce((sum, name) => sum + name.length + 1, constants.databaseHeaderSize)
-            : 0;
-        return { sources, database: { id, names, size } };
+        const data = options.includeLmd ? this.createLocalDatabase(names, options.xccGameId) : Buffer.alloc(0);
+        return { sources, database: { id, data } };
     }
 
     private calculateBodySize(files: readonly string[], databaseSize: number, maxBodySize: number): number {
@@ -101,36 +92,34 @@ export default class MixArchive {
         return total;
     }
 
-    private addFile(filePath: string, id: number): void {
-        const data = fs.readFileSync(filePath);
+    private addEntry(id: number, data: Buffer): void {
         const offset = this.body.writeUniqueBuffer(data);
         this.entries.push({ id, offset, size: data.length });
     }
 
-    private addLocalDatabase({ id, names, size }: LocalDatabase, xccGameId: number): void {
-        const offset = this.body.writeGeneratedBuffer(size, (target) => {
-            if (size > 0) this.writeLocalDatabase(target, names, xccGameId);
-        });
-        this.entries.push({ id, offset, size });
-    }
+    private createLocalDatabase(names: string[], xccGameId: number): Buffer {
+        const size = names.reduce((sum, name) => sum + name.length + 1, constants.databaseHeaderSize);
+        const target = Buffer.alloc(size);
 
-    private writeLocalDatabase(target: Buffer, names: string[], xccGameId: number): void {
         // The 32-byte XCC signature consists of 24 ASCII bytes followed by eight fixed bytes.
         target.write('XCC by Olaf van der Spek', 0);
         target.writeUInt32BE(0x1a041727, 0x18);
         target.writeUInt32BE(0x10198000, 0x1c);
 
-        // Five little-endian 32-bit fields follow the signature. BinaryWriter zeroes the buffer,
+        // Five little-endian 32-bit fields follow the signature. Buffer.alloc zeroes the buffer,
         // so the type (0x24), version (0x28) and upper three bytes of the game ID stay zero.
         target.writeUInt32LE(target.length, 0x20); // Total size including the 52-byte header.
         target.writeUInt8(xccGameId, 0x2c);
         target.writeUInt32LE(names.length, 0x30); // Includes the database's own filename.
 
         // Each ASCII filename starts after the previous name's single zero terminator.
+        const sortedNames = names.sort();
         let offset = constants.databaseHeaderSize;
-        for (const name of names) {
+        for (const name of sortedNames) {
             offset += target.write(name, offset, 'ascii') + 1;
         }
+
+        return target;
     }
 
     private getHeader(bodySize: number): Buffer {

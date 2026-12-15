@@ -45,6 +45,24 @@ for (const layout of ['classic', 'extended'] as const) {
     });
 }
 
+test('the XCC database shares its offset with an identical input file', (t) => {
+    const { file, output } = createFixture(t);
+    const resource = file('rules.ini', '');
+    const withDatabase = { ...options, includeLmd: true };
+    const bodyStart = 6 + 2 * 12; // Classic header and two index entries.
+
+    new MixArchive([resource], withDatabase).save(output);
+    const database = fs.readFileSync(output).subarray(bodyStart);
+    fs.writeFileSync(resource, database);
+
+    new MixArchive([resource], withDatabase).save(output);
+    const archive = fs.readFileSync(output);
+    assert.equal(archive.readUInt16LE(0), 2);
+    assert.equal(archive.readUInt32LE(10), 0);
+    assert.equal(archive.readUInt32LE(22), 0);
+    assert.deepEqual(archive.subarray(bodyStart), database);
+});
+
 test('empty archives without XCC have unambiguous headers', (t) => {
     const { output } = createFixture(t);
     new MixArchive([], options).save(output);
