@@ -32,9 +32,8 @@ A user can use [Ra2CsfToolsGUI](https://github.com/SadPencil/Ra2CsfToolsGUI) to 
 Please follow these rules:
 
 1. `stringtable00` is reserved for Ares and Phobos strings. `stringtable01` is reserved for yrpp-spawner strings. A translation ini file may contain **more** labels than the English file because Ares, Phobos, and yrpp-spawner have the default English text as a fallback. Do not remove labels that exist only in a translation.
-2.  `stringtable02` is used for CnCNet YR buildings and units.
-3. For any string table `stringtable02` and above, the English file and each translation with the same number must contain exactly the same labels. If a PR adds, removes, or renames a label in the English file, update every matching translation file in the same PR. Add new labels with the English text as a placeholder until a translator provides the translation.
-4. Review the `.ini` diff in your PR. Since the source is text, GitHub displays a readable diff and no separate CSF diff needs to be attached.
+2.  `stringtable02` is used for CnCNet YR buildings and units. For string table `stringtable02` and above, the English file and each translation with the same number must contain exactly the same labels. If a PR adds, removes, or renames a label in the English file, update every matching translation file in the same PR. Add new labels with the English text as a placeholder until a translator provides the translation.
+3. Review the `.ini` diff in your PR. Since the source is text, GitHub displays a readable diff and no separate CSF diff needs to be attached.
 
 CI check for these rules is not implemented yet. Reviewers are responsible for checking it.
 
