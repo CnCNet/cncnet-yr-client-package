@@ -5,40 +5,45 @@ interface GameProfileDefinition {
     readonly id: string;
     readonly nameFormat: NameFormat;
     readonly xccGameId: number;
+    readonly layout: MixLayout;
     readonly supportedLayouts: readonly [MixLayout, ...MixLayout[]];
 }
 
 export const gameProfiles = [
     {
-        id: 'td', //
+        id: 'td',
         nameFormat: 'rol1',
         xccGameId: 0,
+        layout: 'classic',
         supportedLayouts: [
             'classic', //
         ],
     },
     {
-        id: 'ra1', //
+        id: 'ra1',
         nameFormat: 'rol1',
         xccGameId: 1,
+        layout: 'extended',
         supportedLayouts: [
             'classic', //
             'extended',
         ],
     },
     {
-        id: 'ts', //
+        id: 'ts',
         nameFormat: 'padded-crc32',
         xccGameId: 2,
+        layout: 'extended',
         supportedLayouts: [
             'classic', //
             'extended',
         ],
     },
     {
-        id: 'yr', //
+        id: 'yr',
         nameFormat: 'padded-crc32',
         xccGameId: 5,
+        layout: 'extended',
         supportedLayouts: [
             'classic', //
             'extended',

@@ -19,7 +19,19 @@ test('CLI validates options before looking for input packs', (t) => {
     }
 });
 
-test('CLI overrides the profile algorithm and XCC ID while defaulting to classic', (t) => {
+test('yr, ts and ra1 default to extended MIX headers', (t) => {
+    const { file, output, run } = createFixture(t);
+    file('in/main.pack/rules.ini');
+    for (const game of ['yr', 'ts', 'ra1']) {
+        const result = run('--game', game, '--no-lmd', '--outDir', path.join(output, game));
+        assert.equal(result.status, 0, result.stderr);
+        const archive = fs.readFileSync(path.join(output, game, 'main.mix'));
+        assert.equal(archive.readUInt32LE(0), 0, game);
+        assert.equal(archive.readUInt16LE(4), 1, game);
+    }
+});
+
+test('CLI overrides the algorithm and XCC ID while keeping the td classic header', (t) => {
     const { file, output, run } = createFixture(t);
     file('in/main.pack/Rules.ini', 'abc');
     const result = run('--game', 'td', '--nameFormat', 'padded-crc32', '--xccGameId', '6');

@@ -15,7 +15,7 @@ function getOptions() {
             outDir: { type: 'string', short: 'o' },
             xccGameId: { type: 'string' },
             nameFormat: { type: 'string' },
-            layout: { type: 'string', default: 'classic' },
+            layout: { type: 'string' },
             'no-lmd': { type: 'boolean', default: false },
         },
     });
@@ -29,10 +29,11 @@ function getOptions() {
     if (!/^\d+$/.test(xccGameId) || Number(xccGameId) > 255) {
         throw new Error('Invalid --xccGameId. Use an integer from 0 to 255.');
     }
-    const layout = profile.supportedLayouts.find((value) => value === values.layout);
+    const requestedLayout = values.layout ?? profile.layout;
+    const layout = profile.supportedLayouts.find((value) => value === requestedLayout);
     if (!layout) {
         throw new Error(
-            `Invalid --layout '${values.layout}' for --game ${profile.id}. Supported layouts: ${profile.supportedLayouts.join(', ')}.`,
+            `Invalid --layout '${requestedLayout}' for --game ${profile.id}. Supported layouts: ${profile.supportedLayouts.join(', ')}.`,
         );
     }
 
