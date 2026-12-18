@@ -43,7 +43,8 @@ The repository follows the layout of the [CnCNet client mod base](https://github
 - `ClientFiles` - The exact file structure that makes up the client package delivered to users.
   - `Maps/<Game Mode>` - Multiplayer maps, one folder per game mode. A map lives in the folder of the first game mode listed in its `GameModes=` entry in `INI/MPMaps.ini`. `Maps/Custom` is for user maps.
   - `Resources/Compatibility` - DirectDraw renderers (`DLL`), their configs (`Configs`) and the Unix launch scripts (`Unix`), as referenced by `Resources/Renderers.ini`.
-  - `Tools` - The map editors and the map renderer shipped with the client.
+  - `Map Editor` - The World-Altering Editor (WAE) map editor shipped with the client.
+  - `Map Renderer` - The map renderer shipped with the client.
 - `Tools` - The npm workspace with the scripts that build, check and publish the package. See [Tools/README.md](Tools/README.md).
   - `VersionFileWriter` - `VersionWriter.exe` and `VersionConfig.ini`, which lists the files the updater delivers.
 - `Miscellaneous` - Files that are neither shipped to users nor part of the tools.

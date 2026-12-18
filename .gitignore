@@ -15,7 +15,6 @@
 /ClientFiles/debug/
 /ClientFiles/langmd.mix
 /ClientFiles/language.mix
-/ClientFiles/Map Editor/**
 /ClientFiles/Maps/Custom/*.map
 /ClientFiles/Maps/Custom/*.png
 /ClientFiles/Maps/Custom/*.yrm
@@ -64,9 +63,9 @@
 /ClientFiles/grfxtxt.shp
 /ClientFiles/subtitle.txt
 /ClientFiles/subtitlemd.txt
-ClientFiles/Tools/Map Editor/WAE/MapEditorLog.log
-ClientFiles/Tools/Map Editor/WAE/MapEditorSettings.ini
-ClientFiles/Tools/Map Editor/WAE/UserData/MissingTranslationValues.ini
+/ClientFiles/Map Editor/MapEditorLog.log
+/ClientFiles/Map Editor/MapEditorSettings.ini
+/ClientFiles/Map Editor/UserData/MissingTranslationValues.ini
 ClientFiles/KeyboardMD.ini
 /.claude/**
 /spawn.ini
