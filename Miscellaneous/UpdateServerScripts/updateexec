@@ -134,8 +134,11 @@ Maps\Yuri's Revenge
 ; The map editor and map renderer moved to Map Editor and Map Renderer.
 ; The FinalAlert 2 map editor is no longer shipped.
 Tools
-; The default theme's folder was renamed to CnCNet Classic
+; Themes moved to Resources\Themes
 Resources\Yuri Theme
+Resources\Allied Theme
+Resources\Soviet Theme
+Resources\Modern Theme
 ; License texts moved to Resources
 Licenses
 do_not_remove_this_line
