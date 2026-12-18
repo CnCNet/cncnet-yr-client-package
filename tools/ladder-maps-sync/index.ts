@@ -1,22 +1,25 @@
 #!/usr/bin/env node
 
+import { writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { LadderMapsSyncService } from './service/ladder-maps-sync.service.ts';
+import { LadderMapsSyncService, LadderSyncError } from './service/ladder-maps-sync.service.ts';
 
 async function main() {
     const { values: options } = parseArgs({
         options: {
             ladder: { type: 'string' },
             'dry-run': { type: 'boolean', default: false },
-            force: { type: 'boolean' },
+            report: { type: 'string' },
+            'prune-orphans': { type: 'boolean', default: false },
             help: { type: 'boolean', short: 'h' },
             version: { type: 'boolean', short: 'V' },
         },
     });
 
     if (options.version) {
-        console.log('1.0.0');
+        console.log('2.0.0');
         return;
     }
 
@@ -27,9 +30,10 @@ Synchronize ladder maps from CnCNet API to local client package
 
 Options:
   -V, --version    output the version number
-  --ladder <name>  Sync specific ladder (e.g., blitz, ra2, yr, blitz-2v2)
-  --dry-run        Preview changes without making them
-  --force          Force redownload of all maps (not yet implemented)
+  --ladder <name>  Sync specific ladder (e.g., RA2, YR, ra2-2v2, blitz, blitz-2v2)
+  --dry-run        Preview changes without modifying the package (ZIPs are still fetched into .temp)
+  --report <file>  Write a JSON report of all actions and results
+  --prune-orphans  Delete untracked old copies only listed under ladder GameModes
   -h, --help       display help for command`);
         return;
     }
@@ -39,25 +43,64 @@ Options:
 
     if (dryRun) {
         console.log('=== DRY RUN MODE ===');
-        console.log('No files will be modified. This is a preview only.\n');
+        console.log('No package files will be modified. This is a preview only.\n');
     }
 
     console.log('Starting Ladder Maps Sync...\n');
 
-    const syncService = new LadderMapsSyncService(dryRun);
+    const service = new LadderMapsSyncService(dryRun, options['prune-orphans']);
+    const results = await service.syncAllLadders(ladderFilter).catch((error: unknown) => {
+        if (error instanceof LadderSyncError) return error.results;
+        throw error;
+    });
+    const lineEndings = service.getLineEndingsResult();
 
-    if (options.force) {
-        console.log('Note: Force mode is not yet implemented.\n');
+    const problems = [...results.entries()]
+        .filter(([, r]) => r.failedDownloads.length > 0 || r.errors.length > 0)
+        .map(([name]) => name);
+    if (lineEndings.mismatched.length > 0) {
+        problems.push('line endings');
     }
 
-    await syncService.syncAllLadders(ladderFilter);
-
-    if (dryRun) {
-        console.log('\n=== DRY RUN COMPLETE ===');
-        console.log('No files were modified. Run without --dry-run to apply changes.');
-    } else {
-        console.log('\nSync completed successfully!');
+    if (options.report) {
+        const reportPath = resolve(process.env.INIT_CWD ?? process.cwd(), options.report);
+        const report = {
+            dryRun,
+            ladderFilter,
+            finishedAt: new Date().toISOString(),
+            success: problems.length === 0,
+            pools: Object.fromEntries(
+                [...results.entries()].map(([name, r]) => [name, { ...r, errors: r.errors.map((e) => e.message) }]),
+            ),
+            lineEndings,
+        };
+        writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n', 'utf-8');
+        console.log(`Report written to: ${reportPath}`);
     }
+
+    console.log('=== Summary ===');
+    for (const [name, r] of results) {
+        console.log(
+            `${name}: total=${r.totalMapsInLadder} upToDate=${r.existingMaps} adopted=${r.adoptedMaps} ` +
+                `new=${r.downloadedMaps} updated=${r.updatedMaps} deleted=${r.deletedMaps} ` +
+                `untracked=${r.untrackedMaps} orphans=${r.orphanFiles.length} pruned=${r.prunedMaps} duplicates=${r.duplicates.length} ` +
+                `failed=${r.failedDownloads.length} errors=${r.errors.length}`,
+        );
+    }
+    console.log(
+        `line endings: byteExact=${lineEndings.byteExact.length} added=${lineEndings.added.length} ` +
+            `removed=${lineEndings.removed.length} restored=${lineEndings.rewritten.length} mismatched=${lineEndings.mismatched.length}`,
+    );
+
+    if (problems.length > 0) {
+        console.error(`\n[FAILED] Problems in: ${problems.join(', ')}. See the log above.`);
+        process.exitCode = 1;
+        return;
+    }
+
+    console.log(
+        dryRun ? '\nDry run complete. Run without --dry-run to apply changes.' : '\nSync completed successfully!',
+    );
 }
 
 try {
