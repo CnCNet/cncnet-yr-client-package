@@ -47,17 +47,17 @@ jobs:
         with:
           node-version: "26"
           cache: npm
-          cache-dependency-path: tools/package-lock.json
+          cache-dependency-path: Tools/package-lock.json
 
       - name: Install tools dependencies
-        working-directory: tools
+        working-directory: Tools
         run: npm ci --omit=dev --no-audit --no-fund
 
       # This step validates the format of the tag created, if this was a published release.
       # Currently, it must be in the format "yr-X.Y" or "yr-X.Y.Z"
       - name: Validate Tag Name
         if: github.event_name == 'release'
-        working-directory: tools
+        working-directory: Tools
         run: |
           npm run release-tag-validator
 
@@ -70,14 +70,14 @@ jobs:
       - name: Run GitVersion
         uses: gittools/actions/gitversion/execute@v0.9.15
 
-      # Update versionconfig.ini with gitversion version info
-      - name: Update versionconfig.ini
+      # Update VersionConfig.ini with gitversion version info
+      - name: Update VersionConfig.ini
         # replace the second line in the file with the proper version number (X.Y.Z-dev.N)
-        run: sed -i "2 s/.*/${{env.GitVersion_SemVer}}/" ./package/versionconfig.ini
+        run: sed -i "2 s/.*/${{env.GitVersion_SemVer}}/" ./Tools/VersionFileWriter/VersionConfig.ini
 
       - name: Refresh tunnel cache
         if: github.event_name == 'release'
-        run: curl -fsSL https://cncnet.org/master-list -o package/Client/tunnel_cache
+        run: curl -fsSL https://cncnet.org/master-list -o ClientFiles/Client/tunnel_cache
 
       # CSF string tables are stored in the repository as readable .csf.ini files. The
       # game and the MIX archives need the binary .csf files, so generate them before packing.
@@ -88,34 +88,37 @@ jobs:
           dotnet-version: "8.0.x"
 
       - name: Convert CSF sources to binary
-        working-directory: tools
+        working-directory: Tools
         run: npm run csf-converter
 
       # The *.csf.ini files are build inputs only. The game-asset sources are excluded by
-      # mix-packer, but the translation sources live inside package/, so remove them
+      # mix-packer, but the translation sources live inside ClientFiles/, so remove them
       # before the package archives are created.
       - name: Remove CSF source files from the package
         shell: pwsh
-        run: Get-ChildItem -Path "package/Resources/Translations" -Recurse -Filter "*.csf.ini" | Remove-Item -Force
+        run: Get-ChildItem -Path "ClientFiles/Resources/Translations" -Recurse -Filter "*.csf.ini" | Remove-Item -Force
 
       - name: Pack Game Assets
-        working-directory: tools
+        working-directory: Tools
         run: npm run mix-packer
 
       - name: Version Writer
-        working-directory: tools
+        working-directory: Tools
         run: npm run version-writer
 
       # Create package archive
       - name: Create package artifact (tar.gz)
-        run: tar -C ./package -czvf package.tar.gz .
+        run: tar -C ./ClientFiles -czvf package.tar.gz .
 
       - name: Create package artifact (zip)
-        run: 7z.exe a package.zip ./package
+        # The archive keeps its top-level folder name "package" for users.
+        run: |
+          7z.exe a package.zip ./ClientFiles
+          7z.exe rn package.zip ClientFiles package
 
       # Create installer
       - name: Build Installer
-        working-directory: tools
+        working-directory: Tools
         run: npm run build-installer
 
       # Upload package archive as a workflow artifact
@@ -138,21 +141,21 @@ jobs:
       # If there is no release/tag, this will not do anything
       - name: Upload Package Release Asset (tar.gz)
         if: github.event_name == 'release' && github.event.action == 'published'
-        working-directory: tools
+        working-directory: Tools
         run: npm run release-asset-uploader -- --token ${{ secrets.GITHUB_TOKEN }} --assetName "package_${{env.GitVersion_SemVer}} (tar.gz)" --assetPath ${{ github.workspace }}/package.tar.gz
 
       # Upload package archive (zip) to any relevant releases for current tag
       # If there is no release/tag, this will not do anything
       - name: Upload Package Release Asset (zip)
         if: github.event_name == 'release' && github.event.action == 'published'
-        working-directory: tools
+        working-directory: Tools
         run: npm run release-asset-uploader -- --token ${{ secrets.GITHUB_TOKEN }} --assetName "package_${{env.GitVersion_SemVer}} (zip)" --assetPath ${{ github.workspace }}/package.zip
 
       # Upload installer to any relevant releases for current tag
       # If there is no release/tag, this will not do anything
       - name: Upload Installer Release Asset
         if: github.event_name == 'release' && github.event.action == 'published'
-        working-directory: tools
+        working-directory: Tools
         run: npm run release-asset-uploader -- --token ${{ secrets.GITHUB_TOKEN }} --assetName "CnCNet5_YR_Installer_${{env.GitVersion_SemVer}} (exe)" --assetPath ${{ github.workspace }}/CnCNet5_YR_Installer.exe
 
   # This job downloads the package artifact from the previous job and deploys it to the server.

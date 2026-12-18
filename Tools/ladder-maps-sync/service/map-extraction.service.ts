@@ -147,6 +147,7 @@ export class MapExtractionService {
 
         // 8. Copy to maps directory
         const destPath = join(this.mapsDirectory, `${finalFileName}.map`);
+        await mkdir(this.mapsDirectory, { recursive: true });
         await copyFile(mapFile, destPath);
         console.log(`    Copied to: ${destPath}`);
 

@@ -40,7 +40,7 @@ export class BuildInstallerService {
 
         if (!values.workingDir) {
             throw new Error(
-                'Missing required argument: --workingDir\nExample: npm run build-installer -- --workingDir /path/to/package',
+                'Missing required argument: --workingDir\nExample: npm run build-installer -- --workingDir /path/to/ClientFiles',
             );
         }
 
@@ -175,7 +175,7 @@ export class BuildInstallerService {
             if (filePath === this.constants.paths.dependencyInstallerPath) {
                 throw new Error(
                     `Missing build-installer dependency: '${filePath}'. ` +
-                        `Initialize the git submodule at 'tools/build-installer/inno/libs/InnoDependencyInstaller'.`,
+                        `Initialize the git submodule at 'Tools/build-installer/inno/libs/InnoDependencyInstaller'.`,
                 );
             }
 

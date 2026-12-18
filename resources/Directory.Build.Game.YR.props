@@ -1,4 +1,4 @@
-﻿<!--  
+<!--  
 Put this file into the root of the xna-cncnet-client repository before building it.
 When you build the client, this will copy over all necessary YR resources into the output path
 so that the client starts up with the YR theme.
@@ -11,7 +11,7 @@ so that the client starts up with the YR theme.
             you can use your installation path of YR for cncnet.
             This path should be the same one that contains the file "gamemd.exe".
 
-            Example: c:\repos\cncnet-yr-client-package\package
+            Example: c:\repos\cncnet-yr-client-package\ClientFiles
             -->
             <YRSource></YRSource>
 

@@ -36,8 +36,8 @@
   "settings": {
     "mapDatabaseUrl": "https://mapdb.cncnet.org/yr",
     "mapImageBaseUrl": "https://ladder.cncnet.org/images/maps/yr",
-    "mapsDirectory": "package/Maps/Yuri's Revenge",
-    "mpMapsIniPath": "package/INI/MPMaps.ini",
+    "mapsDirectory": "ClientFiles/Maps",
+    "mpMapsIniPath": "ClientFiles/INI/MPMaps.ini",
     "tempDirectory": ".temp",
     "download": {
       "maxRetries": 3,

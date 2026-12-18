@@ -12,13 +12,13 @@ export class MapNameCaseFixService {
     private mpMapsFileService: MpMapsFileService;
     private mapDirectoryFiles: string[] = [];
     private mapDirectoryFilesLower: string[] = [];
-    private yrMapsPath: string;
+    private mapsPath: string;
 
     private readonly workingDir: string;
 
     public constructor(workingDir: string) {
         this.workingDir = path.resolve(workingDir);
-        this.yrMapsPath = path.join(this.workingDir, 'Maps', `Yuri's Revenge`);
+        this.mapsPath = path.join(this.workingDir, 'Maps');
         this.mpMapsFileService = new MpMapsFileService(this.workingDir);
     }
 
@@ -34,7 +34,7 @@ export class MapNameCaseFixService {
 
         if (!values.workingDir) {
             throw new Error(
-                'Missing required argument: --workingDir\nExample: npm run map-name-case-fix -- --workingDir /path/to/package',
+                'Missing required argument: --workingDir\nExample: npm run map-name-case-fix -- --workingDir /path/to/ClientFiles',
             );
         }
 
@@ -65,7 +65,7 @@ export class MapNameCaseFixService {
     }
 
     private loadMapDirectoryFiles(): void {
-        this.mapDirectoryFiles = this.readDir(this.yrMapsPath);
+        this.mapDirectoryFiles = this.readDir(this.mapsPath);
         this.mapDirectoryFilesLower = this.mapDirectoryFiles.map((f) => f.toLowerCase());
     }
 
@@ -93,7 +93,8 @@ export class MapNameCaseFixService {
     }
 
     private getMapKeyImagePath(mapKey: string): string {
-        const mapFileBase = path.join(this.yrMapsPath, mapKey.substring(mapKey.lastIndexOf('\\') + 1));
+        // A map key is the map's path relative to the working directory, e.g. Maps\Battle\hillbtwn
+        const mapFileBase = path.join(this.workingDir, ...mapKey.split('\\'));
         return `${mapFileBase}.png`;
     }
 }

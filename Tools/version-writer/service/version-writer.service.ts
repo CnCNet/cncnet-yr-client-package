@@ -30,7 +30,7 @@ export class VersionWriterService {
 
         if (!values.workingDir) {
             throw new Error(
-                'Missing required argument: --workingDir\nExample: npm run version-writer -- --workingDir /path/to/package',
+                'Missing required argument: --workingDir\nExample: npm run version-writer -- --workingDir /path/to/ClientFiles',
             );
         }
 
@@ -39,6 +39,7 @@ export class VersionWriterService {
 
     private async run(): Promise<void> {
         await this.validateWorkingDir();
+        await this.stageUpdaterFiles();
         await this.prepareRunnerBinary();
 
         try {
@@ -52,7 +53,15 @@ export class VersionWriterService {
 
     private async validateWorkingDir(): Promise<void> {
         await fsPromises.access(this.constants.paths.workingDir);
-        await fsPromises.access(this.constants.paths.versionConfigPath);
+        for (const file of this.constants.paths.stagedFiles) {
+            await fsPromises.access(file.source);
+        }
+    }
+
+    private async stageUpdaterFiles(): Promise<void> {
+        for (const file of this.constants.paths.stagedFiles) {
+            await fsPromises.copyFile(file.source, file.target);
+        }
     }
 
     private prepareRunnerBinary(): Promise<void> {

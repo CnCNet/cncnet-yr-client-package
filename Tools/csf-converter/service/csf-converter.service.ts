@@ -9,7 +9,7 @@ const repositoryRoot = path.resolve(import.meta.dirname, '../../..');
 const defaultToolPath = path.resolve(import.meta.dirname, '../Ra2CsfFileCLI/Ra2CsfFileCLI.dll');
 const defaultSearchDirs = [
     path.join(repositoryRoot, 'game-assets'),
-    path.join(repositoryRoot, 'package', 'Resources', 'Translations'),
+    path.join(repositoryRoot, 'ClientFiles', 'Resources', 'Translations'),
 ];
 
 interface IConverterOptions {
@@ -69,13 +69,13 @@ Usage:
 Options:
   -h, --help             Show this help text.
   -t, --toolPath <path>  Path to Ra2CsfFileCLI.dll.
-                         Defaults to tools/csf-converter/Ra2CsfFileCLI/Ra2CsfFileCLI.dll.
+                         Defaults to Tools/csf-converter/Ra2CsfFileCLI/Ra2CsfFileCLI.dll.
   -s, --searchDir <dir>  Directory to search recursively for *${CSF_SOURCE_FILE_SUFFIX} files.
                          May be specified more than once. Defaults to game-assets/
-                         and package/Resources/Translations/.
+                         and ClientFiles/Resources/Translations/.
       --dotnet <path>    The dotnet executable to use. Defaults to "dotnet".
 
-See tools/csf-converter/README.md for setup instructions.`);
+See Tools/csf-converter/README.md for setup instructions.`);
     }
 
     private readonly options: IConverterOptions;
@@ -105,7 +105,7 @@ See tools/csf-converter/README.md for setup instructions.`);
         if (!fs.existsSync(this.options.toolPath)) {
             throw new Error(
                 `Ra2CsfFileCLI.dll was not found at '${this.options.toolPath}'.\n` +
-                    'Restore the vendored tools/csf-converter/Ra2CsfFileCLI directory, or pass --toolPath.',
+                    'Restore the vendored Tools/csf-converter/Ra2CsfFileCLI directory, or pass --toolPath.',
             );
         }
 

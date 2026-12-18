@@ -1,5 +1,5 @@
 $RepoRoot = (Get-Item $PSScriptRoot).Parent.FullName
-$PackagePath = "$RepoRoot\package"
+$PackagePath = "$RepoRoot\ClientFiles"
 $ResourcesPath = "$PackagePath\Resources"
 $BinariesPath = "$ResourcesPath\Binaries"
 $LogsPath = "$RepoRoot\logs"

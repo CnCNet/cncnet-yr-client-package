@@ -17,8 +17,9 @@ export function createConstants(workingDir: string) {
     const winePrefixPath = path.resolve(currentDir, '.wine');
     const preUpdateExecFilename = 'preupdateexec';
     const updateExecFilename = 'updateexec';
-    const preUpdateExecFilePath = path.resolve(packagePath, preUpdateExecFilename);
-    const updateExecFilePath = path.resolve(packagePath, updateExecFilename);
+    const updateServerScriptsPath = path.resolve(repoPath, 'Miscellaneous', 'UpdateServerScripts');
+    const preUpdateExecFilePath = path.resolve(updateServerScriptsPath, preUpdateExecFilename);
+    const updateExecFilePath = path.resolve(updateServerScriptsPath, updateExecFilename);
 
     return {
         app: {

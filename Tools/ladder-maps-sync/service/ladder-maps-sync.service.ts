@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readdir, readFile, unlink } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 import { parse as parseIni } from 'js-ini';
 import type { IIniObject, IIniObjectSection } from 'js-ini';
@@ -15,6 +15,9 @@ import { LadderMapsMetadataService } from './ladder-maps-metadata.service.ts';
 import { MapDownloadService } from './map-download.service.ts';
 import { MapExtractionService } from './map-extraction.service.ts';
 import { MapHashService } from './map-hash.service.ts';
+
+// User maps live in Maps/Custom and are never ladder maps.
+const CUSTOM_MAPS_DIRECTORY = 'Custom';
 
 export class LadderMapsSyncService {
     private readonly ladderApiService: LadderApiService;
@@ -35,8 +38,8 @@ export class LadderMapsSyncService {
         const config = await this.configService.loadConfig();
         const results = new Map<string, SyncResult>();
 
-        // Initialize metadata service (points to package/ directory)
-        const packageDir = join(process.cwd(), '..', '..', 'package');
+        // Initialize metadata service (points to ClientFiles/ directory)
+        const packageDir = join(process.cwd(), '..', '..', 'ClientFiles');
         const metadataService = new LadderMapsMetadataService(packageDir);
         await metadataService.load();
 
@@ -125,9 +128,12 @@ export class LadderMapsSyncService {
             );
             result.totalMapsInLadder = ladderMaps.length;
 
-            // 2. Get local map files
-            const mapsDir = join(process.cwd(), '..', '..', config.settings.mapsDirectory);
-            const localMaps = await this.getLocalMapFiles(mapsDir);
+            // 2. Get local map files. Maps are sorted into one folder per game mode, and a ladder map can
+            // sit in the folder of another of its game modes, so every game mode folder is searched.
+            // New maps are written to the folder named after this ladder's game mode.
+            const mapsRootDir = join(process.cwd(), '..', '..', config.settings.mapsDirectory);
+            const mapsDir = join(mapsRootDir, ladderPool.gameMode);
+            const localMaps = await this.getLocalMapFiles(mapsRootDir);
 
             // 3. Load MPMaps.ini and get maps for this game mode
             const mpMapsIniPath = join(process.cwd(), '..', '..', config.settings.mpMapsIniPath);
@@ -314,14 +320,15 @@ export class LadderMapsSyncService {
             return [];
         }
 
-        const files = await readdir(mapsDir);
-        return files
-            .filter((f) => f.endsWith('.map'))
-            .map((filename) => ({
-                filename,
-                fullPath: join(mapsDir, filename),
+        const entries = await readdir(mapsDir, { withFileTypes: true, recursive: true });
+        return entries
+            .filter((entry) => entry.isFile() && entry.name.endsWith('.map'))
+            .map((entry) => ({
+                filename: entry.name,
+                fullPath: join(entry.parentPath, entry.name),
                 exists: true,
-            }));
+            }))
+            .filter((map) => !relative(mapsDir, map.fullPath).startsWith(CUSTOM_MAPS_DIRECTORY + sep));
     }
 
     private async loadMPMapsIni(mpMapsIniPath: string): Promise<IIniObject> {

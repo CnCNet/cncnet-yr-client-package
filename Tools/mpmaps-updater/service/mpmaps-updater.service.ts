@@ -41,7 +41,7 @@ export class MpMapsUpdaterService {
 
         if (!values.workingDir) {
             throw new Error(
-                'Missing required argument: --workingDir\nExample: npm run mpmaps-updater -- --workingDir /path/to/package',
+                'Missing required argument: --workingDir\nExample: npm run mpmaps-updater -- --workingDir /path/to/ClientFiles',
             );
         }
 

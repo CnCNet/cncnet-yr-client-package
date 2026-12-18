@@ -3,14 +3,13 @@ import * as path from 'node:path';
 export function createConstants(workingDir: string) {
     const packagePath = path.resolve(workingDir);
     const mapsPath = path.resolve(packagePath, 'Maps');
-    const yrMapsPath = path.resolve(mapsPath, `Yuri's Revenge`);
     const iniPath = path.resolve(packagePath, 'INI');
     const mpMapsIniPath = path.resolve(iniPath, 'MPMaps.ini');
-    const updateExecPath = path.resolve(packagePath, 'updateexec');
+    const repoPath = path.resolve(packagePath, '..');
+    const updateExecPath = path.resolve(repoPath, 'Miscellaneous', 'UpdateServerScripts', 'updateexec');
     const ladderMapsMetadataPath = path.resolve(
-        packagePath,
-        '..',
-        'tools',
+        repoPath,
+        'Tools',
         'ladder-maps-sync',
         'ladder-maps-metadata.json',
     );
@@ -26,7 +25,6 @@ export function createConstants(workingDir: string) {
         paths: {
             package: packagePath,
             maps: mapsPath,
-            yrMaps: yrMapsPath,
             ini: iniPath,
             mpMapsIni: mpMapsIniPath,
             updateExec: updateExecPath,
