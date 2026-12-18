@@ -3,6 +3,9 @@ import * as path from 'node:path';
 
 import { IniFile } from '#/class/ini-file.class.ts';
 
+// User maps in Maps/Custom are not shipped and never belong in MPMaps.ini.
+const CUSTOM_MAPS_DIRECTORY = 'Custom';
+
 export class MapLoaderService {
     private readonly packagePath: string;
     private readonly mapsPath: string;
@@ -27,6 +30,7 @@ export class MapLoaderService {
             const fileOrDirPath = path.join(dir, fileOrDir);
             const stats = await fsPromises.stat(fileOrDirPath);
             if (stats.isDirectory()) {
+                if (dir === this.mapsPath && fileOrDir === CUSTOM_MAPS_DIRECTORY) continue;
                 maps.push(...(await this.getMapFilesFromDirAsync(fileOrDirPath)));
             } else if (this.isMapFile(fileOrDir)) {
                 await this.addMapFileAsync(maps, fileOrDirPath);

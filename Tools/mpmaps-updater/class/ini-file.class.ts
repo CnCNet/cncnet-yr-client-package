@@ -56,8 +56,8 @@ export class IniFile {
 
     /**
      * Adds/sets the map section to the file, by header
-     * Example: [Maps\Yuri's Revenge\hillbtwn]
-     * @param mpMapKey The key to write, ex: Maps\Yuri's Revenge\hillbtwn
+     * Example: [Maps\Battle\hillbtwn]
+     * @param mpMapKey The key to write, ex: Maps\Battle\hillbtwn
      * @param iniValue The object to write
      */
     public setMapSection(mpMapKey: string, iniValue: IniValue): void {
@@ -145,7 +145,7 @@ export class IniFile {
 
     /**
      * Can be used to generate the key used for a given map.
-     * Example: Maps\Yuri's Revenge\hillbtwn
+     * Example: Maps\Battle\hillbtwn
      */
     public getMpMapsKey(): string {
         return this.normalizeMpMapsPath(this.filePath.slice(this.packagePath.length + 1, -this.fileExt.length));
