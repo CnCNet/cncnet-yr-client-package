@@ -131,6 +131,8 @@ Resources\negotiation-failed.png
 [DeleteFolder]
 ; Maps are sorted into one folder per game mode
 Maps\Yuri's Revenge
+; The FinalAlert 2 map editor is no longer shipped
+Tools\Map Editor\FA2SP
 ; License texts moved to Resources
 Licenses
 do_not_remove_this_line
