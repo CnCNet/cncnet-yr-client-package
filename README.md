@@ -52,7 +52,7 @@ The repository follows the layout of the [CnCNet client mod base](https://github
   - `ClientDevelopment` - `Directory.Build.Game.YR.props`, for building the `xna-cncnet-client` against this repository (see Development above).
   - `LauncherIcon` - The launcher icon and a note on replacing it by hand.
 - `Documentation` - [Onboarding guide](Documentation/Onboarding.md), [deployments](Documentation/Deployments.md) and [forced options](Documentation/ForcedOptions.md).
-- `Game Assets` - Game assets used by CnCNet. Every child directory with a `.pack` extension is packed at build time into a `*.mix` archive; top-level archives are written to `ClientFiles`.
+- `GameAssets` - Game assets used by CnCNet. Every child directory with a `.pack` extension is packed at build time into a `*.mix` archive; top-level archives are written to `ClientFiles`.
 
 `VersionConfig.ini`, `preupdateexec` and `updateexec` are copied into `ClientFiles` at build time by `npm run version-writer`, because the update server expects them next to the client files. Edit the originals, not the copies.
 

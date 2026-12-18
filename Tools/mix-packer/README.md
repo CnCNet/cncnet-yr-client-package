@@ -10,7 +10,7 @@ npm run mix-packer -- --game ra1 --inDir /path/to/assets --outDir /path/to/outpu
 ```
 
 The default command builds extended MIX archives for Yuri's Revenge from
-`Game Assets/` into `ClientFiles/`. Use `--layout classic` for classic headers.
+`GameAssets/` into `ClientFiles/`. Use `--layout classic` for classic headers.
 Run `npm run csf-converter` first if you changed any CSF sources.
 
 ## Options
@@ -25,7 +25,7 @@ Run `npm run csf-converter` first if you changed any CSF sources.
 | `--layout`       | Profile  | Select `classic` or `extended` for all archives, including nested ones. |
 | `--no-lmd`       | Off      | Omit the embedded XCC local mix database.                               |
 
-The npm script supplies `--game yr --inDir "../../Game Assets" --outDir ../../ClientFiles`.
+The npm script supplies `--game yr --inDir ../../GameAssets --outDir ../../ClientFiles`.
 You can override these arguments after `--`. When running `node index.ts` directly,
 provide both paths. Relative paths start at the working directory of the packer
 (`Tools/mix-packer/` when run via npm).
@@ -55,7 +55,7 @@ Each top-level pack produces a file in `--outDir`. Nested packs are built
 first and written beside their source directories.
 
 ```text
-Game Assets/
+GameAssets/
 ├── main.pack/
 │   ├── rules.ini
 │   └── ui/
@@ -66,7 +66,7 @@ Game Assets/
 ```
 
 This tree produces `ClientFiles/main.mix` and `ClientFiles/audio.mix` with the default
-paths. The packer also writes `Game Assets/main.pack/ui/sidebar.mix`.
+paths. The packer also writes `GameAssets/main.pack/ui/sidebar.mix`.
 The two resources in `main.mix` are `rules.ini` and `sidebar.mix`.
 Only `sidebar.mix` contains `icon.shp`.
 
