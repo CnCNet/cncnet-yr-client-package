@@ -8,7 +8,7 @@ const CSF_SOURCE_FILE_SUFFIX = '.csf.ini';
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..');
 const defaultToolPath = path.resolve(import.meta.dirname, '../Ra2CsfFileCLI/Ra2CsfFileCLI.dll');
 const defaultSearchDirs = [
-    path.join(repositoryRoot, 'Game-Assets'),
+    path.join(repositoryRoot, 'Game Assets'),
     path.join(repositoryRoot, 'ClientFiles', 'Resources', 'Translations'),
 ];
 
@@ -71,7 +71,7 @@ Options:
   -t, --toolPath <path>  Path to Ra2CsfFileCLI.dll.
                          Defaults to Tools/csf-converter/Ra2CsfFileCLI/Ra2CsfFileCLI.dll.
   -s, --searchDir <dir>  Directory to search recursively for *${CSF_SOURCE_FILE_SUFFIX} files.
-                         May be specified more than once. Defaults to Game-Assets/
+                         May be specified more than once. Defaults to Game Assets/
                          and ClientFiles/Resources/Translations/.
       --dotnet <path>    The dotnet executable to use. Defaults to "dotnet".
 

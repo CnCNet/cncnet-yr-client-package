@@ -28,7 +28,7 @@
     "ladder-maps-sync": "npm run start --workspace ladder-maps-sync",
     "map-name-case-fix": "npm run start --workspace map-name-case-fix -- --workingDir ../../ClientFiles",
     "mpmaps-updater": "npm run start --workspace mpmaps-updater -- --workingDir ../../ClientFiles",
-    "mix-packer": "npm run start --workspace mix-packer -- --game yr --inDir ../../Game-Assets --outDir ../../ClientFiles",
+    "mix-packer": "npm run start --workspace mix-packer -- --game yr --inDir \"../../Game Assets\" --outDir ../../ClientFiles",
     "version-writer": "npm run start --workspace version-writer -- --workingDir ../../ClientFiles",
     "build-installer": "npm run start --workspace build-installer -- --workingDir ../../ClientFiles",
     "release-tag-validator": "npm run start --workspace release-tag-validator",
