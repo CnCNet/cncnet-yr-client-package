@@ -173,8 +173,9 @@ export class MpMapsUpdaterService {
         // Remove "- Blitz 2v2", "- blitz", etc.
         cleaned = cleaned.replace(/\s*-?\s*(blitz\s*(2v2)?|qm|ladder)\s*$/gi, '');
 
-        // Remove parenthetical notes at the end (e.g., "(no preview)")
-        cleaned = cleaned.replace(/\s*\([^)]*\)\s*$/g, '');
+        // Remove parenthetical notes at the end (e.g., "(no preview)"). A note is separated from the
+        // name by a space; parentheses attached to the name (e.g. "(4)MapsIn(1)") are part of it.
+        cleaned = cleaned.replace(/\s+\([^)]*\)\s*$/g, '');
 
         // Remove "blitz" or "Blitz" in the middle or end (not part of the actual map name)
         // But be careful not to remove it if it's part of the core name
@@ -455,11 +456,11 @@ export class MpMapsUpdaterService {
         }
 
         // Fallback to pattern matching for ladder maps
-        // blitz_*_2v2 pattern
-        if (/^blitz_.+_2v2$/i.test(filename)) {
+        // blitz_*_2v2 pattern, optionally followed by a version suffix (blitz_*_2v2_v4_release)
+        if (/^blitz_.+_2v2(_|$)/i.test(filename)) {
             return 'Blitz 2v2';
         }
-        // blitz_* pattern (but NOT ending in _2v2)
+        // blitz_* pattern (but NOT a 2v2 map)
         else if (/^blitz_.+/i.test(filename) && !/2v2$/i.test(filename)) {
             return 'Blitz';
         }

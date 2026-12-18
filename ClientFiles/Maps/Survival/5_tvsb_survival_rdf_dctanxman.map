@@ -70,7 +70,8 @@ ProduceCashAmount=50
 ProduceCashDelay=100
 Prerequisite=GATECH01,GACNST
 
-[GADEPT]; Allied Service Depot
+; Allied Service Depot
+[GADEPT]
 Name=Allied Machine Shop
 UIName=NOSTR:Allied Machine Shop
 BuildLimit=1
@@ -78,19 +79,23 @@ UnitsGainSelfHeal=1
 TechLevel=7
 SuperWeapon=RAZER-ConYardSpecial
 
-[GAWEAP]; Allied Weapons Factory
+; Allied Weapons Factory
+[GAWEAP]
 TechLevel=6
 Prerequisite=GAPILE,GACNST
 
-[AMRADR]; American Airfield
+; American Airfield
+[AMRADR]
 TechLevel=5
 Prerequisite=GAPILE,GACNST
 
-[GAAIRC]; Allied Airfield
+; Allied Airfield
+[GAAIRC]
 TechLevel=5
 Prerequisite=GAPILE,GACNST
 
-[GAREFN]; Allied Refinery
+; Allied Refinery
+[GAREFN]
 TechLevel=4
 RefinerySmokeFrames=120
 RefinerySmokeOffsetOne=-92, -208, 312
@@ -104,14 +109,17 @@ RefinerySmokeParticleSystem=RAZER-GaRefnSPS
 TechLevel=7
 Prerequisite=POWER,GACNST,RADAR
 
-[GAPILE]; Allied Barracks
+; Allied Barracks
+[GAPILE]
 TechLevel=3
 
-[GAPOWR]; Allied Power Plant
+; Allied Power Plant
+[GAPOWR]
 TechLevel=1
 Upgrades=1
 
-[RAZER-PowerUpgrade]; Allied Power Plant Upgrade
+; Allied Power Plant Upgrade
+[RAZER-PowerUpgrade]
 Name=NOSTR:Allied Power Upgrade
 UIName=NOSTR:Allied Power Upgrade
 BuildCat=Power
@@ -133,10 +141,12 @@ ThreatPosed=0
 AIBasePlanningSide=0
 BuildTimeMultiplier=0.1
 
-[GAWALL]; Allied Wall
+; Allied Wall
+[GAWALL]
 GuardRange=20
 
-[RAZER-ChronoTower]; Allied Chrono Tower
+; Allied Chrono Tower
+[RAZER-ChronoTower]
 UIName=NOSTR:Chrono Tower
 Name=NOSTR:Chrono Tower
 Image=GAGAP
@@ -182,7 +192,8 @@ HasRadialIndicator=true
 EVA.VeteranPromoted=EVA_UpgradeComplete
 EVA.ElitePromoted=EVA_UpgradeComplete
 
-[RAZER-SniperTower]; Allied Sniper Tower
+; Allied Sniper Tower
+[RAZER-SniperTower]
 UIName=NOSTR:Sniper Tower
 Name=NOSTR:Sniper Tower
 Image=GASPOT
@@ -224,7 +235,8 @@ HasRadialIndicator=true
 EVA.VeteranPromoted=EVA_UpgradeComplete
 EVA.ElitePromoted=EVA_UpgradeComplete
 
-[RAZER-LazerDefense]; Allied Lazer Defense Platform
+; Allied Lazer Defense Platform
+[RAZER-LazerDefense]
 UIName=NOSTR:Lazer Defense
 Name=NOSTR:Lazer Defense
 Image=NASAM
@@ -297,7 +309,8 @@ AirRangeBonus=2
 EVA.VeteranPromoted=EVA_UpgradeComplete
 EVA.ElitePromoted=EVA_UpgradeComplete
 
-[NASAM]; Allied Patriot Missile
+; Allied Patriot Missile
+[NASAM]
 ThreatPosed=40
 Primary=RAZER-MissileDefense1
 ElitePrimary=RAZER-MissileDefense2
@@ -361,7 +374,8 @@ HasRadialIndicator=true
 EVA.VeteranPromoted=EVA_UpgradeComplete
 EVA.ElitePromoted=EVA_UpgradeComplete
 
-[ATESLA]; Allied Prism Tower
+; Allied Prism Tower
+[ATESLA]
 Strength=800
 Armor=concrete
 Cost=2000
@@ -382,7 +396,8 @@ EVA.VeteranPromoted=EVA_UpgradeComplete
 EVA.ElitePromoted=EVA_UpgradeComplete
 VoiceSelect=PrismTankSelect
 
-[GTGCAN]; Allied Grand Cannon
+; Allied Grand Cannon
+[GTGCAN]
 Armor=concrete
 Cost=2500
 ThreatPosed=40
@@ -417,7 +432,8 @@ TargetZoneScanType=any
 TargetDistanceCoefficient=-1
 Prerequisite.Negative=FERAS-NATBNK
 
-[CMIN];New Allied Air Miner
+; New Allied Air Miner
+[CMIN]
 UIName=NOSTR:Air Miner
 Name=NOSTR:Air Miner
 Image=TRNSPORT
@@ -553,7 +569,8 @@ SlowdownDistance=1
 AccelerationFactor=1
 DeaccelerationFactor=0
 
-[FV]; Allied IFV Unit
+; Allied IFV Unit
+[FV]
 Primary=RAZER-FV1
 ElitePrimary=RAZER-FV2
 Weapon1=RAZER-FV1
@@ -785,7 +802,8 @@ EliteAbilities=SELF_HEAL,STRONGER,FIREPOWER,ROF
 Accelerates=false
 DeathWeapon=CRNuke
 
-[TNKD]; Allied Howitzer Unit
+; Allied Howitzer Unit
+[TNKD]
 UIName=Name:HOWI
 Name=Howitzer
 Image=HWTZ
@@ -831,7 +849,8 @@ Size=3
 TargetZoneScanType=any
 TargetDistanceCoefficient=-1
 
-[RAZER-Tnkd]; Allied New Tank Destroyer
+; Allied New Tank Destroyer
+[RAZER-Tnkd]
 Image=TNKD
 UIName=Name:TNKD
 Name=Tank Destroyer
@@ -878,7 +897,8 @@ ElitePrimary=SABOTE
 TargetZoneScanType=any
 TargetDistanceCoefficient=-1
 
-[MTNK]; Allied Grizzly Tank
+; Allied Grizzly Tank
+[MTNK]
 Image=SUBTANK
 Name=NOSTR:Allied Paladin Tank
 UIName=NOSTR:Allied Paladin Tank
@@ -887,7 +907,8 @@ EliteSecondary=RAZER-MTNKAAE
 TargetZoneScanType=any
 TargetDistanceCoefficient=-1
 
-[AMBU]; Repair Vehicle
+; Repair Vehicle
+[AMBU]
 ROT=5
 Cost=800
 Name=NOSTR:Repair Vehicle
@@ -1035,7 +1056,8 @@ ImmuneToPsionicWeapons=yes
 InitialPayload.Types=ARND
 InitialPayload.Nums=15
 
-[BFRT]; Allied Battle Fortress
+; Allied Battle Fortress
+[BFRT]
 CrateGoodie=no
 TechLevel=-1
 Size=7
@@ -1045,7 +1067,8 @@ TargetZoneScanType=any
 TargetDistanceCoefficient=-1
 Prerequisite=GAWEAP,GATECH01
 
-[RAZER-Bfrt1]; Stronger Battle Fortress
+; Stronger Battle Fortress
+[RAZER-Bfrt1]
 Size=30000
 Weight=30000
 Image=BFRT
@@ -1115,7 +1138,8 @@ OmniCrusher.Aggressive=no
 InitialPayload.Types=AMBU
 InitialPayload.Nums=2
 
-[RAZER-Bfrt2]; Normal Battle Fortress prefilled with GGI
+; Normal Battle Fortress prefilled with GGI
+[RAZER-Bfrt2]
 Image=BFRT
 UIName=NOSTR:GGI Battle Fortress
 Name=GGIBattle Fortress
@@ -1904,7 +1928,8 @@ TargetZoneScanType=any
 TargetDistanceCoefficient=-1
 AllowedToStartInMultiplayer=no
 
-[GGI]; Allied Guardian GI
+; Allied Guardian GI
+[GGI]
 Speed=4
 Pip=white
 DeploySound=none
@@ -1959,7 +1984,8 @@ Warhead=HollowPoint3
 Report=SealAttack
 AssaultAnim=UCBLOOD
 
-[TANY]; Allied Tanya Unit
+; Allied Tanya Unit
+[TANY]
 UIName=NOSTR:Tanya
 Name=NOSTR:Tanya
 UIDescription=NOSTR:Load Inside IFV
@@ -1979,7 +2005,8 @@ IFVMode=2
 TargetZoneScanType=any
 TargetDistanceCoefficient=-1
 
-[RAZER-SexyTanya]; Allied Sexy Tanya Unit
+; Allied Sexy Tanya Unit
+[RAZER-SexyTanya]
 Image=TANY
 UIName=NOSTR:Sexy Tanya
 Name=NOSTR:Sexy Tanya
@@ -2095,7 +2122,8 @@ TargetZoneScanType=any
 TargetDistanceCoefficient=-1
 
 ;New WeaponTypes for Allied Factions
-[RAZER-SniperTower1]; Sniper Tower Weapon
+; Sniper Tower Weapon
+[RAZER-SniperTower1]
 Damage=125
 ROF=80
 Range=12
@@ -2286,7 +2314,8 @@ IsHouseColor=true
 LaserDuration=15
 LaserOuterSpread=20,40,40
 
-[RAZER-MissileDefense1]; Patriot Primary
+; Patriot Primary
+[RAZER-MissileDefense1]
 Burst=4
 Damage=25
 ROF=45
@@ -2297,7 +2326,8 @@ Warhead=SAMWH
 Report=PatriotAttack
 TurboBoost=yes
 
-[RAZER-MissileDefenseP1]; Patriot Missile Weapon Projectile
+; Patriot Missile Weapon Projectile
+[RAZER-MissileDefenseP1]
 Arm=200
 Shadow=no
 Proximity=yes
@@ -2311,7 +2341,8 @@ SubjectToCliffs=no
 SubjectToElevation=no
 SubjectToWalls=no
 
-[RAZER-MissileDefense2]; Patriot Elite Primary
+; Patriot Elite Primary
+[RAZER-MissileDefense2]
 Burst=4
 Damage=40
 ROF=45
@@ -2322,7 +2353,8 @@ Warhead=SAMWH
 Report=PatriotAttack
 TurboBoost=yes
 
-[RAZER-MissileDefenseP2]; Patriot Missile Weapon Projectile
+; Patriot Missile Weapon Projectile
+[RAZER-MissileDefenseP2]
 Arm=200
 Shadow=no
 Proximity=yes
@@ -2336,7 +2368,8 @@ SubjectToCliffs=no
 SubjectToElevation=no
 SubjectToWalls=no
 
-[NormalBomb]; Projectile used by Hornets
+; Projectile used by Hornets
+[NormalBomb]
 Arm=200
 Shadow=no
 Proximity=yes
@@ -2385,7 +2418,8 @@ SubjectToCliffs=no
 SubjectToElevation=yes
 SubjectToWalls=no
 
-[RAZER-FV1]; IFV Primary Weapon
+; IFV Primary Weapon
+[RAZER-FV1]
 Damage=20
 ROF=50
 Range=6
@@ -2413,7 +2447,8 @@ SubjectToCliffs=no
 SubjectToElevation=no
 SubjectToWalls=no
 
-[RAZER-FV2]; IFV Elite Primary Weapon
+; IFV Elite Primary Weapon
+[RAZER-FV2]
 Damage=80
 ROF=50
 Range=6
@@ -2441,7 +2476,8 @@ SubjectToCliffs=no
 SubjectToElevation=no
 SubjectToWalls=no
 
-[Comet]; Allied Prism Tank Primary
+; Allied Prism Tank Primary
+[Comet]
 Damage=100
 ROF=100
 Range=10
@@ -2475,7 +2511,8 @@ LaserDuration=25
 IsLaser=true
 IsHouseColor=false
 
-[SuperComet]; Allied Prism Tank Elite Primary
+; Allied Prism Tank Elite Primary
+[SuperComet]
 Damage=150
 ROF=100
 Range=10
@@ -2510,7 +2547,8 @@ LaserDuration=35
 IsLaser=true
 IsHouseColor=false
 
-[HowitzerGun]; Allied Howitzer Primary
+; Allied Howitzer Primary
+[HowitzerGun]
 Burst=2
 Damage=100
 ROF=100
@@ -2523,7 +2561,8 @@ Report=BoomerAttack2
 Anim=GUNFIRE
 Bright=yes
 
-[HowitzerGunE]; Allied Howitzer Elite Primary
+; Allied Howitzer Elite Primary
+[HowitzerGunE]
 Burst=4
 Damage=80
 ROF=100
@@ -2536,14 +2575,16 @@ Report=BoomerAttack2
 Anim=GUNFIRE
 Bright=yes
 
-[RAZER-HowitzerP]; Allied Howitzer Projectile
+; Allied Howitzer Projectile
+[RAZER-HowitzerP]
 Image=BSUBMISL
 Arcing=true
 SubjectToCliffs=no
 SubjectToElevation=yes
 SubjectToWalls=no
 
-[RAZER-TanyaIFV]; Allied Tanya Weapon
+; Allied Tanya Weapon
+[RAZER-TanyaIFV]
 ROF=20
 Range=10 ;12
 Speed=100
@@ -2559,7 +2600,8 @@ LaserInnerColor=131,200,230
 LaserOuterColor=131,200,230
 LaserOuterSpread=20,40,40
 
-[RAZER-TanyaIFVE]; Allied Elite Tanya Weapon
+; Allied Elite Tanya Weapon
+[RAZER-TanyaIFVE]
 ROF=30
 Range=12 ;14
 Speed=100
@@ -2610,13 +2652,16 @@ LaserOuterSpread=20,40,40
 OmniFire=yes
 DecloakToFire=no
 
-[105mm]; Allied Grizzly Tank Weapon
+; Allied Grizzly Tank Weapon
+[105mm]
 Range=9
 
-[105mmE]; Allied Grizzly Tank Elite Weapon
+; Allied Grizzly Tank Elite Weapon
+[105mmE]
 Range=9
 
-[RAZER-MTNKAA]; Allied Gizzly Laser AA Weapon
+; Allied Gizzly Laser AA Weapon
+[RAZER-MTNKAA]
 ROF=30 ;20
 Burst=2
 Range=8
@@ -2634,7 +2679,8 @@ LaserOuterSpread=20,15,20
 LaserDuration=100
 IsLaser=true
 
-[RAZER-MTNKAAE]; Allied Gizzly Elite Laser AA Weapon
+; Allied Gizzly Elite Laser AA Weapon
+[RAZER-MTNKAAE]
 ROF=25 ;15
 Burst=2
 Range=8
@@ -2652,7 +2698,8 @@ LaserOuterSpread=20,15,20
 LaserDuration=100
 IsLaser=true
 
-[RAZER-LazerAAP]; Allied Laser AA Projectile
+; Allied Laser AA Projectile
+[RAZER-LazerAAP]
 Inviso=yes
 AA=yes
 AG=no
@@ -2661,7 +2708,8 @@ SubjectToCliffs=no
 SubjectToElevation=no
 SubjectToWalls=no
 
-[RAZER-RepairGun]; Allied Repair Vehicle Weapon
+; Allied Repair Vehicle Weapon
+[RAZER-RepairGun]
 ROF=80
 Range=1.8
 Speed=100
@@ -2672,7 +2720,8 @@ Projectile=Invisible
 UseSparkParticles=yes
 AttachedParticleSystem=WeldingSys
 
-[PrismShot]; Allied Prism Tower Primary
+; Allied Prism Tower Primary
+[PrismShot]
 Damage=110
 ROF=50
 Range=8
@@ -2688,7 +2737,8 @@ IsLaser=true
 IsHouseColor=false
 Report=PrismTowerAttack
 
-[RAZER-PrismShotE]; Allied Prism Tower Elite Primary
+; Allied Prism Tower Elite Primary
+[RAZER-PrismShotE]
 Damage=110
 ROF=50
 Range=8
@@ -2727,7 +2777,8 @@ LaserDuration=35
 IsLaser=true
 IsHouseColor=false
 
-[PrismSupport]; Allied Prism Tower Secondary
+; Allied Prism Tower Secondary
+[PrismSupport]
 Damage=110
 ROF=50
 Range=9
@@ -2742,7 +2793,8 @@ LaserDuration=20
 IsLaser=true
 IsHouseColor=false
 
-[RAZER-FvTur]; Allied Point Defense Primary
+; Allied Point Defense Primary
+[RAZER-FvTur]
 Damage=100
 ROF=110
 Range=8
@@ -2756,7 +2808,8 @@ LaserDuration=15
 IsLaser=true
 IsHouseColor=true
 
-[RAZER-FvTurE]; Allied Point Defense Elite Primary
+; Allied Point Defense Elite Primary
+[RAZER-FvTurE]
 Damage=100
 ROF=70
 Range=10
@@ -2782,7 +2835,8 @@ Warhead=NUKE
 Report=
 Suicide=yes
 
-[M60]; Allied Guardian GI Weapon
+; Allied Guardian GI Weapon
+[M60]
 Damage=15
 ROF=1
 Range=4
@@ -2793,7 +2847,8 @@ Report=ArnoldAttack
 Anim=MGUN-N,MGUN-NE,MGUN-E,MGUN-SE,MGUN-S,MGUN-SW,MGUN-W,MGUN-NW
 OccupantAnim=UCFLASH
 
-[M60E]; Allied Guardian GI Elite Weapon
+; Allied Guardian GI Elite Weapon
+[M60E]
 Damage=25
 ROF=1
 Range=4
@@ -2804,7 +2859,8 @@ Report=ArnoldAttack
 Anim=MGUN-N,MGUN-NE,MGUN-E,MGUN-SE,MGUN-S,MGUN-SW,MGUN-W,MGUN-NW
 OccupantAnim=UCFLASH
 
-[MissileLauncher]; Allied Guardian GI Missile Weapon
+; Allied Guardian GI Missile Weapon
+[MissileLauncher]
 Damage=40
 ROF=40
 Range=8
@@ -2815,7 +2871,8 @@ Warhead=GUARDWH
 Report=GuardianGIDeployedAttack
 MinimumRange=1
 
-[MissileLauncherE]; Allied Guardian GI Missile Elite Weapon
+; Allied Guardian GI Missile Elite Weapon
+[MissileLauncherE]
 Damage=50
 ROF=20
 Range=8
@@ -3004,7 +3061,8 @@ SubjectToWalls=no
 SubjectToCliffs=no
 SubjectToElevation=yes
 
-[RAZER-RoboLazer]; Allied RC Car Lazer Weapon
+; Allied RC Car Lazer Weapon
+[RAZER-RoboLazer]
 ROF=30
 Range=8
 Speed=10
@@ -3020,7 +3078,8 @@ IsHouseColor=true
 LaserDuration=45
 LaserOuterSpread=0,0,0
 
-[RAZER-RoboLazerE]; Allied RC Car Lazer Elite Weapon
+; Allied RC Car Lazer Elite Weapon
+[RAZER-RoboLazerE]
 ROF=10
 Range=10
 Speed=10
@@ -3170,7 +3229,8 @@ LaserOuterColor=80,0,88
 ; **************************** Allied Warheads *****************************
 ; **************************************************************************
 
-[RAZER-LazerDefenseWH]; Allied Lazer Defense Warhead
+; Allied Lazer Defense Warhead
+[RAZER-LazerDefenseWH]
 Wall=no
 Bright=yes
 Verses=100%,100%,100%,75%,50%,50%,100%,100%,100%,100%,100%
@@ -3179,7 +3239,8 @@ InfDeath=5
 ProneDamage=70%
 PercentAtMax=1
 
-[RAZER-FVWH]; Allied IFV Weapon Warheads
+; Allied IFV Weapon Warheads
+[RAZER-FVWH]
 CellSpread=1
 PercentAtMax=1
 Verses=100%,100%,100%,70%,70%,35%,75%,40%,20%,80%,100%
@@ -3194,10 +3255,12 @@ DeformThreshhold=300
 Tiberium=yes
 Sparky=no
 
-[CometWH]; Allied Prism Tank Weapon Warhead
+; Allied Prism Tank Weapon Warhead
+[CometWH]
 AnimList=XGRYSML1,XGRYSML2,EXPLOSML
 
-[RAZER-TanyaWH]; Allied Tanya Weapon Warhead
+; Allied Tanya Weapon Warhead
+[RAZER-TanyaWH]
 Verses=200%,200%,100%,100%,100%,100%,100%,150%,30%,100%,100%
 AnimList=EXPLOSML
 InfDeath=5
@@ -3205,14 +3268,16 @@ CellSpread=1
 ProneDamage=100%
 PercentAtMax=.5
 
-[RAZER-SniperTowerWH]; Allied Sniper Tower Weapon Warhead
+; Allied Sniper Tower Weapon Warhead
+[RAZER-SniperTowerWH]
 Verses=200%,100%,100%,0%,0%,0%,0%,0%,0%,50%,50%
 InfDeath=1
 AnimList=PIFF
 ProneDamage=100%
 Bullets=yes
 
-[HowitzerWH]; Allied Howitzer Weapon Warhead
+; Allied Howitzer Weapon Warhead
+[HowitzerWH]
 CellSpread=1
 PercentAtMax=.3
 Wall=yes
@@ -3223,7 +3288,8 @@ InfDeath=3
 AnimList=S_CLSN16,S_CLSN22,S_CLSN30,S_CLSN42,S_CLSN58
 ProneDamage=50%
 
-[RAZER-IonCannonWH]; Allied Sexy Tanya Ion Cannon
+; Allied Sexy Tanya Ion Cannon
+[RAZER-IonCannonWH]
 Bright=yes
 Verses=100%,100%,100%,100%,100%,100%,100%,100%,100%,100%,100%
 AnimList=WCCLOUD1,WCCLOUD2,WCCLOUD3
@@ -3530,7 +3596,8 @@ VoiceSpecialAttack=DesolatorMove
 IsSelectableCombatant=yes
 AllowedToStartInMultiplayer=no
 
-[FERAS-CCOMAND];Shouldn't be used by players
+; Shouldn't be used by players
+[FERAS-CCOMAND]
 Pip=red
 Cost=5000
 Name=Crazy Commando
@@ -3574,7 +3641,8 @@ OpenTransportWeapon=0
 IsSelectableCombatant=yes
 AllowedToStartInMultiplayer=no
 
-[FERAS-SNIPER];Given to AI
+; Given to AI
+[FERAS-SNIPER]
 UIName=NOSTR:Sniper Desolater
 Name=Sniper Desolater
 Image=DESO
@@ -3663,7 +3731,8 @@ Occupier=yes
 OccupyPip=PersonBlue
 TargetDistanceCoefficient=-1
 
-[FERAS-GGI];Given to AI - not a soviet unit
+; Given to AI - not a soviet unit
+[FERAS-GGI]
 UIName=NOSTR:Stronger Guardian GI
 Name=Stronger Guardian GI
 Category=Soldier
@@ -3829,7 +3898,8 @@ Paralyzes=32767
 [V3ROCKET]
 Image=ZEP
 
-[ElectricBolt]; Tesla Trooper Primary
+; Tesla Trooper Primary
+[ElectricBolt]
 Damage=50
 ROF=60
 Range=5 ;3
@@ -3840,7 +3910,8 @@ Projectile=Electricbounce ;InvisibleHigh
 IsElectricBolt=true
 AssaultAnim=UCELEC
 
-[ElectricBoltE]; Tesla Trooper Elite Primary
+; Tesla Trooper Elite Primary
+[ElectricBoltE]
 Damage=50
 ROF=40
 Range=7 ;5
@@ -3852,7 +3923,8 @@ IsElectricBolt=true
 IsAlternateColor=true
 AssaultAnim=UCELEC
 
-[Electricbounce]; Tesla Trooper Projectile
+; Tesla Trooper Projectile
+[Electricbounce]
 ShrapnelWeapon=TeslaFragment
 ShrapnelCount=4 ;2
 Inviso=yes
@@ -3861,7 +3933,8 @@ SubjectToCliffs=no ;yes
 SubjectToElevation=no
 SubjectToWalls=no
 
-[TankBolt]; Tesla Tank Primary
+; Tesla Tank Primary
+[TankBolt]
 Damage=135
 ROF=75
 Range=5 ;4
@@ -3871,7 +3944,8 @@ Report=TeslaTankAttack
 Projectile=Electricbounce ;InvisibleHigh
 IsElectricBolt=true
 
-[TankBoltE]; Tesla Tank Elite Primary
+; Tesla Tank Elite Primary
+[TankBoltE]
 Damage=150
 ROF=60
 Range=7 ;6
@@ -3882,7 +3956,8 @@ Projectile=Electricbounce
 IsElectricBolt=true
 IsAlternateColor=true
 
-[CoilBolt]; Tesla Coil Primary
+; Tesla Coil Primary
+[CoilBolt]
 Damage=200
 ROF=80
 Range=10 ;7
@@ -3892,7 +3967,8 @@ Report=TeslaCoilAttack
 Projectile=Electricbounce ;InvisibleHigh
 IsElectricBolt=true
 
-[OPCoilBolt]; Tesla Coil Secondary
+; Tesla Coil Secondary
+[OPCoilBolt]
 Damage=300
 ROF=80
 Range=12 ;8
@@ -3903,7 +3979,8 @@ Projectile=Electricbounce
 IsElectricBolt=true
 IsAlternateColor=true
 
-[FlakWeapon]; Flak Cannon Primary
+; Flak Cannon Primary
+[FlakWeapon]
 Damage=10
 Burst=4
 ROF=20
@@ -4115,7 +4192,8 @@ Image=NKMSLDN
 Arm=200
 ;Shadow=no
 
-[FERAS-Demobomb];For learning purposes
+; For learning purposes
+[FERAS-Demobomb]
 ROF=60
 Range=5
 Speed=30
@@ -4126,7 +4204,8 @@ OmniFire=yes
 Projectile=FERAS-SCDMISSILE1
 LimboLaunch=yes
 
-[FERAS-SCDMISSILE1];For learning purposes
+; For learning purposes
+[FERAS-SCDMISSILE1]
 Arm=200
 ROT=8
 ;Color=LightGrey
@@ -4136,7 +4215,8 @@ SubjectToWalls=no
 SubjectToCliffs=no
 SubjectToElevation=no
 
-[FERAS-CruiseAP];For learning purposes
+; For learning purposes
+[FERAS-CruiseAP]
 Wall=yes
 Wood=yes
 Verses=100%,100%,100%,100%,100%,100%,100%,100%,100%,100%,100%
@@ -4606,7 +4686,8 @@ OpenTopped=yes
 ImmuneToPsionics=yes
 Experience.PromotePassengers=yes
 
-[ZEP];Normal Kirov Airship
+; Normal Kirov Airship
+[ZEP]
 Image=DSHP
 TargetDistanceCoefficient=-1
 
@@ -4618,7 +4699,8 @@ RequiredHouses=Russians,Confederation,Africans,Arabs
 Image=DEMOMK2;flata
 TargetDistanceCoefficient=-1
 
-[FTRK];Unfinished Soviet Flame Tank
+; Unfinished Soviet Flame Tank
+[FTRK]
 UIName=NOSTR:Flame Tank
 Name=Flame Tank
 Image=FTNK
@@ -4646,7 +4728,8 @@ Weight=3.5
 Insignificant=no
 Trainable=no
 
-[FERAS-DTRUCK];Shouldn't be used by players
+; Shouldn't be used by players
+[FERAS-DTRUCK]
 UIName=NOSTR:Sacrificial Truck
 Image=TRUCKA
 Name=Sacrificial Truck
@@ -4696,7 +4779,8 @@ DeathWeapon=FERAS-Demobomb
 Trainable=no
 LegalTarget=no
 
-[FERAS-HARV];Soviet war miner but it teleports
+; Soviet war miner but it teleports
+[FERAS-HARV]
 UIName=NOSTR:Modified War Miner
 Name=Modified War Miner
 Image=HARV
@@ -4759,7 +4843,8 @@ ElitePrimary=20mmRapidE
 ResourceGatherer=yes
 Bunkerable=no
 
-[FERAS-PCV];Yuri Troll MCV
+; Yuri Troll MCV
+[FERAS-PCV]
 UIName=NOSTR:Yuri Construction Vehicle
 Name=Yuri Construction Vehicle
 Prerequisite=WEAP
@@ -4803,7 +4888,8 @@ Bunkerable=no
 OmniCrushResistant=yes
 AllowedToStartInMultiplayer=no
 
-[FERAS-SMCV];Soviet Troll MCV
+; Soviet Troll MCV
+[FERAS-SMCV]
 UIName=NOSTR:Soviet Construction Vehicle
 Name=Soviet Construction Vehicle
 Prerequisite=WEAP
@@ -4847,7 +4933,8 @@ Bunkerable=no
 OmniCrushResistant=yes
 AllowedToStartInMultiplayer=no
 
-[FERAS-AMCV];Allied Troll MCV
+; Allied Troll MCV
+[FERAS-AMCV]
 UIName=NOSTR:Allied Construction Vehicle
 Name=Allied Construction Vehicle
 Prerequisite=WEAP
@@ -4951,7 +5038,8 @@ TargetDistanceCoefficient=-1
 Promote.EliteType=HTK
 Promote.EliteExperience=-1.0
 
-[FERAS-TTNK];Super Tesla Tank
+; Super Tesla Tank
+[FERAS-TTNK]
 ROT=5
 Cost=10000
 Name=Modified Tesla Tank
@@ -5020,7 +5108,8 @@ Experience.PromotePassengers=yes
 InitialPayload.Types=SHK,TTNK
 InitialPayload.Nums=5,15
 
-[FERAS-APOC];Super Apocalypse Tank - Obtained from giga chad tesla coil
+; Super Apocalypse Tank - Obtained from giga chad tesla coil
+[FERAS-APOC]
 ROT=5
 Cost=12500
 Name=Super Soviet Tank
@@ -5096,7 +5185,8 @@ InitialPayload.Types=AMBU
 InitialPayload.Nums=4
 BuildTimeMultiplier=1.5
 
-[FERAS-ZEP];Super Kirov Airship
+; Super Kirov Airship
+[FERAS-ZEP]
 UIName=NOSTR:Modified Kirov Airship
 Name=Modified Kirov Airship
 Prerequisite=NAWEAP,NATECH
@@ -5188,7 +5278,8 @@ Experience.PromotePassengers=yes
 InitialPayload.Types=FERAS-SHK
 InitialPayload.Nums=10
 
-[FERAS-HOWI];Nuclear Howitzer
+; Nuclear Howitzer
+[FERAS-HOWI]
 ROT=5
 Cost=10000
 Name=Modified Howitzer
@@ -5723,7 +5814,8 @@ TechLevel=1
 Strength=1800
 MaxNumberOccupants=15
 
-[NAWALL]; Soviet Wall
+; Soviet Wall
+[NAWALL]
 GuardRange=20
 
 [NAREFN]
@@ -7196,7 +7288,8 @@ InitialPayload.Nums=5
 TargetZoneScanType=any
 TargetDistanceCoefficient=-1
 
-[TAXI] ;WINI CLONE
+; WINI CLONE
+[TAXI]
 Cost=10000
 Soylent=5000
 Strength=20000
