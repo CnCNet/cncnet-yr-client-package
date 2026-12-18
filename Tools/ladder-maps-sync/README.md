@@ -18,14 +18,14 @@ This tool automatically:
 ### Run from tools directory
 
 ```bash
-cd tools
+cd Tools
 npm run ladder-maps-sync
 ```
 
 ### Run directly
 
 ```bash
-cd tools/ladder-maps-sync
+cd Tools/ladder-maps-sync
 node index.ts
 ```
 
@@ -111,7 +111,7 @@ Configuration is stored in `config/ladder-pools.json`:
 - **settings**: Global settings
   - `mapDatabaseUrl`: Base URL for map ZIP downloads
   - `mapImageBaseUrl`: Base URL for map preview images
-  - `mapsDirectory`: Path to maps directory (relative to project root)
+  - `mapsDirectory`: Path to the maps root directory (relative to project root). New maps are written to the subfolder named after the ladder's `gameMode`; existing maps are found in any game mode folder.
   - `mpMapsIniPath`: Path to MPMaps.ini (relative to project root)
   - `tempDirectory`: Temporary directory for downloads/extraction
   - `download`: Download settings (retries, timeouts, concurrency)
@@ -190,7 +190,7 @@ Found 4 enabled ladder pool(s)
     Downloading ZIP: https://mapdb.cncnet.org/yr/96a90c35...
     Extracting to: .temp/extracted/96a90c35...
     Final filename: blitz_boom.map
-    Copied to: package/Maps/Yuri's Revenge/blitz_boom.map
+    Copied to: ClientFiles/Maps/Blitz/blitz_boom.map
     Downloading image: https://ladder.cncnet.org/images/maps/yr/a7fa8688...
   Checking for removed maps...
   [DELETE] blitz_old_map.map (removed from ladder)
@@ -235,7 +235,7 @@ Found 1 enabled ladder pool(s)
     [DRY RUN] Would download ZIP: https://mapdb.cncnet.org/yr/96a90c35...
     [DRY RUN] Would extract and process map file
     [DRY RUN] Final filename: blitz_boom_v2.map
-    [DRY RUN] Would copy to: package/Maps/Yuri's Revenge/blitz_boom_v2.map
+    [DRY RUN] Would copy to: ClientFiles/Maps/Blitz/blitz_boom_v2.map
     [DRY RUN] Would download image: https://ladder.cncnet.org/images/maps/yr/a7fa8688...
   Checking for removed maps...
 

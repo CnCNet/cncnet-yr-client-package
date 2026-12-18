@@ -24,12 +24,12 @@
     - Map images should end in .png, should be x768 on longest side, should run through [TinyPNG](https://tinypng.com/) to shrink the image file size
 
 3. Add new map files to the project.
-    - If the map is to be played on the ladder, place the map files and map images in `package\Maps\Yuri's Revenge\`
-    - If the map is non-ladder, place it in appropriate folder. Battle, Mod Maps
+    - If the map is to be played on the ladder, place the map files and map images in the folder of the ladder's game mode, e.g. `ClientFiles\Maps\YR Ladder\` or `ClientFiles\Maps\Blitz\`
+    - If the map is non-ladder, place it in the folder of its first game mode under `ClientFiles\Maps\`, e.g. `Battle` or `Mod Maps`
 
 4. Update `MpMaps.ini`
     - This file is very important, it tells the client what maps to display and in what order.
-    - Execute this script to automatically update `MpMaps.ini` for you. `\tools\mpmaps-updater\maps-updater.bat`
+    - Execute this script to automatically update `MpMaps.ini` for you. `\Tools\mpmaps-updater\maps-updater.bat`
     - View the output of the bat file to see any warnings or errors.
     - Open MpMaps.ini and ensure each new map you have inserted is in the file, and double check the GameModes and details.
 

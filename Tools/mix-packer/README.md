@@ -1,6 +1,6 @@
 # MIX Packer
 
-Run these commands from `tools/` with Node.js 26 after `npm ci`.
+Run these commands from `Tools/` with Node.js 26 after `npm ci`.
 
 ```sh
 npm run mix-packer
@@ -10,7 +10,7 @@ npm run mix-packer -- --game ra1 --inDir /path/to/assets --outDir /path/to/outpu
 ```
 
 The default command builds extended MIX archives for Yuri's Revenge from
-`game-assets/` into `package/`. Use `--layout classic` for classic headers.
+`game-assets/` into `ClientFiles/`. Use `--layout classic` for classic headers.
 Run `npm run csf-converter` first if you changed any CSF sources.
 
 ## Options
@@ -25,10 +25,10 @@ Run `npm run csf-converter` first if you changed any CSF sources.
 | `--layout`       | Profile  | Select `classic` or `extended` for all archives, including nested ones. |
 | `--no-lmd`       | Off      | Omit the embedded XCC local mix database.                               |
 
-The npm script supplies `--game yr --inDir ../../game-assets --outDir ../../package`.
+The npm script supplies `--game yr --inDir ../../game-assets --outDir ../../ClientFiles`.
 You can override these arguments after `--`. When running `node index.ts` directly,
 provide both paths. Relative paths start at the working directory of the packer
-(`tools/mix-packer/` when run via npm).
+(`Tools/mix-packer/` when run via npm).
 
 ## Game profiles
 
@@ -65,7 +65,7 @@ game-assets/
     └── theme.wav
 ```
 
-This tree produces `package/main.mix` and `package/audio.mix` with the default
+This tree produces `ClientFiles/main.mix` and `ClientFiles/audio.mix` with the default
 paths. The packer also writes `game-assets/main.pack/ui/sidebar.mix`.
 The two resources in `main.mix` are `rules.ini` and `sidebar.mix`.
 Only `sidebar.mix` contains `icon.shp`.
@@ -126,7 +126,7 @@ and `pack-files.ts` plans the build. The `mix/` directory contains the
 archive writer, format constants and filename algorithms. Shared bitwise
 helpers live in `utils/`.
 
-Run these commands from `tools/`. The first runs the MIX Packer tests
+Run these commands from `Tools/`. The first runs the MIX Packer tests
 registered in `mix-packer/test.ts`. The second runs all workspace tests.
 
 ```sh

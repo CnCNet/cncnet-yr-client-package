@@ -38,18 +38,24 @@ You MUST edit the `YRSource` property in the `Directory.Build.Game.YR.props` fil
 
 ### Repository Structure
 
-- `package` - This directory contains the exact file structure that should make up the client package that is delivered to users.
-- `game-assets` - This directory contains game assets used by CnCNet. All child directories with a `.pack` extension will be packed at build time into `*.mix` archives. Parent `*.mix` will be moved to the `package` directory.
-- `resources` - This directory contains any resources to assist in building the package, like other theming elements.
-- `tools` - This directory contains tools that are used to help build the package. It includes tools like:
-  - `download-artifacts/download-client.ps1` - A powershell script to automatically download a specific set of binaries of the `xna-cncnet-client`
-  - `download-artifacts/download-client-launcher.ps1` - A powershell script to automatically download a specific instance of the client launcher.
-  - `inno-setup/inno-setup.ps1` - A powershell script to build the InnoSetup installer
-  - `maps-updater/maps-updater.ps1` - A powershell script that is basically a wrapper to run our YRMapsUpdater C# program. This program updates the mpmaps.ini file by scanning for all map changes in the `package/Maps/Yuri's Revenge` directory.
+The repository follows the layout of the [CnCNet client mod base](https://github.com/Starkku/cncnet-client-mod-base).
+
+- `ClientFiles` - The exact file structure that makes up the client package delivered to users.
+  - `Maps/<Game Mode>` - Multiplayer maps, one folder per game mode. A map lives in the folder of the first game mode listed in its `GameModes=` entry in `INI/MPMaps.ini`. `Maps/Custom` is for user maps.
+  - `Resources/Compatibility` - DirectDraw renderers (`DLL`), their configs (`Configs`) and the Unix launch scripts (`Unix`), as referenced by `Resources/Renderers.ini`.
+  - `Tools` - The map editors and the map renderer shipped with the client.
+- `Tools` - The npm workspace with the scripts that build, check and publish the package. See [Tools/README.md](Tools/README.md).
+  - `VersionFileWriter` - `VersionWriter.exe` and `VersionConfig.ini`, which lists the files the updater delivers.
+- `Miscellaneous/UpdateServerScripts` - `preupdateexec` and `updateexec`, the lists of files and folders the updater deletes on users' machines before and after an update.
+- `Documentation` - [Onboarding guide](Documentation/README_Onboarding.md), [deployments](Documentation/DEPLOYMENTS.md) and [forced options](Documentation/ForcedOptions.md).
+- `game-assets` - Game assets used by CnCNet. Every child directory with a `.pack` extension is packed at build time into a `*.mix` archive; top-level archives are written to `ClientFiles`.
+- `resources` - Resources that assist in building the package, such as the launcher icon and `Directory.Build.Game.YR.props`.
+
+`VersionConfig.ini`, `preupdateexec` and `updateexec` are copied into `ClientFiles` at build time by `npm run version-writer`, because the update server expects them next to the client files. Edit the originals, not the copies.
 
 ### Deployments
 
-[Documentation](DEPLOYMENTS.md)
+[Documentation](Documentation/DEPLOYMENTS.md)
 
 ## Sponsored by
 <a href="https://www.digitalocean.com/?refcode=337544e2ec7b&utm_campaign=Referral_Invite&utm_medium=opensource&utm_source=CnCNet" title="Powered by Digital Ocean" target="_blank">
