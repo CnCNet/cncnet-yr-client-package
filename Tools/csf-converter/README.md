@@ -19,7 +19,7 @@ The CLI itself is vendored in `Ra2CsfFileCLI/` from [`Ra2CsfFileCLI`](https://gi
 
 ## Usage
 
-From the `tools` directory:
+From the `Tools` directory:
 
 ```sh
 npm ci

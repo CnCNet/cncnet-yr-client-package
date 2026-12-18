@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readdir, readFile, unlink } from 'node:fs/promises';
-import { join, relative, sep } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 
 import { parse as parseIni } from 'js-ini';
 import type { IIniObject, IIniObjectSection } from 'js-ini';
@@ -130,10 +130,15 @@ export class LadderMapsSyncService {
 
             // 2. Get local map files. Maps are sorted into one folder per game mode, and a ladder map can
             // sit in the folder of another of its game modes, so every game mode folder is searched.
-            // New maps are written to the folder named after this ladder's game mode.
+            // A map that already exists keeps its folder; only a map that exists nowhere yet is written
+            // to the folder named after this ladder's game mode.
             const mapsRootDir = join(process.cwd(), '..', '..', config.settings.mapsDirectory);
             const mapsDir = join(mapsRootDir, ladderPool.gameMode);
             const localMaps = await this.getLocalMapFiles(mapsRootDir);
+            const directoryFor = (fallbackDir: string) => (finalFileName: string) => {
+                const existing = localMaps.find((m) => m.filename === `${finalFileName}.map`);
+                return existing ? dirname(existing.fullPath) : fallbackDir;
+            };
 
             // 3. Load MPMaps.ini and get maps for this game mode
             const mpMapsIniPath = join(process.cwd(), '..', '..', config.settings.mpMapsIniPath);
@@ -208,10 +213,12 @@ export class LadderMapsSyncService {
                             ladderMap.map.name,
                             ladderMap.map.image_hash,
                             ladderPool,
+                            directoryFor(dirname(localMap.fullPath)),
                         );
 
-                        // Only delete old map after successful download
-                        if (!this.dryRun) {
+                        // Only delete old map after successful download. A map that kept its name was
+                        // replaced in place, so there is no old file to delete.
+                        if (!this.dryRun && `${finalFileName}.map` !== localMap.filename) {
                             await this.deleteMapFiles(localMap);
                             // Remove old metadata entry (will be replaced with new one below)
                             await metadataService.removeMap(localMap.filename);
@@ -247,6 +254,7 @@ export class LadderMapsSyncService {
                             ladderMap.map.name,
                             ladderMap.map.image_hash,
                             ladderPool,
+                            directoryFor(mapsDir),
                         );
 
                         // Track metadata for this ladder map
@@ -387,9 +395,9 @@ export class LadderMapsSyncService {
 
     private runMpMapsUpdater(): void {
         try {
-            console.log(`  Running npm run mpmaps-updater from tools directory...`);
+            console.log(`  Running npm run mpmaps-updater from Tools directory...`);
 
-            // Run from the tools directory (parent of ladder-maps-sync)
+            // Run from the Tools directory (parent of ladder-maps-sync)
             execSync('npm run mpmaps-updater', {
                 cwd: join(process.cwd(), '..'),
                 stdio: 'inherit',

@@ -60,6 +60,7 @@ export class MapExtractionService {
         mapName: string,
         imageHash: string,
         ladderPool: LadderPoolConfig,
+        resolveDirectory: (finalFileName: string) => string = () => this.mapsDirectory,
     ): Promise<string> {
         if (this.dryRun) {
             // In dry-run mode, just simulate the operation
@@ -80,7 +81,7 @@ export class MapExtractionService {
             console.log(`    [DRY RUN] Would download ZIP: ${this.mapDatabaseUrl}/${hash}.zip`);
             console.log(`    [DRY RUN] Would extract and process map file`);
             console.log(`    [DRY RUN] Final filename: ${finalFileName}.map`);
-            console.log(`    [DRY RUN] Would copy to: ${join(this.mapsDirectory, finalFileName + '.map')}`);
+            console.log(`    [DRY RUN] Would copy to: ${join(resolveDirectory(finalFileName), finalFileName + '.map')}`);
 
             if (imageHash) {
                 console.log(`    [DRY RUN] Would download image: ${this.mapImageBaseUrl}/${imageHash}.png`);
@@ -146,8 +147,9 @@ export class MapExtractionService {
         console.log(`    Final filename: ${finalFileName}.map`);
 
         // 8. Copy to maps directory
-        const destPath = join(this.mapsDirectory, `${finalFileName}.map`);
-        await mkdir(this.mapsDirectory, { recursive: true });
+        const mapsDirectory = resolveDirectory(finalFileName);
+        const destPath = join(mapsDirectory, `${finalFileName}.map`);
+        await mkdir(mapsDirectory, { recursive: true });
         await copyFile(mapFile, destPath);
         console.log(`    Copied to: ${destPath}`);
 
@@ -155,7 +157,7 @@ export class MapExtractionService {
         if (imageHash) {
             try {
                 const imageUrl = `${this.mapImageBaseUrl}/${imageHash}.png`;
-                const imagePath = join(this.mapsDirectory, `${finalFileName}.png`);
+                const imagePath = join(mapsDirectory, `${finalFileName}.png`);
 
                 console.log(`    Downloading image: ${imageUrl}`);
                 await this.downloadService.downloadFile(

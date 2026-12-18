@@ -15,7 +15,7 @@ This tool automatically:
 
 ## Usage
 
-### Run from tools directory
+### Run from Tools directory
 
 ```bash
 cd Tools
@@ -204,7 +204,7 @@ Found 4 enabled ladder pool(s)
     Failed: 0
 
 --- Running MPMaps updater ---
-  Running npm run mpmaps-updater from tools directory...
+  Running npm run mpmaps-updater from Tools directory...
   MPMaps.ini updated successfully
 
 === Sync Complete ===

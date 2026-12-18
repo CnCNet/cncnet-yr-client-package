@@ -140,7 +140,7 @@ export class BuildInstallerService {
             .filter(async (entry) => {
                 try {
                     const entryPath = path.resolve(this.constants.paths.packagePath, entry);
-                    // if this succeeds, then the file or dir currently exists in /package dir
+                    // if this succeeds, then the file or dir currently exists in /ClientFiles dir
                     // it probably shouldn't exist in preupdateexec or updateexec files
                     await fsPromises.access(entryPath);
                     console.warn(`File in '${file}' delete list, but still in repo: '${entryPath}'`);
