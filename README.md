@@ -51,14 +51,14 @@ The repository follows the layout of the [CnCNet client mod base](https://github
   - `UpdateServerScripts` - `preupdateexec` and `updateexec`, the lists of files and folders the updater deletes on users' machines before and after an update.
   - `ClientDevelopment` - `Directory.Build.Game.YR.props`, for building the `xna-cncnet-client` against this repository (see Development above).
   - `LauncherIcon` - The launcher icon and a note on replacing it by hand.
-- `Documentation` - [Onboarding guide](Documentation/README_Onboarding.md), [deployments](Documentation/DEPLOYMENTS.md) and [forced options](Documentation/ForcedOptions.md).
+- `Documentation` - [Onboarding guide](Documentation/Onboarding.md), [deployments](Documentation/Deployments.md) and [forced options](Documentation/ForcedOptions.md).
 - `Game Assets` - Game assets used by CnCNet. Every child directory with a `.pack` extension is packed at build time into a `*.mix` archive; top-level archives are written to `ClientFiles`.
 
 `VersionConfig.ini`, `preupdateexec` and `updateexec` are copied into `ClientFiles` at build time by `npm run version-writer`, because the update server expects them next to the client files. Edit the originals, not the copies.
 
 ### Deployments
 
-[Documentation](Documentation/DEPLOYMENTS.md)
+[Documentation](Documentation/Deployments.md)
 
 ## Sponsored by
 <a href="https://www.digitalocean.com/?refcode=337544e2ec7b&utm_campaign=Referral_Invite&utm_medium=opensource&utm_source=CnCNet" title="Powered by Digital Ocean" target="_blank">
