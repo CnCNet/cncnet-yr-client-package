@@ -26,7 +26,7 @@ npm ci
 npm run csf-converter
 ```
 
-By default, the tool recursively scans `game-assets/` and
+By default, the tool recursively scans `Game-Assets/` and
 `ClientFiles/Resources/Translations/` for files whose names end with `.csf.ini` and writes
 the corresponding `.csf` file next to each of them. The `.ini` suffix is removed, so
 `stringtable00.csf.ini` becomes `stringtable00.csf`. Other `.ini` files in those

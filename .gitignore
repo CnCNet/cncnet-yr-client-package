@@ -1,7 +1,7 @@
-/game-assets/**/*.mix
+/Game-Assets/**/*.mix
 
 # CSF string tables are generated from the committed .csf.ini sources by Tools/csf-converter.
-/game-assets/**/*.csf
+/Game-Assets/**/*.csf
 /ClientFiles/**/*.csf
 
 /ClientFiles/**/*.SAV
