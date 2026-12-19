@@ -1,0 +1,54 @@
+{
+  "name": "cncnet-yr-client-package-tools",
+  "private": true,
+  "type": "module",
+  "description": "",
+  "author": "",
+  "license": "ISC",
+  "workspaces": [
+    "core",
+    "build-installer",
+    "csf-converter",
+    "ladder-maps-sync",
+    "map-name-case-fix",
+    "mix-packer",
+    "mpmaps-updater",
+    "publish-release",
+    "release-asset-uploader",
+    "release-tag-validator",
+    "version-writer"
+  ],
+  "scripts": {
+    "spellcheck": "cspell --no-progress \"**/*.{ts,md,json}\"",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-isolation=none \"./*/test.ts\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "csf-converter": "npm run start --workspace csf-converter --",
+    "ladder-maps-sync": "npm run start --workspace ladder-maps-sync",
+    "map-name-case-fix": "npm run start --workspace map-name-case-fix -- --workingDir ../../ClientFiles",
+    "mpmaps-updater": "npm run start --workspace mpmaps-updater -- --workingDir ../../ClientFiles",
+    "mix-packer": "npm run start --workspace mix-packer -- --game yr --inDir ../../GameAssets --outDir ../../ClientFiles",
+    "version-writer": "npm run start --workspace version-writer -- --workingDir ../../ClientFiles",
+    "build-installer": "npm run start --workspace build-installer -- --workingDir ../../ClientFiles",
+    "release-tag-validator": "npm run start --workspace release-tag-validator",
+    "release-asset-uploader": "npm run start --workspace release-asset-uploader --",
+    "publish-release": "npm run start --workspace publish-release --"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "cspell": "^10.7.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">= 26"
+  },
+  "allowScripts": {
+    "ssh2@1.17.0": true,
+    "cpu-features@0.0.10": true
+  },
+  "overrides": {
+    "minimatch": "^11.0.12"
+  }
+}

@@ -19,15 +19,15 @@ jobs:
         with:
           node-version: "26"
           cache: npm
-          cache-dependency-path: tools/package-lock.json
+          cache-dependency-path: Tools/package-lock.json
 
       - name: Install tools dependencies
-        working-directory: tools
+        working-directory: Tools
         run: npm ci --omit=dev --no-audit --no-fund
 
       # This looks for the latest release in our repo and does the following:
       # - updates our /live mirror path to point to it
       # - posts an update message to an IRC channel notifying user clients of the newly published update
       - name: Publish Latest Release
-        working-directory: tools
+        working-directory: Tools
         run: npm run publish-release -- --token ${{ secrets.GITHUB_TOKEN }} --sshHost ${{ secrets.SSH_HOST }} --sshUsername ${{ secrets.SSH_USER }} --sshPort ${{ secrets.SSH_PORT }} --sshPassphrase ${{ secrets.SSH_PASS }} --sshKeyBase64 ${{ secrets.SSH_KEY_BASE64 }} --yrGamePath ${{ secrets.SSH_PATH_GAMES_YR }} --ircServer ${{ secrets.IRC_SERVER }} --ircChannel ${{ secrets.IRC_CHANNEL }} --ircNick ${{ secrets.IRC_NICK }} --ircUserName ${{ secrets.IRC_USERNAME }} --ircPassword ${{ secrets.IRC_PASSWORD }} --ircRealName ${{ secrets.IRC_REALNAME }}

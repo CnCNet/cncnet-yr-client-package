@@ -24,8 +24,8 @@ CSF source files are stored in:
 
 | Path | Purpose |
 | --- | --- |
-| `game-assets/cncnet.pack/` | English CSF sources, such as `stringtableNN.csf.ini`. |
-| `package/Resources/Translations/<language>/` | Translation CSF sources, such as `stringtableNN.csf.ini`, `ra2.csf.ini`, and `ra2md.csf.ini`. |
+| `GameAssets/cncnet.pack/` | English CSF sources, such as `stringtableNN.csf.ini`. |
+| `ClientFiles/Resources/Translations/<language>/` | Translation CSF sources, such as `stringtableNN.csf.ini`, `ra2.csf.ini`, and `ra2md.csf.ini`. |
 
 A user can use [Ra2CsfToolsGUI](https://github.com/SadPencil/Ra2CsfToolsGUI) to convert between CSF and INI formats. This repo uses [Ra2CsfFileCLI](https://github.com/SadPencil/Ra2CsfFileCLI) to headlessly convert between CSF and INI formats.
 

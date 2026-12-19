@@ -1,50 +1,49 @@
-/game-assets/**/*.mix
+/GameAssets/**/*.mix
 
-# CSF string tables are generated from the committed .csf.ini sources by tools/csf-converter.
-/game-assets/**/*.csf
-/package/**/*.csf
+# CSF string tables are generated from the committed .csf.ini sources by Tools/csf-converter.
+/GameAssets/**/*.csf
+/ClientFiles/**/*.csf
 
-/package/**/*.SAV
-/package/BINKW32.DLL
-/package/Blowfish.dll
-/package/Client/*
-!/package/Client/tunnel_cache
-/package/cncnet.mix
-/package/ddraw.dll
-/package/ddraw.ini
-/package/debug/
-/package/langmd.mix
-/package/language.mix
-/package/Map Editor/**
-/package/Maps/Custom/*.map
-/package/Maps/Custom/*.png
-/package/Maps/Custom/*.yrm
-/package/Maps/Custom/*.zip
-/package/maps01.mix
-/package/maps02.mix
-/package/mapsmd03.mix
-/package/movies01.mix
-/package/movies02.mix
-/package/movmd03.mix
-/package/multi.mix
-/package/multimd.mix
-/package/stats.dmp
-/package/QM/*.txt
-/package/Qt/QM/
-/package/ra2.mix
-/package/RA2MD.INI
-/package/ra2md.mix
-/package/ra2mode.mix
-/package/Saved Games/*.SAV
-/package/spawn.ini
-/package/spawnmap.ini
-/package/syringe.log
-/package/theme.mix
-/package/thememd.mix
-/package/version
-/package/version_u
-/package/VersionWriter-CopiedFiles
-/package/VersionWriter.exe
+/ClientFiles/**/*.SAV
+/ClientFiles/BINKW32.DLL
+/ClientFiles/Blowfish.dll
+/ClientFiles/Client/*
+!/ClientFiles/Client/tunnel_cache
+/ClientFiles/cncnet.mix
+/ClientFiles/ddraw.dll
+/ClientFiles/ddraw.ini
+/ClientFiles/debug/
+/ClientFiles/langmd.mix
+/ClientFiles/language.mix
+/ClientFiles/Maps/Custom/*.map
+/ClientFiles/Maps/Custom/*.png
+/ClientFiles/Maps/Custom/*.yrm
+/ClientFiles/Maps/Custom/*.zip
+/ClientFiles/maps01.mix
+/ClientFiles/maps02.mix
+/ClientFiles/mapsmd03.mix
+/ClientFiles/movies01.mix
+/ClientFiles/movies02.mix
+/ClientFiles/movmd03.mix
+/ClientFiles/multi.mix
+/ClientFiles/multimd.mix
+/ClientFiles/stats.dmp
+/ClientFiles/QM/*.txt
+/ClientFiles/Qt/QM/
+/ClientFiles/ra2.mix
+/ClientFiles/RA2MD.INI
+/ClientFiles/ra2md.mix
+/ClientFiles/ra2mode.mix
+/ClientFiles/Saved Games/*.SAV
+/ClientFiles/spawn.ini
+/ClientFiles/spawnmap.ini
+/ClientFiles/syringe.log
+/ClientFiles/theme.mix
+/ClientFiles/thememd.mix
+/ClientFiles/version
+/ClientFiles/version_u
+/ClientFiles/VersionWriter-CopiedFiles
+/ClientFiles/VersionWriter.exe
 
 .idea/*
 .vscode/*
@@ -53,24 +52,21 @@
 /logs
 /.temp
 /package.tar.gz
-/tools/node_modules
+/Tools/node_modules
 /Client/
-/package/Map Editor/FinalSun.ini
+/ClientFiles/Map Editor/FinalSun.ini
 
-/package/cameo.mix
-/package/cameomd.mix
-/package/cncnet.fnt
-/package/game.fnt
-/package/grfxtxt.shp
-/package/subtitle.txt
-/package/subtitlemd.txt
-package/Tools/Map Editor/FA2SP/FA2sp.log
-package/Tools/Map Editor/FA2SP/finalalert2log.txt
-package/Tools/Map Editor/FA2SP/syringe.log
-package/Tools/Map Editor/WAE/MapEditorLog.log
-package/Tools/Map Editor/WAE/MapEditorSettings.ini
-package/Tools/Map Editor/WAE/UserData/MissingTranslationValues.ini
-package/KeyboardMD.ini
+/ClientFiles/cameo.mix
+/ClientFiles/cameomd.mix
+/ClientFiles/cncnet.fnt
+/ClientFiles/game.fnt
+/ClientFiles/grfxtxt.shp
+/ClientFiles/subtitle.txt
+/ClientFiles/subtitlemd.txt
+/ClientFiles/Map Editor/MapEditorLog.log
+/ClientFiles/Map Editor/MapEditorSettings.ini
+/ClientFiles/Map Editor/UserData/MissingTranslationValues.ini
+ClientFiles/KeyboardMD.ini
 /.claude/**
 /spawn.ini
 /spawnmap.ini
@@ -79,3 +75,17 @@ package/KeyboardMD.ini
 /RA2MD.INI
 /version_u
 /docs/specs/
+
+# Renderer files the client copies next to the game at runtime.
+/ClientFiles/aqrit.cfg
+/ClientFiles/dxwnd.dll
+/ClientFiles/dxwnd.ini
+/ClientFiles/libwine.dll
+/ClientFiles/wined3d.dll
+
+# Updater files are kept in Tools/VersionFileWriter and Miscellaneous/UpdateServerScripts
+# and copied into the client folder at build time.
+/ClientFiles/versionconfig.ini
+/ClientFiles/preupdateexec
+/ClientFiles/updateexec
+/.vscode

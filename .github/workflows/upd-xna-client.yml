@@ -16,7 +16,7 @@ permissions:
   pull-requests: write
   
 env:
-  CLIENT_PATH: package # Do not add trailing slash
+  CLIENT_PATH: ClientFiles # Do not add trailing slash
   UPDATE_BRANCH_NAME: update-client-binaries # The workflow adds the release tag after this value, i.e. "update-client-binaries-2.12.13"
   TARGET_BRANCH: develop # Into this branch workflow should create pull request for merge
   COMMIT_MESSAGE: Update client binaries to the version
@@ -97,7 +97,7 @@ jobs:
         git commit -m "${{ env.COMMIT_MESSAGE }} ${{ steps.download.outputs.tag_name }}"
 
         # Path to the updateexec file
-        $updateExecPath = "$clientDir\updateexec"
+        $updateExecPath = "Miscellaneous\UpdateServerScripts\updateexec"
 
         # Check if the updateexec file exists
         if (-Not (Test-Path -Path $updateExecPath))
@@ -119,6 +119,9 @@ jobs:
           }
           else
           {
+            # Exclude the client path prefix from the entries written to updateexec
+            $exclude = "${{ env.CLIENT_PATH }}"
+
             # If exclude is empty, ignore
             if ($exclude.Length -ne 0)
             {
@@ -161,9 +164,6 @@ jobs:
                 $updateexecContent_old += "[Delete]"
                 $deleteSectionIndex = $updateexecContent_old.IndexOf("[Delete]")
               }
-
-              # Exclude path from string for config
-              $exclude = "${{ env.CLIENT_PATH }}"
 
               # Iterate all content of old updateexec
               foreach($old_line in $updateexecContent_old)
