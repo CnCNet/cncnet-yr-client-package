@@ -13021,7 +13021,6 @@ Anim=INVISO
 01000198=3,27,0,2250,0,0,0,0,A,103,4,vox:csof013,0,0,0,0,A,21,6,EVA_TimerStarted,0,0,0,0,A
 01000200=1,121,0,4479,0,0,0,0,E
 01000202=1,11,4,NOSTR:Welcome To Lunar Survival,0,0,0,0,A
-01000204=4,11,4,NOSTR:Map Made By Dctanxman,0,0,0,0,A,11,4,NOSTR:You Can Download,0,0,0,0,A,11,4,NOSTR:All My Original Maps,0,0,0,0,A,11,4,NOSTR:On...CnCnet.org/forums,0,0,0,0,A
 01000206=3,21,6,EVA_MissionAccomplished,0,0,0,0,A,11,4,NOSTR:Thanks For Playing,0,0,0,0,A,11,4,NOSTR:Good Game!!!,0,0,0,0,A
 01000208=1,14,0,4479,0,0,0,0,A
 01000210=1,67,0,0,0,0,0,0,A
@@ -13656,7 +13655,6 @@ AnimList=INVISO
 01000198=1,13,0,250
 01000200=1,13,0,1
 01000202=1,13,0,10
-01000204=1,13,0,503
 01000206=1,13,0,2505
 01000208=1,8,0,0
 01000210=1,13,0,2535
@@ -13843,7 +13841,7 @@ AnimList=INVISO
 01000799=1,13,0,795
 
 [FA2spVersionControl]
-Version=103
+Version=104
 
 [FLAKT]
 Speed=6
@@ -13893,9 +13891,11 @@ Anim=INVISO
 
 [ForcedOptions]
 chkNoSpy=false
+chkCrates=true
 chkNoYuri=false
 chkRA2Mode=false
 cmbCredits=0
+chkBrutalAI=true
 chkMultiEng=false
 chkNoFrance=false
 chkRedeplMCV=true
@@ -13906,15 +13906,13 @@ chkBalancePatch=false
 chkDestrBridges=false
 chkNoDogEngiEat=false
 chkNoStolenTech=false
+cmbGameSpeedCap=2
 cmbStartingUnits=0
+chkNoYuriNoFrance=false
 cmbCratesModifier=1
 chkNoSpawnPreviews=false
 cmbGameSpeedCapSkirmish=2
 cmbGameSpeedCapMultiplayer=2
-chkCrates=true
-chkNoYuriNoFrance=false
-cmbGameSpeedCap=2
-chkBrutalAI=true
 
 [French]
 IQ=0
@@ -16077,7 +16075,7 @@ TargetDistanceCoefficient=-1
 
 [Map]
 Size=0,0,75,150
-Theater=LUNAR
+Theater=Lunar
 LocalSize=2,4,71,142
 
 [MaverickHE]
@@ -16593,7 +16591,6 @@ TargetDistanceCoefficient=-1
 01000199=0,Timer2 1,01000198
 01000201=0,Kill-E-Land 1,01000200
 01000203=0,T1 1,01000202
-01000205=2,CnCnet 1,01000204
 01000207=0,Win-Speech1 1,01000206
 01000209=0,GiveEnemy 1,01000208
 01000211=0,zWin 1,01000210
@@ -17179,7 +17176,6 @@ Anim=INVISO
 01000198=Americans,<none>,Timer2,0,1,1,1,0
 01000200=Americans,<none>,Kill-E-Land,0,1,1,1,0
 01000202=Americans,<none>,T1,0,1,1,1,0
-01000204=Americans,<none>,CnCnet,0,1,1,1,0
 01000206=Americans,<none>,Win-Speech1,0,1,1,1,0
 01000208=Americans,<none>,GiveEnemy,0,1,1,1,0
 01000210=Americans,<none>,zWin,0,1,1,1,0
@@ -17614,4 +17610,4 @@ BuildLimit=10
 TargetDistanceCoefficient=-1
 
 [Digest]
-1=4dn4bPUK0K4tXDhbNpBIWFxDLMo=
+1=4eS4VsG6k3fVQO4miOjr2S/LQaQ=

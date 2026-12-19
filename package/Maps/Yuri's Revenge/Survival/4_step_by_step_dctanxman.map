@@ -1419,7 +1419,6 @@ CarriesCrate=yes
 01000059=1,107,1,01000058,0,0,0,0,AE
 01000061=1,54,2,01000059,0,0,0,0,A
 01000063=3,107,1,01000050,0,0,0,0,U,107,1,01000050,0,0,0,0,V,107,1,01000050,0,0,0,0,Z
-01000065=4,11,4,NOSTR:Map Made By Dctanxman,0,0,0,0,A,11,4,NOSTR:You Can Download,0,0,0,0,A,11,4,NOSTR:All My Original Maps,0,0,0,0,A,11,4,NOSTR:On...CnCnet.org/forums,0,0,0,0,A
 01000067=1,118,0,0,0,0,0,0,A
 01000071=1,11,4,NOSTR:Welcome To Step By Step,0,0,0,0,A
 01000073=2,56,0,0,0,0,0,0,A,53,2,01000083,0,0,0,0,A
@@ -1624,10 +1623,10 @@ RechargeTime=10
 DisableableFromShell=no
 
 [CombatDamage]
-V3EliteWarhead=V3EWH
-DMislEliteWarhead=DMISLEWH
-CMislEliteWarhead=CMISLEWH
 BridgeStrength=5000000
+V3EliteWarhead=V3EWH
+CMislEliteWarhead=CMISLEWH
+DMislEliteWarhead=DMISLEWH
 DestroyableBridges=no
 IronCurtainDuration=1000
 
@@ -1755,7 +1754,6 @@ IsElectricBolt=true
 01000059=1,13,0,450
 01000061=1,13,0,1355
 01000063=1,61,2,0,NAPSYB
-01000065=1,13,0,600
 01000067=1,13,0,500
 01000071=1,13,0,10
 01000073=1,60,2,1,CAFRFGL
@@ -1774,7 +1772,7 @@ IsElectricBolt=true
 01000099=1,13,0,2
 
 [FA2spVersionControl]
-Version=37
+Version=38
 
 [FV]
 Cost=700
@@ -1785,9 +1783,11 @@ DisableableFromShell=no
 
 [ForcedOptions]
 chkNoSpy=false
+chkCrates=true
 chkNoYuri=false
 chkRA2Mode=false
 cmbCredits=0
+chkBrutalAI=true
 chkMultiEng=false
 chkNoFrance=false
 chkRedeplMCV=false
@@ -1799,15 +1799,13 @@ chkBuildOffAlly=false
 chkDestrBridges=false
 chkNoDogEngiEat=false
 chkNoStolenTech=false
+chkSuperWeapons=true
 chkIngameAllying=false
 cmbStartingUnits=10
+chkNoYuriNoFrance=false
 cmbCratesModifier=1
 chkNoSpawnPreviews=false
 cmbSuperWeaponsModifier=2
-chkCrates=true
-chkSuperWeapons=true
-chkNoYuriNoFrance=false
-chkBrutalAI=true
 
 [French]
 IQ=0
@@ -4933,7 +4931,6 @@ DestroyableBridges=no
 01000060=2,FlakGuard 1,01000059
 01000062=0,FlakGuard off 1,01000061
 01000064=0,LittleAttack 1,01000063
-01000066=2,CnCnet 1,01000065
 01000068=2,Smudges 1,01000067
 01000072=0,T1 1,01000071
 01000074=0,FlagA 1,01000073
@@ -5026,7 +5023,6 @@ DestroyableBridges=no
 01000059=Americans,<none>,FlakGuard,0,1,1,1,0
 01000061=Americans,<none>,FlakGuard off,0,1,1,1,0
 01000063=Americans,<none>,LittleAttack,1,1,1,1,0
-01000065=Americans,<none>,CnCnet,0,1,1,1,0
 01000067=Americans,<none>,Smudges,1,1,1,1,0
 01000071=Americans,<none>,T1,0,1,1,1,0
 01000073=Americans,<none>,FlagA,1,1,1,1,0
@@ -5306,4 +5302,4 @@ PlayerControl=no
 BuildLimit=1
 
 [Digest]
-1=4vVTIZj24AhXf6k7FGJOaYgj4Z4=
+1=n5rbIYnU6lNJlhuLyob1n8g+TqA=
