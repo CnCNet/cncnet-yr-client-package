@@ -2554,7 +2554,6 @@ Anim=INVISO
 01000058=2,27,0,107,0,0,0,0,A,103,4,MISSION:C13Timer,0,0,0,0,A
 01000060=1,67,0,0,0,0,0,0,A
 01000062=1,11,4,NOSTR:Welcome To The Maelstrom,0,0,0,0,A
-01000064=4,11,4,NOSTR:Map Made By Dctanxman,0,0,0,0,A,11,4,NOSTR:You Can Download,0,0,0,0,A,11,4,NOSTR:All My Original Maps,0,0,0,0,A,11,4,NOSTR:On...CnCnet.org/forums,0,0,0,0,A
 01000066=1,55,0,5,0,0,0,0,CD
 01000068=5,55,0,5,0,0,0,0,CF,11,4,MISSION:All03a,0,0,0,0,A,55,0,5,0,0,0,0,CC,55,0,5,0,0,0,0,CD,55,0,5,0,0,0,0,CE
 01000070=4,53,2,01000060,0,0,0,0,A,21,6,EVA_MissionAccomplished,0,0,0,0,A,11,4,NOSTR:Map Made By Dctanxman,0,0,0,0,A,121,0,4479,0,0,0,0,A
@@ -3265,7 +3264,6 @@ AnimList=INVISO
 01000058=1,8,0,107
 01000060=1,13,0,20
 01000062=1,13,0,15
-01000064=1,13,0,500
 01000066=1,13,0,200
 01000068=1,13,0,3
 01000070=1,61,2,0,NAPSYB
@@ -3337,7 +3335,7 @@ AnimList=INVISO
 01000222=2,61,2,0,GAYARD,61,2,0,NAYARD
 
 [FA2spVersionControl]
-Version=181
+Version=182
 
 [FLAKT]
 Owner=Russians,Confederation,Africans,Arabs,YuriCountry,Americans,Alliance,French,Germans,British
@@ -3392,9 +3390,11 @@ Anim=INVISO
 
 [ForcedOptions]
 chkNoSpy=false
+chkCrates=true
 chkNoYuri=false
 chkRA2Mode=false
 cmbCredits=0
+chkBrutalAI=true
 chkMultiEng=false
 chkNoFrance=false
 chkRedeplMCV=false
@@ -3406,15 +3406,13 @@ chkBuildOffAlly=false
 chkDestrBridges=false
 chkNoDogEngiEat=false
 chkNoStolenTech=false
+chkSuperWeapons=false
 chkIngameAllying=false
 cmbStartingUnits=10
+chkNoYuriNoFrance=false
 cmbCratesModifier=1
 chkNoSpawnPreviews=false
 cmbSuperWeaponsModifier=3
-chkCrates=true
-chkSuperWeapons=false
-chkNoYuriNoFrance=false
-chkBrutalAI=true
 
 [French]
 IQ=0
@@ -8961,7 +8959,6 @@ TargetDistanceCoefficient=-1
 01000059=0,Timer1 1,01000058
 01000061=0,Win 1,01000060
 01000063=0,Text1 1,01000062
-01000065=2,CnCnet 1,01000064
 01000067=2,REvent@81 1,01000066
 01000069=0,TextB 1,01000068
 01000071=0,Psychic-Beacon-Destroyed 1,01000070
@@ -9092,7 +9089,6 @@ Anim=INVISO
 01000058=Americans,<none>,Timer1,0,1,1,1,0
 01000060=Americans,<none>,Win,1,1,1,1,0
 01000062=Americans,<none>,Text1,0,1,1,1,0
-01000064=Americans,<none>,CnCnet,0,1,1,1,0
 01000066=Americans,<none>,REvent@81,0,1,1,1,0
 01000068=Americans,<none>,TextB,0,1,1,1,0
 01000070=Americans,<none>,Psychic-Beacon-Destroyed,0,1,1,1,0
@@ -9436,4 +9432,4 @@ JumpjetSpeed=8
 TargetDistanceCoefficient=-1
 
 [Digest]
-1=8vc7m0uAZ+q+TksVb8+O2hY15s4=
+1=ZGecilA4+Tt2PPjp+B6KqMnmIhQ=
