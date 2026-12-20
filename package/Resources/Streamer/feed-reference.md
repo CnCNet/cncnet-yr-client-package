@@ -22,6 +22,12 @@ Ask by sending a JSON object with a `type`:
 `keepTop`, `keepRight` and `keepBottom` are a share of the screen (0 to 0.4) and only work while the sidebar is
 hidden. Hiding the sidebar and bottom bar only works for observers. A page's requests last while it is connected.
 
+`{"type":"hide","minimap":true,"minimapCorner":"topRight","minimapSize":0.15}` keeps the game's radar on the
+battlefield as a minimap while the sidebar is hidden. `minimapCorner` is `topLeft`, `topRight`, `bottomLeft` or
+`bottomRight`; `minimapSize` is its width as a share of the screen's width (0 to 0.5, 0 for the radar's own
+size). Left out, the streamer's own corner and size from RA2MD.INI are used (`ObserverMinimapCorner`,
+`ObserverMinimapSize`). Clicking or dragging on it moves the view, as on the radar.
+
 Limits:
 - `state` and `match` are made at most 3 times a second. Asking more often gets the last one again.
 - More than 30 messages a second from one page are ignored.
