@@ -195,10 +195,15 @@ export class MpMapsUpdaterService {
         return result;
     }
 
+    /** MaxPlayers of a ladder map. Its [Basic] MaxPlayer can be wrong (e.g. 1 in a 2 player map). */
+    private countStartWaypoints(section: IIniObjectSection): number {
+        return Object.keys(section).filter((key) => /^Waypoint\d+$/.test(key)).length;
+    }
+
     /**
      * Ladder maps are rewritten by ladder-maps-sync when a pool gets a new version, so the fields MPMaps.ini
      * copies from the map file (and the client uses to place start locations on the preview) must follow it:
-     * Size, LocalSize and the start waypoints. Other fields (Description, GameModes, ...) are left alone.
+     * Size, LocalSize, the start waypoints and MaxPlayers. Other fields (Description, GameModes, ...) are left alone.
      * @returns true if the section changed
      */
     private refreshMapGeometry(mapIniFile: IniFile, mpMapsKey: string, section: IIniObjectSection): boolean {
@@ -210,6 +215,10 @@ export class MpMapsUpdaterService {
             }
         }
         Object.assign(fresh, this.getStartWaypoints(mapIniFile));
+        const startCount = this.countStartWaypoints(fresh);
+        if (startCount > 0) {
+            fresh['MaxPlayers'] = String(startCount);
+        }
 
         const changes: string[] = [];
         for (const key of Object.keys(section)) {
@@ -282,7 +291,7 @@ export class MpMapsUpdaterService {
         // map files declare this as 'GameMode'. MPMaps.ini declares this as 'GameModes'.
         newSection['GameModes'] = gameMode.replace(/standard/gi, 'Battle');
         newSection['MinPlayers'] = 1; //allow 1 person to launch the game, to practice/preview the map (this is existing behavior from previous script)
-        newSection['MaxPlayers'] = maxPlayer;
+        newSection['MaxPlayers'] = (isLadderMap && String(this.countStartWaypoints(newSection) || '')) || maxPlayer;
         newSection['EnforceMaxPlayers'] = 'True';
         newSection['Description'] = this.cleanDescription(name, isLadderMap);
         delete newSection['Name'];
