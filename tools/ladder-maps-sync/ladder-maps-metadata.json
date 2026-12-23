@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "lastSync": "2026-12-23T04:21:18.666Z",
+  "lastSync": "2026-12-23T04:25:53.956Z",
   "syncedPools": {
     "blitz": {
       "gameMode": "Blitz"
@@ -114,8 +114,13 @@
       "adopted": true
     },
     "2_downhill_rush": {
-      "hash": "4668929cbbfc6efc3a8e6f13ccc1cce9ccc27127",
+      "hash": "973523351949a6856b7720be13033a61130af671",
       "pools": {
+        "RA2": {
+          "mapId": 3615,
+          "qmMapId": 5070,
+          "gameMode": "RA2 Ladder"
+        },
         "YR": {
           "mapId": 3394,
           "qmMapId": 4333,
@@ -125,18 +130,6 @@
       "downloadedAt": "2026-12-09T22:51:34.990Z",
       "originalName": "Downhill Rush (feb 15 2025)",
       "adopted": true
-    },
-    "2_downhill_rush_ra2": {
-      "hash": "973523351949a6856b7720be13033a61130af671",
-      "pools": {
-        "RA2": {
-          "mapId": 3615,
-          "qmMapId": 5070,
-          "gameMode": "RA2 Ladder"
-        }
-      },
-      "downloadedAt": "2026-12-10T00:42:19.749Z",
-      "originalName": "Downhill Rush"
     },
     "2_dry_heat_le_v208": {
       "hash": "503031c4015c34d0d436616c0ced3f5a80a98468",

@@ -21,7 +21,6 @@ version       text eol=crlf
 # The ladder identifies maps by the SHA-1 of the original file. These maps have LF or mixed line
 # endings, so they are stored byte-exact instead of being converted to CRLF by '*.map text eol=crlf'.
 "package/Maps/Yuri's Revenge/2_blockade.map" -text
-"package/Maps/Yuri's Revenge/2_downhill_rush.map" -text
 "package/Maps/Yuri's Revenge/2_indonesia.map" -text
 "package/Maps/Yuri's Revenge/2_killer_instinct.map" -text
 "package/Maps/Yuri's Revenge/2_murderers_row_se.map" -text
