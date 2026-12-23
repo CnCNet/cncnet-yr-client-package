@@ -55,7 +55,8 @@ started from.
    - a top-level map file with this content → **adopt** (untracked file) or **share** (file already
      used by another pool with exactly the same hash, e.g. the same map in RA2 and YR);
    - a tracked file of the same pool entry (`LadderMap.id`) whose old map ID left every pool it was
-     in → **update** in place: admins swapped the entry to a new version of the map.
+     in → **update** in place: admins swapped the entry to a new version of the map. Only if the map
+     name is the same apart from the version; otherwise the entry was reused for a different map.
 3. **Download** the rest (after all pools had a chance to adopt):
    - tracked file whose content changed → **update** in place, filename kept;
    - the same playable map already on disk under another name (see _Duplicates_): an untracked
@@ -67,7 +68,8 @@ started from.
      new pool entry) it is rewritten in place (**update**); if it is taken by a map still in use,
      `_<pool>` is appended (**rename-collision**).
 4. **Removed maps**: a file that left the pool loses that membership. If it's in no pool any more:
-   - `deleteRemovedMaps: true` (Blitz pools) → `.map`/`.png` deleted;
+   - `deleteRemovedMaps: true` (Blitz pools) → `.map`/`.png` deleted, unless the file was in the client
+     before the ladder used it (and isn't an old `blitz_*` copy) or also left a pool that keeps its maps;
    - `deleteRemovedMaps: false` (RA2, YR, ra2-2v2) → file kept, just untracked (it stays playable in
      Battle etc.; mpmaps-updater drops the ladder GameMode).
 

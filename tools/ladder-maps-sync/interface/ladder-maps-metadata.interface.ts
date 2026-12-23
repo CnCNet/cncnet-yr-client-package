@@ -28,6 +28,8 @@ export interface LadderMapMetadata {
     originalName?: string;
     /** True if the file already existed locally and was adopted rather than created by the sync */
     adopted?: boolean;
+    /** True if the file left a pool with deleteRemovedMaps: false, so no other pool may delete it either */
+    keepWhenRemoved?: boolean;
 }
 
 /**

@@ -172,6 +172,15 @@ export class LadderMapsMetadataService {
         return remaining;
     }
 
+    /** Record that the file left a pool whose removed maps stay in the client */
+    setKeepWhenRemoved(filename: string): void {
+        const entry = this.get(filename);
+        if (entry && !entry.keepWhenRemoved) {
+            entry.keepWhenRemoved = true;
+            this.dirty = true;
+        }
+    }
+
     /** Give an entry another filename that has no entry yet, and that the client had before the ladder did */
     renameToAdopted(from: string, to: string): void {
         const maps = this.requireLoaded().maps;
