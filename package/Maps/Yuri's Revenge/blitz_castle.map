@@ -263,7 +263,7 @@ RequiredHouses=Alliance,British,French,Germans,Americans
 CrateGoodie=no
 
 [Basic]
-Name=[2] Castle - Blitz v7.3
+Name=Castle - Blitz v7.3
 Author=Bbglas007
 Percent=0
 Briefing=- Allied factions have all Allied faction bonuses (Minus France).@- Soviet factions have all Soviet faction bonuses. Yuri Is Sov. @- No Ore Build Oil For Money (Consumes 125 Power) @- All player buildings are engi immune@- Bridges can not be destroyed(regardless of settings).@- Naval yards can only be built in the middle harbor.@- Precaptured Oil after 30 seconds. @----------------------------------------------------------------------@Blitz Mod by: Burg, Snark, Bbglas007, NuclearKommando
@@ -1312,7 +1312,7 @@ TechLevel=2
 BaseNormal=yes
 BuildLimit=-12
 Capturable=false
-DebrisAnims=Dbris1sm,Dbris1lg,Dbris4sm,Dbris5sm,Dbris4lg,Dbris7sm,Dbris8sm,Dbris5lg,Dbris4lg
+DebrisAnim=Dbris1sm,Dbris1lg,Dbris4sm,Dbris5sm,Dbris4lg,Dbris7sm,Dbris8sm,Dbris5lg,Dbris4lg
 Unsellable=true
 AIBuildThis=yes
 DeathWeapon=OilExplosion

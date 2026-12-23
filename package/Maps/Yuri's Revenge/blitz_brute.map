@@ -354,7 +354,7 @@ TechLevel=2
 BaseNormal=yes
 BuildLimit=-12
 Capturable=false
-DebrisAnims=Dbris1sm,Dbris1lg,Dbris4sm,Dbris5sm,Dbris4lg,Dbris7sm,Dbris8sm,Dbris5lg,Dbris4lg
+DebrisAnim=Dbris1sm,Dbris1lg,Dbris4sm,Dbris5sm,Dbris4lg,Dbris7sm,Dbris8sm,Dbris5lg,Dbris4lg
 Unsellable=true
 AIBuildThis=yes
 DeathWeapon=OilExplosion
@@ -717,11 +717,11 @@ PercentBuilt=0
 PlayerControl=no
 
 [Basic]
-Name=[2] Brute - Blitz
-Author=Iver
+Name=[2] Brute - Blitz v12.8
+Author=Iver (For the first time! LuKeZ Ed.)
 Percent=0
 Briefing=- Allied factions have all Allied faction bonuses (Minus France).@- Soviet factions have all Soviet faction bonuses. Yuri Is Sov.@- Game Timer: 10 Minutes. @- No Ore Build Oil For Money (Consumes 35 Power).@- All player buildings are engi immune.@- Chrono Legionnaires can't attack oils.@- Limit of 12 oils can be built per game.@- Tech Oil and Tech Power Plant precaptured.@- Genetic Mutator is indestructible & Capturable.@----------------------------------------------------------------------@Blitz Mod by: Burg, Snark, Bbglas007, NuclearKommando
-GameMode=Blitz
+GameMode=standard
 HomeCell=98
 InitTime=10000
 Official=no
