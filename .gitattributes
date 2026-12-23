@@ -21,7 +21,6 @@ version       text eol=crlf
 # The ladder identifies maps by the SHA-1 of the original file. These maps have LF or mixed line
 # endings, so they are stored byte-exact instead of being converted to CRLF by '*.map text eol=crlf'.
 "package/Maps/Yuri's Revenge/2_blockade.map" -text
-"package/Maps/Yuri's Revenge/2_divide_freezes_over_le_precaptured.map" -text
 "package/Maps/Yuri's Revenge/2_downhill_rush.map" -text
 "package/Maps/Yuri's Revenge/2_indonesia.map" -text
 "package/Maps/Yuri's Revenge/2_killer_instinct.map" -text
@@ -40,7 +39,6 @@ version       text eol=crlf
 "package/Maps/Yuri's Revenge/4_dusk_ravine.map" -text
 "package/Maps/Yuri's Revenge/4_earthcore.map" -text
 "package/Maps/Yuri's Revenge/4_genies_wish.map" -text
-"package/Maps/Yuri's Revenge/4_heck_with_gems_ra2_2v2.map" -text
 "package/Maps/Yuri's Revenge/4_hidden_dragon.map" -text
 "package/Maps/Yuri's Revenge/4_hidden_dragon_ra2_2v2.map" -text
 "package/Maps/Yuri's Revenge/4_jungle_of_vietnam_yr_le.map" -text
