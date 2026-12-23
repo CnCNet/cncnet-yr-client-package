@@ -1,67 +1,70 @@
-import { parseArgs } from 'util';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { parseArgs } from 'node:util';
 
-import ExFS from './ExFS';
-import MIXFile from './MIXFile';
+import { getGameProfile } from './game-profiles.ts';
+import MixArchive, { type MixOptions } from './mix/mix-archive.ts';
+import { getNameIdAlgorithm } from './mix/name-format.ts';
+import * as packFiles from './pack-files.ts';
 
 function getOptions() {
     const { values } = parseArgs({
         options: {
-            inDir: {
-                type: 'string',
-                short: 'i',
-            },
-            outDir: {
-                type: 'string',
-                short: 'o',
-            },
+            game: { type: 'string', short: 'g', default: 'yr' },
+            inDir: { type: 'string', short: 'i' },
+            outDir: { type: 'string', short: 'o' },
+            xccGameId: { type: 'string' },
+            nameFormat: { type: 'string' },
+            layout: { type: 'string' },
+            'no-lmd': { type: 'boolean', default: false },
         },
     });
 
     if (!values.inDir || !values.outDir) {
-        console.error('Missing required arguments: --inDir and --outDir');
-        console.error('Example: npm run mix-packer -- --inDir /path/to/game-assets --outDir /path/to/package');
-        process.exit(1);
+        throw new Error('Missing required arguments: --inDir and --outDir.');
     }
 
+    const profile = getGameProfile(values.game);
+    const xccGameId = values.xccGameId ?? String(profile.xccGameId);
+    if (!/^\d+$/.test(xccGameId) || Number(xccGameId) > 255) {
+        throw new Error('Invalid --xccGameId. Use an integer from 0 to 255.');
+    }
+    const requestedLayout = values.layout ?? profile.layout;
+    const layout = profile.supportedLayouts.find((value) => value === requestedLayout);
+    if (!layout) {
+        throw new Error(
+            `Invalid --layout '${requestedLayout}' for --game ${profile.id}. Supported layouts: ${profile.supportedLayouts.join(', ')}.`,
+        );
+    }
+
+    const options: MixOptions = {
+        xccGameId: Number(xccGameId),
+        nameIdAlgorithm: getNameIdAlgorithm(values.nameFormat ?? profile.nameFormat),
+        layout,
+        includeLmd: !values['no-lmd'],
+    };
     return {
         inDir: path.resolve(values.inDir),
         outDir: path.resolve(values.outDir),
+        options,
     };
 }
 
 function main() {
-    const { inDir, outDir } = getOptions();
+    const { inDir, outDir, options } = getOptions();
+    const targets = packFiles.getPackTargets(inDir, outDir);
 
-    console.log(`Packing MIX files from '${inDir}' to '${outDir}'`);
+    console.log(`Packing ${options.layout} MIX files from '${inDir}' to '${outDir}'`);
+    fs.mkdirSync(outDir, { recursive: true });
 
-    ExFS.deleteAllMix(inDir);
-    const packArray = ExFS.GetPackArray(inDir);
-
-    for (const item of packArray) {
-        const parse = path.parse(item);
-
-        let currentOutDir = path.normalize(parse.dir);
-        if (!inPack(currentOutDir, inDir)) {
-            currentOutDir = outDir;
-        }
-
-        ExFS.mkdir(currentOutDir);
-        const mix = path.join(currentOutDir, parse.name + '.mix');
-        const pack = path.join(parse.dir, parse.base);
-
-        console.log(mix);
-        new MIXFile(pack).save(mix);
+    for (const { files, destination } of targets) {
+        new MixArchive(files, options).save(destination);
     }
 }
 
-function inPack(mixDir: string, inDir: string) {
-    return (
-        mixDir
-            .replace(inDir, '')
-            .split(path.sep)
-            .findIndex((i) => i.endsWith('.pack')) !== -1
-    );
+try {
+    main();
+} catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
 }
-
-main();

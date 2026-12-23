@@ -2371,10 +2371,11 @@ Name=M1-Attack@22
 
 [01000011]
 0=1,BFRT
-1=2,SNIPE
-2=14,GGI
+1=2,AMBU
+2=16,GGI
 3=4,SHK
 4=6,BORIS
+5=1,SNIPE
 Name=BattleFortressForUs
 Group=-1
 
@@ -3665,7 +3666,7 @@ Name=M4-Attack@89
 0=4,DNOA
 1=4,APOC
 2=2,DISK
-3=1,MIND
+3=2,V3
 Name=M1-Wave-1
 Group=-1
 
@@ -3689,7 +3690,7 @@ Group=-1
 0=5,BORIS
 1=5,SNIPE
 2=5,DCTANXMANSCHP
-3=1,MIND
+3=3,HOWI
 Name=M1-Wave-4
 Group=-1
 
@@ -3727,7 +3728,7 @@ Group=-1
 [01000198]
 0=3,APOC
 1=3,TTNK
-2=2,YURIPR
+2=1,MIND
 3=2,DISK
 4=2,ZEP
 Name=M1-Wave-9
@@ -8841,6 +8842,7 @@ Name=BFsD
 
 [01001078]
 0=1,BFRT
+1=2,AMBU
 Name=BFs
 Group=-1
 
@@ -9412,7 +9414,64 @@ Anim=INVISO
 0ECCFCAC-G=yes
 
 [AMBU]
-Speed=10
+ROT=5
+Cost=800
+Name=NOSTR:Repair Vehicle
+Size=1
+Armor=light
+Image=REPAIR
+Owner=British,French,Germans,Americans,Alliance,Russians,Confederation,Africans,Arabs,YuriCountry
+Sight=8
+Speed=6
+Crewed=no
+Points=20
+Turret=no
+UIName=NOSTR:Repair Vehicle
+Weight=.5
+Crusher=no
+Primary=RepairGun
+Soylent=200
+Category=AFV
+DieSound=TerrorDroneDie
+Explodes=no
+IsTilter=no
+Strength=2000
+Explosion=TWLT070,S_BANG48,S_BRNL58,S_CLSN58,S_TUMU60
+Locomotor={4A582741-9839-11d1-B709-00A024DDAFD1}
+MaxDebris=3
+MoveSound=TerrorDroneMoveLoop
+TechLevel=-1
+Trainable=no
+VoiceMove=TerrorDroneMove
+BuildLimit=10
+Bunkerable=no
+Accelerates=false
+CrateGoodie=yes
+DebrisTypes=TIRE
+SelfHealing=yes
+ThreatPosed=10
+VoiceAttack=TerrorDroneAttackCommand
+VoiceSelect=TerrorDroneSelect
+MovementZone=Destroyer
+Parasiteable=no
+Prerequisite=NAWEAP
+ZFudgeColumn=8
+ZFudgeTunnel=13
+Insignificant=no
+DebrisMaximums=6
+NavalTargeting=6
+ImmuneToPsionics=no
+ImmuneToRadiation=no
+ReselectIfLimboed=yes
+AccelerationFactor=5
+DefaultToGuardArea=yes
+TargetZoneScanType=any
+DeaccelerationFactor=5
+SuppressionThreshold=5
+DamageParticleSystems=SparkSys,SmallGreySSys
+IsSelectableCombatant=yes
+TargetDistanceCoefficient=-1
+AllowedToStartInMultiplayer=no
 
 [AMCV]
 Speed=7
@@ -9510,8 +9569,7 @@ Anim=INVISO
 01000163=3,11,4,NOSTR:Destroy The Laboratory,0,0,0,0,A,11,4,NOSTR:Before Time Has Expired,0,0,0,0,A,55,0,5,0,0,0,0,DI
 01000165=10,80,1,01001099,0,0,0,0,CC,80,1,01001104,0,0,0,0,CD,80,1,01001105,0,0,0,0,CE,80,1,01001106,0,0,0,0,CF,53,2,01000230,0,0,0,0,A,121,0,4479,0,0,0,0,A,53,2,01000483,0,0,0,0,A,53,2,01000522,0,0,0,0,A,53,2,01000524,0,0,0,0,A,53,2,01000526,0,0,0,0,A
 01000168=4,53,2,01000341,0,0,0,0,A,53,2,01000343,0,0,0,0,A,53,2,01000345,0,0,0,0,A,53,2,01000347,0,0,0,0,A
-01000171=4,11,4,NOSTR:Welcome To Marathon,0,0,0,0,A,53,2,01000173,0,0,0,0,A,11,4,NOSTR:The First And Only,0,0,0,0,A,11,4,NOSTR:Four Maps In One,0,0,0,0,A
-01000173=4,11,4,NOSTR:Map Made By Dctanxman,0,0,0,0,A,11,4,NOSTR:You Can Download,0,0,0,0,A,11,4,NOSTR:All My Original Maps,0,0,0,0,A,11,4,NOSTR:On...CnCnet.org/forums,0,0,0,0,A
+01000171=3,11,4,NOSTR:Welcome To Marathon,0,0,0,0,A,11,4,NOSTR:The First And Only,0,0,0,0,A,11,4,NOSTR:Four Maps In One,0,0,0,0,A
 01000175=13,53,2,01000743,0,0,0,0,A,53,2,01000111,0,0,0,0,A,53,2,01000113,0,0,0,0,A,53,2,01000115,0,0,0,0,A,53,2,01000117,0,0,0,0,A,53,2,01000119,0,0,0,0,A,53,2,01000121,0,0,0,0,A,53,2,01000123,0,0,0,0,A,53,2,01000125,0,0,0,0,A,53,2,01000127,0,0,0,0,A,53,2,01000129,0,0,0,0,A,53,2,01000131,0,0,0,0,A,53,2,01000133,0,0,0,0,A
 01000177=13,107,1,01000407,0,0,0,0,CM,107,1,01000407,0,0,0,0,CN,107,1,01000407,0,0,0,0,CO,107,1,01000407,0,0,0,0,CP,107,1,01000407,0,0,0,0,BS,107,1,01000407,0,0,0,0,BT,107,1,01000407,0,0,0,0,BU,107,1,01000407,0,0,0,0,BV,107,1,01000407,0,0,0,0,BW,107,1,01000407,0,0,0,0,BX,107,1,01000407,0,0,0,0,BY,107,1,01000407,0,0,0,0,BZ,6,0,4479,0,0,0,0,A
 01000179=12,107,1,01000408,0,0,0,0,CM,107,1,01000408,0,0,0,0,CN,107,1,01000408,0,0,0,0,CO,107,1,01000408,0,0,0,0,CP,107,1,01000408,0,0,0,0,BS,107,1,01000408,0,0,0,0,BT,107,1,01000408,0,0,0,0,BU,107,1,01000408,0,0,0,0,BV,107,1,01000408,0,0,0,0,BW,107,1,01000408,0,0,0,0,BX,107,1,01000408,0,0,0,0,BY,107,1,01000408,0,0,0,0,BZ
@@ -9924,7 +9982,7 @@ TargetDistanceCoefficient=-1
 
 [BFRT]
 Speed=10
-Strength=2500
+Strength=3000
 Explosion=INVISO
 MaxDebris=1
 BuildLimit=5
@@ -9951,7 +10009,7 @@ TargetDistanceCoefficient=-1
 Name=[4] Marathon (4)MapsIn(1) - Dctanxman
 Author=Dctanxman
 Percent=0
-Briefing==============================@    Welcome To Marathon@  The First Ever 4 Maps In 1@=============================@@Human Spots 1 & 2 & 3 & 4 - AI Spot 5@----------------------------------------------@-Short Game OFF@-All Spots Must Be Occupied@-To Progress Onto Each Map@@-Map 1 - Protect the White House@-Map 2 - Destroy the Einstein Lab@-Map 3 - Survive The Timer@-Map 4 - Protect The Flag & Survive@@@By Dctanxman - Special Thanks To C1thunder@Survival Game Mode Version
+Briefing========================@    Welcome To Marathon@  The First Ever 4 Maps In 1@=======================@@Human Spots 1 & 2 & 3 & 4 - AI Spot 5@--------------------------------------------------@-Short Game OFF@-All Spots Must Be Occupied@-To Progress Onto Each Map@@-Map 1 - Protect the White House@-Map 2 - Destroy the Einstein Lab@-Map 3 - Survive The Timer@-Map 4 - Protect The Flag & Survive@@@By Dctanxman - Special Thanks To C1thunder@Survival Game Mode Version
 GameMode=standard
 HomeCell=98
 InitTime=10000
@@ -10380,7 +10438,7 @@ Strength=10000
 SelfHealing=yes
 
 [CAWASH01]
-Strength=10000
+Strength=15000
 SelfHealing=yes
 LightRedTint=0
 CanBeOccupied=no
@@ -10430,9 +10488,7 @@ Anim=INVISO
 Anim=INVISO
 
 [CoilBolt]
-ROF=60
-Range=10
-Damage=400
+Range=9
 
 [CombatDamage]
 BridgeStrength=2000000
@@ -10453,6 +10509,7 @@ PercentBuilt=0
 PlayerControl=no
 
 [CrateRules]
+FreeMCV=no
 WoodCrate=Veteran
 CrateMinimum=5
 UnitCrateType=BFRT
@@ -10532,7 +10589,7 @@ Category=AFV
 DieSound=GenVehicleDie
 IsTilter=yes
 PipScale=Passengers
-Strength=3000
+Strength=4000
 Explosion=INVISO
 Locomotor={4A582741-9839-11d1-B709-00A024DDAFD1}
 MaxDebris=1
@@ -10883,7 +10940,6 @@ AnimList=INVISO
 01000165=1,13,0,2
 01000168=1,13,0,1
 01000171=1,13,0,10
-01000173=1,13,0,1000
 01000175=1,8,0,0
 01000177=1,13,0,920
 01000179=1,13,0,1000
@@ -11229,7 +11285,7 @@ AnimList=INVISO
 01001097=2,13,0,60,36,0,3
 
 [FA2spVersionControl]
-Version=526
+Version=528
 
 [FLAKT]
 Speed=6
@@ -11466,6 +11522,7 @@ PlayerControl=no
 [GGI]
 Speed=6
 Prerequisite=BARRACKS
+BuildTimeMultiplier=0.8
 TargetDistanceCoefficient=-1
 
 [GHOST]
@@ -19792,10 +19849,18 @@ LegalTarget=no
 [PTROOP]
 Speed=7
 
+[Powerups]
+Unit=50,<none>,no
+Armor=10,ARMOR,yes,1.5
+Money=5,MONEY,yes,5000
+Speed=15,SPEED,yes,1.2
+Reveal=0,REVEAL,yes
+Veteran=10,VETERAN,yes,1
+HealBase=10,HEALALL,yes
+Firepower=10,FIREPOWR,yes,2.0
+
 [PrismShot]
-ROF=35
 Range=10
-Damage=240
 
 [RMNV]
 Speed=6
@@ -19811,6 +19876,17 @@ ROF=30
 Range=15
 Speed=120
 Damage=200
+
+[RepairGun]
+ROF=80
+Range=1.8
+Speed=100
+Damage=-100
+Report=IFVRepair
+Warhead=Mechanical
+Projectile=Invisible
+UseSparkParticles=yes
+AttachedParticleSystem=WeldingSys
 
 [Robogun]
 Anim=INVISO
@@ -20655,7 +20731,6 @@ TargetDistanceCoefficient=-1
 01000167=0,M4-Wave008B 1,01000162
 01000169=0,M4-003Give 1,01000168
 01000172=0,zTextStart 1,01000171
-01000174=2,zCnCnet 1,01000173
 01000176=0,M3-002StartWaves 1,01000175
 01000178=0,M4-Wave009B 1,01000177
 01000180=0,M4-Wave010B 1,01000179
@@ -21765,7 +21840,6 @@ Anim=INVISO
 01000165=Americans,<none>,M4-001BF's,1,1,1,1,0
 01000168=Americans,<none>,M4-003Give,1,1,1,1,0
 01000171=Americans,<none>,zTextStart,0,1,1,1,0
-01000173=Americans,<none>,zCnCnet,1,1,1,1,0
 01000175=Americans,<none>,M3-002StartWaves,1,1,1,1,0
 01000177=Americans,<none>,M4-Wave009B,1,1,1,1,0
 01000179=Americans,<none>,M4-Wave010B,1,1,1,1,0
@@ -22446,4 +22520,4 @@ ImmuneToPsionics=yes
 TargetDistanceCoefficient=-1
 
 [Digest]
-1=paf8X13bMOz/WwoToIOi+Acoqb0=
+1=Wj7ZUyTgDuy3drnH4DRovvXAzcA=

@@ -1514,7 +1514,6 @@ MinDebris=1
 01000003=2,107,1,01000002,0,0,0,0,AE,107,1,01000155,0,0,0,0,AF
 01000005=2,27,0,2450,0,0,0,0,A,103,4,vox:csof013,0,0,0,0,A
 01000007=1,11,4,NOSTR:Welcome To Defend Liberty,0,0,0,0,A
-01000009=4,11,4,NOSTR:Map Made By Dctanxman,0,0,0,0,A,11,4,NOSTR:You Can Download,0,0,0,0,A,11,4,NOSTR:All My Original Maps,0,0,0,0,A,11,4,NOSTR:On...CnCnet.org/forums,0,0,0,0,A
 01000011=1,11,4,NOSTR:Map Made By Dctanxman,0,0,0,0,A
 01000013=1,14,0,4475,0,0,0,0,A
 01000015=1,14,0,4476,0,0,0,0,A
@@ -1662,7 +1661,7 @@ Speed=7
 Name=[4] Defend Liberty - Dctanxman
 Author=Dctanxman
 Percent=0
-Briefing=Human Spots 1 & 2 & 3 & 4@--------------------------------@AI Spot 5@-----------@@-Defend The Statue of Liberty@-Defeat The Two Boss's@@-Build AA Or Lose@@-----------------------@--Difficulty = Hard--@-----------------------@@By Dctanxman® ~Survival Game Mode Version
+Briefing=Human Spots 1 & 2 & 3 & 4@-----------------------------------@AI Spot 5@------------@@-Defend The Statue of Liberty@-Defeat The Two Boss's@@-Build AA Or Lose@@-------------------------@--Difficulty = Hard--@-------------------------@@By Dctanxman® ~Survival Game Mode Version
 GameMode=standard
 HomeCell=98
 InitTime=10000
@@ -1989,7 +1988,6 @@ AnimList=INVISO
 01000003=1,13,0,30
 01000005=1,13,0,300
 01000007=1,13,0,10
-01000009=1,13,0,500
 01000011=1,13,0,2750
 01000013=1,8,0,0
 01000015=1,8,0,0
@@ -2045,7 +2043,7 @@ AnimList=INVISO
 01000168=1,13,0,700
 
 [FA2spVersionControl]
-Version=87
+Version=89
 
 [FLAKT]
 Speed=6
@@ -2057,9 +2055,11 @@ MaxDebris=1
 
 [ForcedOptions]
 chkNoSpy=false
+chkCrates=true
 chkNoYuri=false
 chkRA2Mode=false
 cmbCredits=0
+chkBrutalAI=true
 chkMultiEng=false
 chkNoFrance=false
 chkRedeplMCV=true
@@ -2070,14 +2070,12 @@ chkBalancePatch=false
 chkDestrBridges=false
 chkNoDogEngiEat=false
 chkNoStolenTech=false
+chkSuperWeapons=false
 cmbStartingUnits=0
+chkNoYuriNoFrance=false
 cmbCratesModifier=1
 chkNoSpawnPreviews=false
 cmbSuperWeaponsModifier=2
-chkCrates=true
-chkSuperWeapons=false
-chkNoYuriNoFrance=false
-chkBrutalAI=true
 
 [French]
 IQ=0
@@ -3763,7 +3761,7 @@ MaxDebris=1
 
 [Map]
 Size=0,0,55,150
-Theater=NEWURBAN
+Theater=Newurban
 LocalSize=2,4,51,140
 
 [MedE]
@@ -4094,7 +4092,7 @@ Cost=5000
 Name=Dctanxman
 Size=50
 Armor=medium
-Image=CAHEADDM
+Image=KAMRLEFRENA2
 Owner=Russians,Confederation,Africans,Arabs
 Sight=11
 Speed=21
@@ -4105,7 +4103,7 @@ UIName=NOSTR:Dctanxman
 Primary=MedE
 Soylent=2000
 Category=AirPower
-Strength=550000
+Strength=400000
 AuxSound1=OspreyTakeOff
 AuxSound2=OspreyLanding
 Crashable=yes
@@ -4241,7 +4239,7 @@ Cost=5000
 Name=Dctanxman
 Size=50
 Armor=medium
-Image=CAHEAD
+Image=NZEP
 Owner=Russians,Confederation,Africans,Arabs
 Sight=11
 Speed=14
@@ -4252,7 +4250,7 @@ UIName=NOSTR:Dctanxman
 Primary=BBombE
 Soylent=2000
 Category=AirPower
-Strength=700000
+Strength=550000
 AuxSound1=OspreyTakeOff
 AuxSound2=OspreyLanding
 Crashable=yes
@@ -4331,7 +4329,6 @@ MaxDebris=1
 01000004=0,25-Boss 1,01000003
 01000006=0,Timer2 1,01000005
 01000008=0,T1 1,01000007
-01000010=2,CnCnet 1,01000009
 01000012=0,T2 1,01000011
 01000014=0,Give.A 1,01000013
 01000016=0,Give.B 1,01000015
@@ -4468,7 +4465,6 @@ MaxDebris=1
 01000003=Americans,<none>,25-Boss,1,1,1,1,0
 01000005=Americans,<none>,Timer2,0,1,1,1,0
 01000007=Americans,<none>,T1,0,1,1,1,0
-01000009=Americans,<none>,CnCnet,0,1,1,1,0
 01000011=Americans,<none>,T2,0,1,1,1,0
 01000013=Americans,<none>,Give.A,0,1,1,1,0
 01000015=Americans,<none>,Give.B,0,1,1,1,0
@@ -4740,4 +4736,4 @@ MaxDebris=1
 BuildLimit=10
 
 [Digest]
-1=FIqwq2jxIGFDeT5CUOzGX+YFhoA=
+1=xU2KtObU76lm+vBj8JfsVJ6CfaY=

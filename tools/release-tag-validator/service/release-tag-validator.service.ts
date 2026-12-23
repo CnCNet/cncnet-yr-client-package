@@ -1,7 +1,7 @@
 import { context as githubContext } from '@actions/github';
 
-import { DefaultOptionValues } from 'cncnet-core/class/default-option-values.class';
-import { AbstractRepoService } from 'cncnet-core/service/abstract-repo.service';
+import { DefaultOptionValues } from 'cncnet-core/class/default-option-values.class.ts';
+import { AbstractRepoService } from 'cncnet-core/service/abstract-repo.service.ts';
 
 type ReleaseTagValidatorContext = Pick<typeof githubContext, 'eventName' | 'ref'>;
 
@@ -27,7 +27,7 @@ export class ReleaseTagValidatorService extends AbstractRepoService<DefaultOptio
             return;
         }
 
-        throw `Invalid tag specified: ${context.ref}. Must be in the format 'yr-0.0' or 'yr-0.0.0'.`;
+        throw new Error(`Invalid tag specified: ${context.ref}. Must be in the format 'yr-0.0' or 'yr-0.0.0'.`);
     }
 
     public static async run(context: ReleaseTagValidatorContext = githubContext): Promise<void> {

@@ -1,5 +1,5 @@
-import * as fsPromises from 'fs/promises';
-import * as path from 'path';
+import * as fsPromises from 'node:fs/promises';
+import * as path from 'node:path';
 
 import { parse as parseIni, stringify as stringifyIni } from 'js-ini';
 import type { IIniObject, IIniObjectSection, IniValue } from 'js-ini';
@@ -27,7 +27,7 @@ export class IniFile {
     /**
      * Convert this file into a string that can be written to a file.
      */
-    public async stringify(): Promise<string> {
+    public stringify(): string {
         return stringifyIni(this.data, {
             skipUndefined: true, // don't write keys that have no values
         });
@@ -37,7 +37,7 @@ export class IniFile {
      * Write this file to disk.
      */
     public async writeAsync(): Promise<void> {
-        await fsPromises.writeFile(this.filePath, (await this.stringify()).trim());
+        await fsPromises.writeFile(this.filePath, this.stringify().trim());
     }
 
     /**
@@ -83,21 +83,21 @@ export class IniFile {
     /**
      * Get the object at the [MultiMaps] section.
      */
-    public getMultiMapsSection(): IniValue {
+    public getMultiMapsSection(): IniValue | undefined {
         return this.getSection('MultiMaps');
     }
 
     /**
      * Gets the [Basic] section of the file. This is most commonly used for .map files.
      */
-    public getBasicSection(): IniValue {
+    public getBasicSection(): IniValue | undefined {
         return this.getSection('Basic');
     }
 
     /**
      * Gets the [Header] section of the file. This is most commonly used for .map files.
      */
-    public getHeaderSection(): IniValue {
+    public getHeaderSection(): IniValue | undefined {
         return this.getSection('Header');
     }
 
@@ -105,14 +105,14 @@ export class IniFile {
      * Get any data section by name
      * @param sectionName the name of the section to retrieve
      */
-    public getSection(sectionName: string): IniValue {
+    public getSection(sectionName: string): IniValue | undefined {
         return this.data[sectionName];
     }
 
     /**
      * Gets the [Waypoints] section of the file. This is most commonly used for .map files.
      */
-    public getWaypointsSection(): IniValue {
+    public getWaypointsSection(): IniValue | undefined {
         return this.getSection('Waypoints');
     }
 
@@ -128,7 +128,7 @@ export class IniFile {
     /**
      * Gets the [Map] section of the file. This is most commonly used for .map files.
      */
-    public getMapSection(): IniValue {
+    public getMapSection(): IniValue | undefined {
         return this.getSection('Map');
     }
 

@@ -14,15 +14,15 @@ Most utilities are run from the `tools` root via `npm run <script>`.
 
 | Script                           | Package                  | Short Description                                                                                                                                                          |
 | -------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run csf-converter`          | `csf-converter`          | Converts CSF source `.csf.ini` files into the `.csf` files expected by the game. |
-| `npm run map-name-case-fix`      | `map-name-case-fix`      | Fixes the filename casing of map preview `.png` files based on keys from `MPMaps.ini`.                                                                                     |
-| `npm run mpmaps-updater`         | `mpmaps-updater`         | Synchronizes `package/INI/MPMaps.ini` with maps from `package/Maps/Yuri's Revenge`, adds new maps, and removes missing ones.                                               |
-| `npm run mix-packer`             | `mix-packer`             | Packs `.pack` directories from `game-assets` into `.mix` archives and writes the result into `package/`.                                                                   |
-| `npm run version-writer`         | `version-writer`         | A wrapper around `VersionWriter.exe` that writes version data for the contents of `package/`; on Linux it runs `VersionWriter.exe` via mono or `wine` with a local prefix. |
 | `npm run build-installer`        | `build-installer`        | Generates an Inno Setup script from a template and builds an installer from the contents of `package/`; on Linux it runs `ISCC.exe` via `wine` with a local prefix.        |
-| `npm run release-tag-validator`  | `release-tag-validator`  | Validates that a release tag matches the `yr-x.y` or `yr-x.y.z` format.                                                                                                    |
-| `npm run release-asset-uploader` | `release-asset-uploader` | Uploads the specified file as a GitHub release asset for the current tag.                                                                                                  |
+| `npm run csf-converter`          | `csf-converter`          | Converts CSF source `.csf.ini` files into the `.csf` files expected by the game.                                                                                           |
+| `npm run map-name-case-fix`      | `map-name-case-fix`      | Fixes the filename casing of map preview `.png` files based on keys from `MPMaps.ini`.                                                                                     |
+| `npm run mix-packer`             | `mix-packer`             | Packs `.pack` directories from `game-assets` into `.mix` archives and writes the result into `package/`.                                                                   |
+| `npm run mpmaps-updater`         | `mpmaps-updater`         | Synchronizes `package/INI/MPMaps.ini` with maps from `package/Maps/Yuri's Revenge`, adds new maps, and removes missing ones.                                               |
 | `npm run publish-release`        | `publish-release`        | Publishes the latest version to the server and sends an IRC release notification.                                                                                          |
+| `npm run release-asset-uploader` | `release-asset-uploader` | Uploads the specified file as a GitHub release asset for the current tag.                                                                                                  |
+| `npm run release-tag-validator`  | `release-tag-validator`  | Validates that a release tag matches the `yr-x.y` or `yr-x.y.z` format.                                                                                                    |
+| `npm run version-writer`         | `version-writer`         | A wrapper around `VersionWriter.exe` that writes version data for the contents of `package/`; on Linux it runs `VersionWriter.exe` via mono or `wine` with a local prefix. |
 
 ## Auxiliary Scripts
 
@@ -35,6 +35,6 @@ Most utilities are run from the `tools` root via `npm run <script>`.
 ## Notes
 
 - `csf-converter` requires the .NET 8 runtime; `Ra2CsfFileCLI` is vendored in `csf-converter/Ra2CsfFileCLI`. The build workflow installs .NET automatically; for local setup see `csf-converter/README.md`.
-- `mix-packer` requires `--inDir` and `--outDir` when run directly. These arguments are already provided in the root script.
+- [MIX Packer](mix-packer/README.md) defaults to the `yr` profile and classic headers. Use `npm run mix-packer -- --layout extended` for the previous format.
 - `build-installer`, `mpmaps-updater`, `map-name-case-fix`, and `version-writer` require `--workingDir` when run directly. The root scripts use `../../package`.
 - `release-tag-validator`, `release-asset-uploader`, and `publish-release` are intended to run in CI or in an environment with the required GitHub, SSH, and IRC parameters.

@@ -13,12 +13,9 @@ the committed `.csf.ini` files and invokes the CLI for each of them.
 
 ## Setup
 
-Install the [.NET 8 runtime](https://dotnet.microsoft.com/download/dotnet/8.0). The CLI
-itself is vendored in `Ra2CsfFileCLI/` from the
-[v1.0.0 release](https://github.com/SadPencil/Ra2CsfFileCLI/releases/tag/v1.0.0)
-(original `Ra2CsfFileCLI.zip` SHA-256:
-`e0c945b173272bb2c48ec7dc37a0d62e19182275316aa8aa30f9412ea50e927a`), so no download is
-required. Replace the whole directory when upgrading the CLI.
+Install the [.NET 8 runtime](https://dotnet.microsoft.com/download/dotnet/8.0).
+
+The CLI itself is vendored in `Ra2CsfFileCLI/` from [`Ra2CsfFileCLI`](https://github.com/SadPencil/Ra2CsfFileCLI). Replace the whole directory when upgrading the CLI.
 
 ## Usage
 

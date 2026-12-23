@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "language": "en",
+  "allowCompoundWords": true,
+  "useGitignore": true,
+  "words": [
+    "authserv",
+    "cncnet",
+    "ctcp",
+    "fflate",
+    "gamemd",
+    "goldvall.map",
+    "hillbtwn",
+    "inno",
+    "ISCC",
+    "Momento",
+    "mpmaps",
+    "Spek",
+    "Tubac",
+    "xpacific.map",
+    "Yuris"
+  ],
+  "ignorePaths": [
+    "build-installer/inno/bin/**",
+    "build-installer/inno/libs/**",
+    "csf-converter/Ra2CsfFileCLI/**",
+    "ladder-maps-sync/ladder-maps-metadata.json",
+    "package-lock.json"
+  ]
+}
