@@ -34,6 +34,8 @@ export interface SyncResult {
      * another map. A hint to review, since many are deliberate variants.
      */
     similarMaps: SimilarMap[];
+    /** Entries of this pool that use their own copy of a map the client already has (reported every run) */
+    ladderCopies: LadderCopy[];
     /** Every non-trivial action, for reports and review */
     actions: SyncAction[];
 }
@@ -65,6 +67,23 @@ export interface DownloadFailure {
     hash: string;
     mapName: string;
     error: string;
+}
+
+/** A pool entry the ladder admins should switch to a map file the client already has */
+export interface LadderCopy {
+    mapName: string;
+    /** Map ID the pool uses now */
+    mapId: number;
+    /** The pool entry's ID in the ladder API */
+    qmMapId?: number;
+    /** The pool's current file (with .map) */
+    file: string;
+    /** The client's file to use instead (with .map; may be in a subdirectory) */
+    useFile: string;
+    /** Pools and map IDs that already use useFile (empty if no pool does: it must be uploaded first) */
+    usedBy: { pool: string; mapId: number }[];
+    /** 'same': only labels differ. 'similar': same name and start layout, so check the differences first */
+    kind: 'same' | 'similar';
 }
 
 export interface SimilarMap {

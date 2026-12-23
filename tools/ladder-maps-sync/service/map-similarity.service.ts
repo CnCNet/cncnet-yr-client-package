@@ -9,6 +9,8 @@ interface PlacedObject {
 
 /** The parts of a map that show whether it was made from the same original as another map */
 export interface MapLayout {
+    /** [Basic] Name in lowercase, without the [players] prefix, spaces and punctuation */
+    name: string;
     theater: string;
     /** Start positions relative to the first one, so moving the whole map doesn't change it */
     starts: string;
@@ -54,6 +56,7 @@ export class MapSimilarityService {
     }
 
     parseLayout(raw: Buffer): MapLayout {
+        let name = '';
         let theater = '';
         const starts: { x: number; y: number }[] = [];
         const objects: PlacedObject[] = [];
@@ -71,7 +74,9 @@ export class MapSimilarityService {
             }
             const key = line.slice(0, separator).trim();
             const value = line.slice(separator + 1).trim();
-            if (section === 'map' && key.toLowerCase() === 'theater') {
+            if (section === 'basic' && key.toLowerCase() === 'name') {
+                name = this.normalizeName(value);
+            } else if (section === 'map' && key.toLowerCase() === 'theater') {
                 theater = value.toUpperCase();
             } else if (section === 'waypoints' && Number(key) < MAX_PLAYERS) {
                 starts.push(this.parseCell(value));
@@ -90,6 +95,7 @@ export class MapSimilarityService {
         starts.sort((a, b) => a.x - b.x || a.y - b.y);
         const first = starts[0];
         return {
+            name,
             theater,
             starts: first ? starts.map((s) => `${s.x - first.x},${s.y - first.y}`).join(' ') : '',
             objects,
@@ -136,6 +142,14 @@ export class MapSimilarityService {
         }
         const [x, y] = bestShift.split(',').map(Number);
         return { overlap, shift: { x: x!, y: y! }, sameStarts };
+    }
+
+    /** Lowercase, without the [players] prefix, spaces and punctuation */
+    normalizeName(name: string): string {
+        return name
+            .toLowerCase()
+            .replace(/^\s*\[\d+\]/, '')
+            .replace(/[^\p{L}\p{N}]/gu, '');
     }
 
     /** Map files store a cell as Y * 1000 + X */
