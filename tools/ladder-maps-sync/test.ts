@@ -63,3 +63,10 @@ test('finds a moved copy of a map, but not an unrelated map', () => {
     };
     assert.equal(service.compare(original, unrelated), null);
 });
+
+test('compares map names without the player count, spaces and punctuation', () => {
+    const service = new MapSimilarityService();
+    const name = (value: string): string => service.parseLayout(mapFile({ name: value })).name;
+    assert.equal(name('[6] Tour of Egypt RA2'), name('Tour of Egypt (RA2)'));
+    assert.notEqual(name('[2] Speed Demon'), name('[2] Speed Demon (PE)'));
+});

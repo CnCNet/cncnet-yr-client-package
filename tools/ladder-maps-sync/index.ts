@@ -92,6 +92,21 @@ Options:
             `removed=${lineEndings.removed.length} restored=${lineEndings.rewritten.length} mismatched=${lineEndings.mismatched.length}`,
     );
 
+    const ladderCopies = [...results].flatMap(([pool, r]) => r.ladderCopies.map((copy) => ({ pool, ...copy })));
+    if (ladderCopies.length > 0) {
+        console.warn(`\n=== Ladder pools to update (${ladderCopies.length}) ===`);
+        console.warn(
+            'These entries use their own copy of a map the client already has. Ask the ladder admins to switch:',
+        );
+        for (const copy of ladderCopies) {
+            const usedBy = copy.usedBy.map((u) => `${u.pool} map ID ${u.mapId}`).join(', ') || 'not on the ladder yet';
+            const note = copy.kind === 'same' ? 'only labels differ' : 'similar, check the differences first';
+            console.warn(
+                `  [LADDER] ${copy.pool}: "${copy.mapName}" (map ID ${copy.mapId}) uses ${copy.file} -> use ${copy.useFile} (${usedBy}); ${note}`,
+            );
+        }
+    }
+
     if (problems.length > 0) {
         console.error(`\n[FAILED] Problems in: ${problems.join(', ')}. See the log above.`);
         process.exitCode = 1;

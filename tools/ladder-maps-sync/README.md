@@ -32,7 +32,7 @@ JSON with `dryRun`, `ladderFilter`, `finishedAt`, `success`, `lineEndings` (see 
 `pools.<name>`: the counts printed in the summary, `actions` (every adopt/share/new/update/
 replace-untracked/replace-duplicate/rename-collision/detach/leave/delete/untrack/prune/failed with
 pool, map name, file and detail), `failedDownloads`, `errors`, `staleListings`, `orphanFiles`,
-`duplicates` and `similarMaps` (see _Duplicates_). A relative path is resolved against the directory the command was
+`duplicates`, `similarMaps` and `ladderCopies` (see _Duplicates_). A relative path is resolved against the directory the command was
 started from.
 
 ### Dry run
@@ -108,7 +108,15 @@ of the objects on their own. Maps with fewer than 15 objects are skipped. This i
 pairs are deliberate variants, and nothing is merged automatically. A later run doesn't repeat it,
 so review it before committing.
 
-Neither duplicates nor similar maps fail the run.
+Every run ends with **Ladder pools to update**: `[LADDER]` lines (report: `ladderCopies`) for pool
+entries that use their own copy of a map the client already has. The client has to ship each pool's
+exact file, so these copies only go away when a ladder admin switches the entry to the client's file.
+Listed are maps with the same fingerprint, and similar maps with the same name and start layout,
+unless MPMaps.ini lists them under different titles (check
+those for deliberate differences first). The file the client had first is the one to use: an untracked
+file, then an adopted one, then the oldest download. The list repeats until the ladder is changed.
+
+None of these reports fail the run.
 
 ### Line endings
 
@@ -213,6 +221,7 @@ Before committing, check the dry-run report / log for:
   `pools` groups to the ladder admins.
 - `[SIMILAR]` — is the new map really a different version, and are both needed? If the other file is
   untracked, consider replacing it; if both are in a pool, tell the ladder admins.
+- `[LADDER]` — send these to the ladder admins.
 - orphans — safe to prune?
 - `[WARN]` lines from mpmaps-updater (e.g. dropped GameModes).
 - `.gitattributes`: the byte-exact block must be committed together with the maps.

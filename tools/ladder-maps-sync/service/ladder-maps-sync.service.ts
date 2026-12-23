@@ -9,7 +9,7 @@ import type { LadderPoolConfig } from '#/interface/config.interface.ts';
 import { LadderApiService } from './ladder-api.service.ts';
 import { MapDownloadService } from './map-download.service.ts';
 import { MapHashService } from './map-hash.service.ts';
-import { MapSimilarityService } from './map-similarity.service.ts';
+import { MapSimilarityService, type MapLayout } from './map-similarity.service.ts';
 import { MapExtractionService, type PreparedMap } from './map-extraction.service.ts';
 import { ConfigService } from './config.service.ts';
 import { LadderMapsMetadataService } from './ladder-maps-metadata.service.ts';
@@ -265,7 +265,9 @@ export class LadderMapsSyncService {
             await this.findStaleListings(run, mpMapsIni, mapsKeyPrefix);
         }
         this.findDuplicates(fetched);
-        await this.findSimilarMaps(fetched);
+        const layouts = await this.loadLayouts();
+        this.findSimilarMaps(fetched, layouts);
+        this.findLadderCopies(fetched, layouts, this.readTitles(mpMapsIni, mapsKeyPrefix));
 
         // Phase 5: keep LF / mixed line ending maps byte-exact in git.
         console.log('\n--- Line endings ---');
@@ -718,25 +720,114 @@ export class LadderMapsSyncService {
         }
     }
 
-    /**
-     * Phase 4c: maps installed in this run that look like a changed copy of another map, including maps
-     * in subdirectories. Only this run's files are checked, so reviewed pairs aren't reported forever.
-     */
-    private async findSimilarMaps(runs: PoolRun[]): Promise<void> {
-        const installed = [...this.installed.keys()].filter((file) => !this.deletedFiles.has(file)).sort();
-        if (installed.length === 0) {
-            return;
-        }
+    /** Layouts of all maps as this run leaves them */
+    private async loadLayouts(): Promise<Map<string, MapLayout>> {
         const layouts = await this.mapSimilarityService.loadLayouts(this.mapsDir);
         if (this.dryRun) {
             // The package still holds the old files: look at what a real run would leave there.
             for (const file of this.deletedFiles) {
                 layouts.delete(file);
             }
-            for (const file of installed) {
-                layouts.set(file, await this.mapSimilarityService.loadLayout(this.installed.get(file)!));
+            for (const [file, tempFile] of this.installed) {
+                if (!this.deletedFiles.has(file)) {
+                    layouts.set(file, await this.mapSimilarityService.loadLayout(tempFile));
+                }
             }
         }
+        return layouts;
+    }
+
+    /**
+     * Phase 4d: pool entries with their own copy of a map the client already has. The client must ship
+     * the exact file of every pool, so these copies only go away when the ladder uses the client's file.
+     */
+    private findLadderCopies(runs: PoolRun[], layouts: Map<string, MapLayout>, titles: Map<string, string>): void {
+        const sameMap = new Map<string, string[]>();
+        for (const files of this.index.duplicateGroups()) {
+            const live = files.filter((file) => layouts.has(file));
+            live.forEach((file) => sameMap.set(file, live));
+        }
+        const orphans = new Set(runs.flatMap((run) => run.result.orphanFiles));
+
+        for (const [file, layout] of layouts) {
+            const entry = this.metadata.get(file);
+            if (!entry) {
+                continue;
+            }
+            const same = sameMap.get(file) ?? [];
+            const candidates = [...layouts]
+                .filter(([other, otherLayout]) => {
+                    if (other === file || orphans.has(other)) {
+                        return false; // orphans are old versions, about to be pruned
+                    }
+                    if (same.includes(other)) {
+                        return true;
+                    }
+                    // Listed under different titles: deliberate variants (e.g. "Tour of Egypt [NO PYRAMID]").
+                    const title = titles.get(file);
+                    const otherTitle = titles.get(other);
+                    if (title && otherTitle && title !== otherTitle) {
+                        return false;
+                    }
+                    return (
+                        layout.name !== '' &&
+                        layout.name === otherLayout.name &&
+                        this.mapSimilarityService.compare(layout, otherLayout)?.sameStarts === true
+                    );
+                })
+                .map(([other]) => other);
+            const useFile = [file, ...candidates].sort((a, b) => this.compareClientAge(a, b))[0]!;
+            if (useFile === file) {
+                continue;
+            }
+            const usedBy = Object.entries(this.metadata.get(useFile)?.pools ?? {}).map(([pool, m]) => ({
+                pool,
+                mapId: m.mapId,
+            }));
+            for (const run of runs) {
+                const membership = entry.pools[run.pool.name];
+                if (membership) {
+                    run.result.ladderCopies.push({
+                        mapName: entry.originalName ?? file,
+                        mapId: membership.mapId,
+                        ...(membership.qmMapId === undefined ? {} : { qmMapId: membership.qmMapId }),
+                        file: `${file}.map`,
+                        useFile: `${useFile}.map`,
+                        usedBy,
+                        kind: same.includes(useFile) ? 'same' : 'similar',
+                    });
+                }
+            }
+        }
+    }
+
+    /** Normalized MPMaps.ini descriptions, by path like in MapSimilarityService.loadLayouts */
+    private readTitles(mpMapsIni: any, mapsKeyPrefix: string): Map<string, string> {
+        const titles = new Map<string, string>();
+        for (const [key, section] of Object.entries<any>(mpMapsIni)) {
+            if (typeof section?.Description === 'string' && key.startsWith(mapsKeyPrefix)) {
+                const file = key.slice(mapsKeyPrefix.length).replaceAll('\\', '/');
+                titles.set(file, this.mapSimilarityService.normalizeName(section.Description));
+            }
+        }
+        return titles;
+    }
+
+    /** Sorts the file the client had first to the front: untracked, then adopted, then by download date */
+    private compareClientAge(a: string, b: string): number {
+        const age = (file: string): string => {
+            const entry = this.metadata.get(file);
+            return !entry ? '0' : entry.adopted ? '1' : `2 ${entry.downloadedAt}`;
+        };
+        return age(a).localeCompare(age(b)) || a.localeCompare(b);
+    }
+
+    /**
+     * Phase 4c: maps installed in this run that look like a changed copy of another map, including maps
+     * in subdirectories. Only this run's files are checked, so reviewed pairs aren't reported forever.
+     */
+    private findSimilarMaps(runs: PoolRun[], layouts: Map<string, MapLayout>): void {
+        const installed = [...this.installed.keys()].filter((file) => !this.deletedFiles.has(file)).sort();
         const duplicates = new Set(
             this.index.duplicateGroups().flatMap((files) => files.flatMap((a) => files.map((b) => `${a}|${b}`))),
         );
@@ -1123,6 +1214,7 @@ function emptyResult(): SyncResult {
         orphanFiles: [],
         duplicates: [],
         similarMaps: [],
+        ladderCopies: [],
         actions: [],
     };
 }
