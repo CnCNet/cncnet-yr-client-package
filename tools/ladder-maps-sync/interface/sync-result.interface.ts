@@ -69,7 +69,7 @@ export interface DownloadFailure {
     error: string;
 }
 
-/** A pool entry the ladder admins should switch to a map file the client already has */
+/** A ladder map whose file the ladder admins should replace with one the client already has */
 export interface LadderCopy {
     mapName: string;
     /** Map ID the pool uses now */
@@ -80,7 +80,12 @@ export interface LadderCopy {
     file: string;
     /** The client's file to use instead (with .map; may be in a subdirectory) */
     useFile: string;
-    /** Pools and map IDs that already use useFile (empty if no pool does: it must be uploaded first) */
+    /** SHA-1 the uploaded file must have (only known if a pool uses it already) */
+    useHash?: string;
+    /**
+     * Pools that already use useFile, with their map IDs. Each ladder has its own map records, so these
+     * IDs can't be used in this pool.
+     */
     usedBy: { pool: string; mapId: number }[];
     /** 'same': only labels differ. 'similar': same name and start layout, so check the differences first */
     kind: 'same' | 'similar';

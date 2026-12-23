@@ -96,13 +96,14 @@ Options:
     if (ladderCopies.length > 0) {
         console.warn(`\n=== Ladder pools to update (${ladderCopies.length}) ===`);
         console.warn(
-            'These entries use their own copy of a map the client already has. Ask the ladder admins to switch:',
+            'These ladder maps are copies of a map the client already has. Ask the ladder admins to upload the client file, unmodified, to that map ID:',
         );
         for (const copy of ladderCopies) {
-            const usedBy = copy.usedBy.map((u) => `${u.pool} map ID ${u.mapId}`).join(', ') || 'not on the ladder yet';
-            const note = copy.kind === 'same' ? 'only labels differ' : 'similar, check the differences first';
+            const usedBy = copy.usedBy.length ? `, same file as ${copy.usedBy.map((u) => u.pool).join(', ')}` : '';
+            const hash = copy.useHash ? ` (SHA-1 ${copy.useHash}${usedBy})` : '';
+            const note = copy.kind === 'same' ? 'plays the same' : 'similar, check the differences first';
             console.warn(
-                `  [LADDER] ${copy.pool}: "${copy.mapName}" (map ID ${copy.mapId}) uses ${copy.file} -> use ${copy.useFile} (${usedBy}); ${note}`,
+                `  [LADDER] ${copy.pool}: "${copy.mapName}" (map ID ${copy.mapId}) uses ${copy.file} -> upload ${copy.useFile}${hash}; ${note}`,
             );
         }
     }
