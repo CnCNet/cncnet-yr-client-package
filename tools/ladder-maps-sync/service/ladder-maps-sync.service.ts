@@ -9,6 +9,7 @@ import type { LadderPoolConfig } from '#/interface/config.interface.ts';
 import { LadderApiService } from './ladder-api.service.ts';
 import { MapDownloadService } from './map-download.service.ts';
 import { MapHashService } from './map-hash.service.ts';
+import { MapSimilarityService } from './map-similarity.service.ts';
 import { MapExtractionService, type PreparedMap } from './map-extraction.service.ts';
 import { ConfigService } from './config.service.ts';
 import { LadderMapsMetadataService } from './ladder-maps-metadata.service.ts';
@@ -133,6 +134,7 @@ export class LadderMapsSyncService {
     private readonly ladderApiService = new LadderApiService();
     private readonly mapDownloadService = new MapDownloadService();
     private readonly mapHashService = new MapHashService();
+    private readonly mapSimilarityService = new MapSimilarityService();
     private readonly configService = new ConfigService();
     private readonly metadata = new LadderMapsMetadataService();
 
@@ -263,6 +265,7 @@ export class LadderMapsSyncService {
             await this.findStaleListings(run, mpMapsIni, mapsKeyPrefix);
         }
         this.findDuplicates(fetched);
+        await this.findSimilarMaps(fetched);
 
         // Phase 5: keep LF / mixed line ending maps byte-exact in git.
         console.log('\n--- Line endings ---');
@@ -715,6 +718,56 @@ export class LadderMapsSyncService {
         }
     }
 
+    /**
+     * Phase 4c: maps installed in this run that look like a changed copy of another map, including maps
+     * in subdirectories. Only this run's files are checked, so reviewed pairs aren't reported forever.
+     */
+    private async findSimilarMaps(runs: PoolRun[]): Promise<void> {
+        const installed = [...this.installed.keys()].filter((file) => !this.deletedFiles.has(file)).sort();
+        if (installed.length === 0) {
+            return;
+        }
+        const layouts = await this.mapSimilarityService.loadLayouts(this.mapsDir);
+        if (this.dryRun) {
+            // The package still holds the old files: look at what a real run would leave there.
+            for (const file of this.deletedFiles) {
+                layouts.delete(file);
+            }
+            for (const file of installed) {
+                layouts.set(file, await this.mapSimilarityService.loadLayout(this.installed.get(file)!));
+            }
+        }
+        const duplicates = new Set(
+            this.index.duplicateGroups().flatMap((files) => files.flatMap((a) => files.map((b) => `${a}|${b}`))),
+        );
+
+        for (const file of installed) {
+            const filePools = Object.keys(this.metadata.get(file)?.pools ?? {});
+            const run = runs.find((r) => filePools.includes(r.pool.name));
+            if (!run) {
+                continue;
+            }
+            for (const [other, layout] of layouts) {
+                const alreadyReported = this.installed.has(other) && other < file;
+                if (other === file || alreadyReported || duplicates.has(`${file}|${other}`)) {
+                    continue;
+                }
+                const similarity = this.mapSimilarityService.compare(layouts.get(file)!, layout);
+                if (similarity) {
+                    run.result.similarMaps.push({
+                        file: `${file}.map`,
+                        similarTo: `${other}.map`,
+                        pools: Object.keys(this.metadata.get(other)?.pools ?? {}),
+                        overlap: Math.floor(similarity.overlap * 100),
+                        shift: similarity.shift,
+                        sameStarts: similarity.sameStarts,
+                    });
+                }
+            }
+            run.result.similarMaps.sort((a, b) => b.overlap - a.overlap);
+        }
+    }
+
     /** True if <file>.map exists, or was installed earlier in this run (a dry run doesn't write it) */
     private mapExists(file: string): boolean {
         return this.installed.has(file) || existsSync(this.mapPath(file));
@@ -1038,6 +1091,13 @@ export class LadderMapsSyncService {
                     : 'remove the untracked copy, or move the ladder file onto it';
             console.warn(`    [DUPLICATE] ${files}: ${hint}`);
         }
+        for (const similar of result.similarMaps) {
+            const pools = similar.pools.join(', ') || 'untracked';
+            const starts = similar.sameStarts ? 'same start layout' : 'different starts';
+            console.warn(
+                `    [SIMILAR] ${similar.file} ~ ${similar.similarTo} (${pools}): ${similar.overlap}% of objects line up, ${starts}; check that both are needed`,
+            );
+        }
         if (result.orphanFiles.length > 0 && !this.pruneOrphans) {
             console.log(`    Orphaned old copies (only listed in this GameMode; delete with --prune-orphans):`);
             for (const file of result.orphanFiles) {
@@ -1062,6 +1122,7 @@ function emptyResult(): SyncResult {
         staleListings: [],
         orphanFiles: [],
         duplicates: [],
+        similarMaps: [],
         actions: [],
     };
 }

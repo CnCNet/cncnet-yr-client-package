@@ -29,6 +29,11 @@ export interface SyncResult {
      * first pool (in config order) that has one of its files.
      */
     duplicates: DuplicateGroup[];
+    /**
+     * Maps installed for this pool in this run that look like an edited, resized or moved copy of
+     * another map. A hint to review, since many are deliberate variants.
+     */
+    similarMaps: SimilarMap[];
     /** Every non-trivial action, for reports and review */
     actions: SyncAction[];
 }
@@ -60,6 +65,20 @@ export interface DownloadFailure {
     hash: string;
     mapName: string;
     error: string;
+}
+
+export interface SimilarMap {
+    /** The installed file (with .map) */
+    file: string;
+    /** The map it resembles (with .map; may be in a subdirectory) */
+    similarTo: string;
+    /** Pools of similarTo (empty if untracked) */
+    pools: string[];
+    /** Percentage of buildings and terrain objects that line up */
+    overlap: number;
+    /** How far the map was moved, in cells */
+    shift: { x: number; y: number };
+    sameStarts: boolean;
 }
 
 export interface DuplicateGroup {

@@ -31,8 +31,8 @@ match its ladder hash, or mpmaps-updater failed. A dry run with problems also ex
 JSON with `dryRun`, `ladderFilter`, `finishedAt`, `success`, `lineEndings` (see _Line endings_) and
 `pools.<name>`: the counts printed in the summary, `actions` (every adopt/share/new/update/
 replace-untracked/replace-duplicate/rename-collision/detach/leave/delete/untrack/prune/failed with
-pool, map name, file and detail), `failedDownloads`, `errors`, `staleListings`, `orphanFiles` and
-`duplicates` (see _Duplicates_). A relative path is resolved against the directory the command was
+pool, map name, file and detail), `failedDownloads`, `errors`, `staleListings`, `orphanFiles`,
+`duplicates` and `similarMaps` (see _Duplicates_). A relative path is resolved against the directory the command was
 started from.
 
 ### Dry run
@@ -84,7 +84,8 @@ The exact hash only says whether two files are byte-identical. A copy of the sam
 hash, and adding it would list the map twice in the lobby. So every map also gets a **content
 fingerprint**: the SHA-1 of the file without line-ending differences, trailing whitespace, blank and
 comment lines, the `[Digest]`, `[Preview]` and `[PreviewPack]` sections and the `[Basic]` keys
-`Name`, `Author`, `NextScenario` and `AltNextScenario`. Same fingerprint = same playable map.
+`Name`, `Author`, `GameMode` (the client takes game modes from MPMaps.ini), `NextScenario` and
+`AltNextScenario`. Same fingerprint = same playable map.
 
 - Before installing a new file, the sync reuses a local file with the same fingerprint (step 3).
 - Two tracked files with exactly the same hash (e.g. Blitz and Blitz 2v2 listing the same upload under
@@ -99,7 +100,15 @@ comment lines, the `[Digest]`, `[Preview]` and `[PreviewPack]` sections and the 
     e.g. with `--ladder`). Delete the untracked file, or move the ladder file onto it (copy the
     ladder file over it, delete the tracked file, re-run the sync: it adopts the copy by hash).
 
-Duplicates don't fail the run.
+Edited, resized or moved copies have another fingerprint. For every map a run installs, the sync
+therefore also compares the start positions, buildings and terrain objects with all other maps,
+including those in subdirectories, and reports likely copies as `[SIMILAR]` (report: `similarMaps`).
+It needs the same theater and either the same start layout with 50% of the objects lining up, or 90%
+of the objects on their own. Maps with fewer than 15 objects are skipped. This is only a hint: many
+pairs are deliberate variants, and nothing is merged automatically. A later run doesn't repeat it,
+so review it before committing.
+
+Neither duplicates nor similar maps fail the run.
 
 ### Line endings
 
@@ -202,6 +211,8 @@ Before committing, check the dry-run report / log for:
 - `replace-duplicate` — an existing (often stock) map now holds the ladder's file. Expected.
 - `[DUPLICATE]` — see _Duplicates_. `local` groups must be resolved before committing; report
   `pools` groups to the ladder admins.
+- `[SIMILAR]` — is the new map really a different version, and are both needed? If the other file is
+  untracked, consider replacing it; if both are in a pool, tell the ladder admins.
 - orphans — safe to prune?
 - `[WARN]` lines from mpmaps-updater (e.g. dropped GameModes).
 - `.gitattributes`: the byte-exact block must be committed together with the maps.
@@ -224,6 +235,7 @@ ladder-maps-sync/
 │   ├── map-download.service.ts
 │   ├── map-extraction.service.ts    # ZIP → verified temp map → final name → install
 │   ├── map-hash.service.ts          # SHA-1 of the raw, LF and CRLF forms of a file; content fingerprint
+│   ├── map-similarity.service.ts   # finds edited, resized or moved copies
 │   └── image-optimizer.service.ts
 ├── paths.ts                         # tool/tools/repo root paths
 ├── index.ts                         # CLI
