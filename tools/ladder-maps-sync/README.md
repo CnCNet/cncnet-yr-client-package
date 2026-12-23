@@ -47,6 +47,9 @@ started from.
 2. **Match** each API map to a local file, in this order:
    - the file already tracked for this pool in `ladder-maps-metadata.json` (by API map ID), whose
      metadata hash is the API hash and whose content matches → up to date;
+   - if admins gave that map ID another file the client already has → **share**/**adopt** that file.
+     The old file is deleted if no pool uses it (**delete**), unless the client had it before the ladder
+     did (**untrack**);
    - a top-level map file with this content → **adopt** (untracked file) or **share** (file already
      used by another pool with exactly the same hash, e.g. the same map in RA2 and YR);
    - a tracked file of the same pool entry (`LadderMap.id`) whose old map ID left every pool it was
@@ -110,7 +113,9 @@ so review it before committing.
 
 Every run ends with **Ladder pools to update**: `[LADDER]` lines (report: `ladderCopies`) for pool
 entries that use their own copy of a map the client already has. The client has to ship each pool's
-exact file, so these copies only go away when a ladder admin switches the entry to the client's file.
+exact file, so these copies only go away when a ladder admin uploads the client's file to that map ID (every
+ladder has its own map records, so another ladder's map ID can't be used). Upload it unmodified:
+converted line endings change the hash.
 Listed are maps with the same fingerprint, and similar maps with the same name and start layout,
 unless MPMaps.ini lists them under different titles (check
 those for deliberate differences first). The file the client had first is the one to use: an untracked
@@ -221,7 +226,7 @@ Before committing, check the dry-run report / log for:
   `pools` groups to the ladder admins.
 - `[SIMILAR]` — is the new map really a different version, and are both needed? If the other file is
   untracked, consider replacing it; if both are in a pool, tell the ladder admins.
-- `[LADDER]` — send these to the ladder admins.
+- `[LADDER]` — send these to the ladder admins, with the files.
 - orphans — safe to prune?
 - `[WARN]` lines from mpmaps-updater (e.g. dropped GameModes).
 - `.gitattributes`: the byte-exact block must be committed together with the maps.

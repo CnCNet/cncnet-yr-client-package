@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { createHash } from 'node:crypto';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { join, relative } from 'node:path';
+import { test, type TestContext } from 'node:test';
 
+import { REPO_ROOT } from './paths.ts';
+import { ConfigService } from './service/config.service.ts';
 import { LadderApiService } from './service/ladder-api.service.ts';
+import { LadderMapsMetadataService } from './service/ladder-maps-metadata.service.ts';
 import { LadderMapsSyncService } from './service/ladder-maps-sync.service.ts';
 import { MapHashService } from './service/map-hash.service.ts';
 import { MapSimilarityService } from './service/map-similarity.service.ts';
@@ -69,4 +75,68 @@ test('compares map names without the player count, spaces and punctuation', () =
     const name = (value: string): string => service.parseLayout(mapFile({ name: value })).name;
     assert.equal(name('[6] Tour of Egypt RA2'), name('Tour of Egypt (RA2)'));
     assert.notEqual(name('[2] Speed Demon'), name('[2] Speed Demon (PE)'));
+});
+
+/**
+ * Dry run in which the RA2 pool's map ID 1 gets the file that YR already uses as yr_copy.map
+ * @returns the RA2 pool's actions as "type file", and the number of duplicates left
+ */
+async function syncReplacedFile(t: TestContext, oldFileAdopted: boolean) {
+    const tempRoot = join(REPO_ROOT, '.temp');
+    await mkdir(tempRoot, { recursive: true });
+    const dir = await mkdtemp(join(tempRoot, 'test-'));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const oldMap = mapFile({ gameMode: 'standard' });
+    const newMap = mapFile({ gameMode: 'Battle' });
+    await writeFile(join(dir, 'ra2_copy.map'), oldMap);
+    await writeFile(join(dir, 'yr_copy.map'), newMap);
+    await writeFile(join(dir, 'MPMaps.ini'), '[MultiMaps]\r\n');
+    const sha1 = (content: Buffer): string => createHash('sha1').update(content).digest('hex');
+    const path = relative(REPO_ROOT, dir);
+
+    const config = await new ConfigService().loadConfig();
+    t.mock.method(ConfigService.prototype, 'loadConfig', async () => ({
+        ladderPools: config.ladderPools.filter((pool) => pool.name === 'RA2' || pool.name === 'YR'),
+        settings: { ...config.settings, mapsDirectory: path, mpMapsIniPath: join(path, 'MPMaps.ini') },
+    }));
+    const entry = (hash: string, pool: string, mapId: number, adopted: boolean) => ({
+        hash,
+        pools: { [pool]: { mapId, qmMapId: mapId, gameMode: `${pool} Ladder` } },
+        downloadedAt: '2026-01-01T00:00:00.000Z',
+        ...(adopted ? { adopted } : {}),
+    });
+    const metadata = {
+        version: '2.0',
+        lastSync: '',
+        syncedPools: {},
+        maps: {
+            ra2_copy: entry(sha1(oldMap), 'RA2', 1, oldFileAdopted),
+            yr_copy: entry(sha1(newMap), 'YR', 2, false),
+        },
+    };
+    t.mock.method(LadderMapsMetadataService.prototype, 'load', async function (this: { metadata: unknown }) {
+        this.metadata = metadata;
+    });
+    t.mock.method(LadderApiService.prototype, 'fetchLadderMaps', async (endpoint: string) => {
+        const id = endpoint.includes('/ra2/') ? 1 : 2;
+        return [{ id, hash: sha1(newMap), map: { id, hash: sha1(newMap), name: 'Test' } }];
+    });
+
+    const results = await new LadderMapsSyncService(true).syncAllLadders();
+    const { actions, duplicates } = results.get('RA2')!;
+    return { actions: actions.map((action) => `${action.type} ${action.file}`), duplicates: duplicates.length };
+}
+
+test('uses the existing file when a map ID gets a file the client already has', async (t) => {
+    assert.deepEqual(await syncReplacedFile(t, false), {
+        actions: ['share yr_copy.map', 'delete ra2_copy.map'],
+        duplicates: 0,
+    });
+});
+
+test('keeps and reports the old file if the client had it before the ladder did', async (t) => {
+    assert.deepEqual(await syncReplacedFile(t, true), {
+        actions: ['share yr_copy.map', 'untrack ra2_copy.map'],
+        duplicates: 1,
+    });
 });

@@ -337,6 +337,14 @@ export class LadderMapsSyncService {
                 return null;
             }
 
+            // Admins gave this map ID another file. If the client already has that exact file, use it there:
+            // writing it over currentFile would add a duplicate.
+            const existing = fileExists ? this.findUsableFile(map.hash) : null;
+            if (existing && existing !== currentFile) {
+                await this.moveToExistingFile(run, map, currentFile, existing);
+                return null;
+            }
+
             const otherPools = Object.keys(entry.pools).filter((p) => p !== pool.name);
             const othersAgree = otherPools.every(
                 (p) => this.apiByPool.get(p)?.find((m) => m.map.id === entry.pools[p]!.mapId)?.hash === map.hash,
@@ -443,6 +451,39 @@ export class LadderMapsSyncService {
             result.deletedMaps++;
         }
         return true;
+    }
+
+    /**
+     * The pool's map ID now serves a file the client already has as `target`. Moves this pool's membership
+     * there. If no pool uses `currentFile` any more it is deleted, unless the client had it before the
+     * ladder did (adopted): then it stays as a normal, untracked map.
+     */
+    private async moveToExistingFile(run: PoolRun, map: LadderMap, currentFile: string, target: string): Promise<void> {
+        const { pool, result } = run;
+        const wasAdopted = this.metadata.get(currentFile)?.adopted === true;
+        const remaining = this.metadata.removeMembership(currentFile, pool.name);
+        this.adoptOrQueue(run, map, null); // finds target
+        if (remaining > 0) {
+            return;
+        }
+
+        const action = { pool: pool.name, mapName: map.map.name, file: `${currentFile}.map` };
+        if (wasAdopted) {
+            this.log(run, {
+                ...action,
+                type: 'untrack',
+                detail: `the ladder now uses ${target}.map; file kept, it was in the client before the ladder used it`,
+            });
+            result.untrackedMaps++;
+            return;
+        }
+        if (!this.dryRun) {
+            await this.deleteMapFiles(currentFile);
+        }
+        this.deletedFiles.add(currentFile);
+        this.index.remove(currentFile);
+        this.log(run, { ...action, type: 'delete', detail: `the ladder now uses ${target}.map` });
+        result.deletedMaps++;
     }
 
     /**
@@ -780,6 +821,7 @@ export class LadderMapsSyncService {
             if (useFile === file) {
                 continue;
             }
+            const useHash = this.metadata.get(useFile)?.hash;
             const usedBy = Object.entries(this.metadata.get(useFile)?.pools ?? {}).map(([pool, m]) => ({
                 pool,
                 mapId: m.mapId,
@@ -793,6 +835,7 @@ export class LadderMapsSyncService {
                         ...(membership.qmMapId === undefined ? {} : { qmMapId: membership.qmMapId }),
                         file: `${file}.map`,
                         useFile: `${useFile}.map`,
+                        ...(useHash === undefined ? {} : { useHash }),
                         usedBy,
                         kind: same.includes(useFile) ? 'same' : 'similar',
                     });
