@@ -3244,7 +3244,6 @@ Anim=INVISO
 01000048=1,107,1,01000046,0,0,0,0,U
 01000050=1,53,2,01000020,0,0,0,0,A
 01000052=1,54,2,01000390,0,0,0,0,A
-01000054=4,11,4,NOSTR:Map Made By Dctanxman,0,0,0,0,A,11,4,NOSTR:You Can Download,0,0,0,0,A,11,4,NOSTR:All My Original Maps,0,0,0,0,A,11,4,NOSTR:On...CnCnet.org/forums,0,0,0,0,A
 01000056=1,53,2,01000029,0,0,0,0,A
 01000058=1,14,0,4475,0,0,0,0,A
 01000060=1,14,0,4476,0,0,0,0,A
@@ -3973,7 +3972,6 @@ IsElectricBolt=true
 01000048=3,13,0,1300,36,0,6,36,0,3
 01000050=1,13,0,700
 01000052=1,13,0,3510
-01000054=1,13,0,600
 01000056=1,13,0,900
 01000058=1,8,0,0
 01000060=1,8,0,0
@@ -4120,7 +4118,7 @@ IsElectricBolt=true
 01000411=1,13,0,60
 
 [FA2spVersionControl]
-Version=198
+Version=199
 
 [FLAKT]
 Speed=6
@@ -4214,9 +4212,11 @@ Anim=INVISO
 
 [ForcedOptions]
 chkNoSpy=false
+chkCrates=true
 chkNoYuri=false
 chkRA2Mode=false
 cmbCredits=0
+chkBrutalAI=true
 chkMultiEng=false
 chkNoFrance=false
 chkRedeplMCV=true
@@ -4227,11 +4227,9 @@ chkDestrBridges=false
 chkNoDogEngiEat=false
 chkNoStolenTech=false
 cmbStartingUnits=0
+chkNoYuriNoFrance=false
 cmbCratesModifier=1
 chkNoSpawnPreviews=false
-chkCrates=true
-chkNoYuriNoFrance=false
-chkBrutalAI=true
 
 [French]
 IQ=0
@@ -8063,7 +8061,6 @@ TargetDistanceCoefficient=-1
 01000049=0,07-GUARD1D 1,01000048
 01000051=0,Enable-Tank-Tanya-A 1,01000050
 01000053=0,Disable-WaveBD 1,01000052
-01000055=2,CnCnet 1,01000054
 01000057=0,Enable-Ground-Air-A 1,01000056
 01000059=0,Give-A 1,01000058
 01000061=0,Give-B 1,01000060
@@ -8522,7 +8519,6 @@ Anim=INVISO
 01000048=Americans,<none>,07-GUARD1D,0,1,1,1,0
 01000050=Americans,<none>,Enable-Tank-Tanya-A,0,1,1,1,0
 01000052=Americans,<none>,Disable-WaveBD,0,1,1,1,0
-01000054=Americans,<none>,CnCnet,0,1,1,1,0
 01000056=Americans,<none>,Enable-Ground-Air-A,0,1,1,1,0
 01000058=Americans,<none>,Give-A,0,1,1,1,0
 01000060=Americans,<none>,Give-B,0,1,1,1,0
@@ -8968,4 +8964,4 @@ ImmuneToPsionics=yes
 TargetDistanceCoefficient=-1
 
 [Digest]
-1=zS220F7aLAet8SA270G9zn+W4I8=
+1=8OwdO85Rdw27ZvlHMWQ5OThTnPk=

@@ -37,6 +37,9 @@
   .preview .field-area span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: rgba(255, 255, 255, 0.18);
       font: 600 34px "Bahnschrift", sans-serif; letter-spacing: 0.3em; text-transform: uppercase; }
   .preview:fullscreen { width: 100vw; height: 100vh !important; border: 0; border-radius: 0; }
+  .preview .minimap-area { position: absolute; display: none; background: rgba(46, 74, 40, 0.92); border: 1px solid #e3c400; }
+  .preview .minimap-area span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: rgba(255, 255, 255, 0.45);
+    font-size: 22px; white-space: nowrap; }
   .preview iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; background: transparent; }
   .preview-bar { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
   .address { display: flex; gap: 8px; margin-top: 4px; }
@@ -68,6 +71,11 @@
         <label class="check"><input type="checkbox" id="c-sidebar"> Hide the sidebar and bottom bar</label>
         <label class="check"><input type="checkbox" id="c-timers"> Hide the superweapon timers</label>
         <label class="check" title="For observers. The game shrinks the battlefield so the overlay's bar or column doesn't cover it. This only applies while the OBS source is on air."><input type="checkbox" id="c-keep"> Keep the overlay's space free</label>
+        <label class="check" title="With the sidebar hidden, the game keeps its radar in a corner of the battlefield. Click or drag on it to move the view, as on the radar."><input type="checkbox" id="c-minimap"> Keep the minimap</label>
+      </div>
+      <div class="field" id="minimap-options">
+        <span class="title">Minimap corner</span><div class="options" id="o-minimap-corner"></div>
+        <span class="title" style="margin-top:8px">Minimap size</span><div class="options" id="o-minimap-size"></div>
       </div>
     </section>
     <section>
@@ -97,6 +105,7 @@
       <div class="preview" id="preview">
         <div class="stage" id="stage">
           <div class="field-area" id="field"><span>Battlefield</span></div>
+          <div class="minimap-area" id="minimap"><span>Minimap</span></div>
           <iframe id="frame" title="Overlay preview"></iframe>
         </div>
       </div>
@@ -143,7 +152,7 @@
 const SOURCE_NAME = "CnCNet YR overlay";
 
 // The overlay's settings. Only values that differ from the defaults go in the address.
-const defaults = { theme: "allied", layout: "auto", keep: "1", hide: "sidebar,bottombar,timers", intro: "1", fights: "0", port: "7531", css: "" };
+const defaults = { theme: "allied", layout: "auto", keep: "1", hide: "sidebar,bottombar,timers", minimap: "0", minimapCorner: "topRight", minimapSize: "0.15", intro: "1", fights: "0", port: "7531", css: "" };
 const choice = { ...defaults, canvas: "1920x1080", demo: "1v1" };
 try { Object.assign(choice, JSON.parse(localStorage.getItem("cncnet-yr-overlay-setup-2") ?? "{}")); } catch { }
 
@@ -154,7 +163,8 @@ const overlayUrl = new URL("overlay.html", location.href);
 
 function settings() {
   const s = new URLSearchParams();
-  for (const key of ["theme", "layout", "keep", "hide", "intro", "fights", "port", "css"]) {
+  for (const key of ["theme", "layout", "keep", "hide", "minimap", "minimapCorner", "minimapSize", "intro", "fights", "port", "css"]) {
+    if (key.startsWith("minimap") && key !== "minimap" && !minimapOn()) continue;
     if (choice[key] !== defaults[key] && choice[key] !== "") s.set(key, choice[key]);
   }
   const scale = canvases[choice.canvas] ?? 1;
@@ -185,8 +195,12 @@ options("o-theme", "theme", [["allied", "Allied"], ["soviet", "Soviet"], ["yuri"
 options("o-layout", "layout", [["auto", "Automatic"], ["top", "Top bar"], ["column", "Side column"]]);
 options("o-canvas", "canvas", Object.keys(canvases).map(c => [c, c.replace("x", " × ")]));
 options("o-demo", "demo", [["1v1", "1v1"], ["2v2", "2v2"], ["ffa", "Free for all"]]);
+options("o-minimap-corner", "minimapCorner", [["topRight", "Top right"], ["topLeft", "Top left"], ["bottomRight", "Bottom right"], ["bottomLeft", "Bottom left"]]);
+options("o-minimap-size", "minimapSize", [["0.1", "Small"], ["0.15", "Medium"], ["0.2", "Large"], ["0.25", "Larger"], ["0", "The radar's size"]]);
 
 const hideParts = () => choice.hide === "none" ? [] : choice.hide.split(",");
+// The game only shows the minimap with the sidebar hidden.
+const minimapOn = () => choice.minimap === "1" && hideParts().includes("sidebar");
 function setHide(part, on) {
   let parts = hideParts().filter(p => p !== part && !(part === "sidebar" && p === "bottombar"));
   if (on) parts.push(part);
@@ -200,6 +214,7 @@ const checks = {
   "c-sidebar": [() => hideParts().includes("sidebar"), on => setHide("sidebar", on)],
   "c-timers": [() => hideParts().includes("timers"), on => setHide("timers", on)],
   "c-keep": [() => choice.keep !== "0", on => { choice.keep = on ? "1" : "0"; update(); }],
+  "c-minimap": [() => choice.minimap === "1", on => { choice.minimap = on ? "1" : "0"; update(); }],
   "c-intro": [() => choice.intro !== "0", on => { choice.intro = on ? "1" : "0"; restartNext = on; update(); }],
   "c-fights": [() => choice.fights !== "0", on => { choice.fights = on ? "1" : "0"; update(); }],
 };
@@ -259,6 +274,25 @@ function drawField() {
     if (o.layout === "column") rect.w -= o.columnWidth;
   }
   Object.assign(document.getElementById("field").style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px` });
+
+  // The minimap where the game puts it: a corner of the battlefield, its width a share of the screen's.
+  // Its height depends on the map's shape; this one is typical. "The radar's size" is about 160 pixels.
+  const minimap = document.getElementById("minimap");
+  minimap.style.display = minimapOn() ? "block" : "none";
+  if (minimapOn()) {
+    const share = parseFloat(choice.minimapSize);
+    let w = share > 0 ? share * 1920 : 160;
+    let h = w * 0.9;
+    if (h > rect.h / 2) { w *= rect.h / 2 / h; h = rect.h / 2; }
+    const margin = 8;
+    const left = choice.minimapCorner.endsWith("Left");
+    const top = choice.minimapCorner.startsWith("top");
+    Object.assign(minimap.style, {
+      left: `${left ? rect.x + margin : rect.x + rect.w - margin - w}px`,
+      top: `${top ? rect.y + margin : rect.y + rect.h - margin - h}px`,
+      width: `${w}px`, height: `${h}px`,
+    });
+  }
   fit();
 }
 
@@ -291,6 +325,8 @@ document.getElementById("restart").onclick = () => preview(true);
 function update(redraw = true) {
   for (const b of document.querySelectorAll(".options button")) b.classList.toggle("on", choice[b.dataset.key] === b.dataset.value);
   for (const [id, [get]] of Object.entries(checks)) document.getElementById(id).checked = get();
+  document.getElementById("c-minimap").disabled = !hideParts().includes("sidebar");
+  document.getElementById("minimap-options").style.display = minimapOn() ? "" : "none";
   document.getElementById("i-port").value = choice.port;
   if (document.activeElement?.id !== "i-css") document.getElementById("i-css").value = choice.css;
   const [w, h] = choice.canvas.split("x");
