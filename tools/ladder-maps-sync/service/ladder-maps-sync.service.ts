@@ -786,8 +786,11 @@ export class LadderMapsSyncService {
         fingerprint?: string,
         options: { keepExistingImage?: boolean } = {},
     ): Promise<void> {
-        const keepImage = options.keepExistingImage && existsSync(join(this.mapsDir, `${file}.png`));
-        await this.extraction.install(prepared, file, keepImage ? null : map.map.image_hash || null);
+        const hasImage = existsSync(join(this.mapsDir, `${file}.png`));
+        const keepImage = options.keepExistingImage && hasImage;
+        // The API leaves image_hash empty for some maps whose preview is served under the map hash
+        const imageHash = map.map.image_hash || (hasImage ? null : map.hash);
+        await this.extraction.install(prepared, file, keepImage ? null : imageHash);
         this.installed.set(file, prepared.tempMapFile);
         this.index.set(
             file,
