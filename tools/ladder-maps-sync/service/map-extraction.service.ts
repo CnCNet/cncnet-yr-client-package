@@ -70,6 +70,11 @@ export class MapExtractionService {
      * so the preview shows real filenames.
      */
     async prepare(hash: string, apiMapName: string, ladderPool: LadderPoolConfig): Promise<PreparedMap> {
+        // The hash comes from the API and is used in paths below
+        if (!/^[0-9a-f]{40}$/.test(hash)) {
+            throw new Error(`Invalid map hash for ${apiMapName}: ${hash}`);
+        }
+
         const tempDownloadsDir = join(this.tempDirectory, 'downloads');
         const tempExtractedDir = join(this.tempDirectory, 'extracted', hash);
         await mkdir(tempDownloadsDir, { recursive: true });

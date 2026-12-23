@@ -277,3 +277,9 @@ test("Blitz does not delete the client's own map, or one that another pool keeps
     assert.equal(await leave(false, false, true), 'blitz untrack stock.map');
     assert.equal(await leave(false, false), 'blitz delete stock.map');
 });
+
+test('rejects an API hash that is not a SHA-1 before using it in a path', async () => {
+    const config = await new ConfigService().loadConfig();
+    const prepare = MapExtractionService.prototype.prepare;
+    await assert.rejects(prepare('../../evil', 'Test', config.ladderPools[0]!), /Invalid map hash/);
+});
