@@ -17,8 +17,11 @@ export interface HashVariantMatch {
 
 /** Sections that don't change how a map plays (lowercase) */
 const IGNORED_SECTIONS = new Set(['digest', 'preview', 'previewpack']);
-/** [Basic] keys that only label a map (lowercase) */
-const IGNORED_BASIC_KEYS = new Set(['name', 'author', 'nextscenario', 'altnextscenario']);
+/**
+ * [Basic] keys that only label a map (lowercase). GameMode is one: for the maps in the package the
+ * client takes the game modes from MPMaps.ini, not from the map file.
+ */
+const IGNORED_BASIC_KEYS = new Set(['name', 'author', 'gamemode', 'nextscenario', 'altnextscenario']);
 
 export class MapHashService {
     async computeFileHash(filePath: string): Promise<string> {
@@ -63,7 +66,7 @@ export class MapHashService {
      * SHA-1 of the map's playable content: two files with the same fingerprint are the same map even if
      * their exact hashes differ. Ignores line endings, trailing whitespace, blank lines, comment-only
      * lines, the sections that don't affect gameplay ([Digest], [Preview], [PreviewPack]) and the
-     * [Basic] keys that only label the map (Name, Author, NextScenario, AltNextScenario).
+     * [Basic] keys that only label the map (Name, Author, GameMode, NextScenario, AltNextScenario).
      *
      * Example: the stock xpacific.map and the ladder's Pacific Heights differ only in [Basic] Name,
      * Author and NextScenario, so they share a fingerprint.
