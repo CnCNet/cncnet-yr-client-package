@@ -172,6 +172,18 @@ export class LadderMapsMetadataService {
         return remaining;
     }
 
+    /** Give an entry another filename that has no entry yet, and that the client had before the ladder did */
+    renameToAdopted(from: string, to: string): void {
+        const maps = this.requireLoaded().maps;
+        const entry = maps[toKey(from)];
+        if (!entry || maps[toKey(to)]) {
+            throw new Error(`Cannot move the metadata of ${from} to ${to}`);
+        }
+        delete maps[toKey(from)];
+        maps[toKey(to)] = { ...entry, adopted: true };
+        this.dirty = true;
+    }
+
     /** Remove an entry entirely */
     removeEntry(filename: string): void {
         const maps = this.requireLoaded().maps;

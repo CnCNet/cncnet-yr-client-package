@@ -81,12 +81,12 @@ test('compares map names without the player count, spaces and punctuation', () =
  * Dry run in which the RA2 pool's map ID 1 gets the file that YR already uses as yr_copy.map
  * @returns the RA2 pool's actions as "type file", and the number of duplicates left
  */
-async function syncReplacedFile(t: TestContext, oldFileAdopted: boolean) {
+async function syncReplacedFile(t: TestContext, oldFileAdopted: boolean, oldFileCredits = '') {
     const tempRoot = join(REPO_ROOT, '.temp');
     await mkdir(tempRoot, { recursive: true });
     const dir = await mkdtemp(join(tempRoot, 'test-'));
     t.after(() => rm(dir, { recursive: true, force: true }));
-    const oldMap = mapFile({ gameMode: 'standard' });
+    const oldMap = mapFile({ gameMode: 'standard', credits: oldFileCredits });
     const newMap = mapFile({ gameMode: 'Battle' });
     await writeFile(join(dir, 'ra2_copy.map'), oldMap);
     await writeFile(join(dir, 'yr_copy.map'), newMap);
@@ -123,6 +123,7 @@ async function syncReplacedFile(t: TestContext, oldFileAdopted: boolean) {
     });
 
     const results = await new LadderMapsSyncService(true).syncAllLadders();
+    assert.deepEqual(results.get('YR')!.actions, []);
     const { actions, duplicates } = results.get('RA2')!;
     return { actions: actions.map((action) => `${action.type} ${action.file}`), duplicates: duplicates.length };
 }
@@ -134,9 +135,16 @@ test('uses the existing file when a map ID gets a file the client already has', 
     });
 });
 
-test('keeps and reports the old file if the client had it before the ladder did', async (t) => {
+test("moves the ladder's version into the client's own file of the same map", async (t) => {
     assert.deepEqual(await syncReplacedFile(t, true), {
+        actions: ['share ra2_copy.map', 'delete yr_copy.map'],
+        duplicates: 0,
+    });
+});
+
+test("keeps the client's own file if it plays differently", async (t) => {
+    assert.deepEqual(await syncReplacedFile(t, true, '5000'), {
         actions: ['share yr_copy.map', 'untrack ra2_copy.map'],
-        duplicates: 1,
+        duplicates: 0,
     });
 });
