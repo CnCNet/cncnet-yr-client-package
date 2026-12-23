@@ -48,8 +48,10 @@ started from.
    - the file already tracked for this pool in `ladder-maps-metadata.json` (by API map ID), whose
      metadata hash is the API hash and whose content matches → up to date;
    - if admins gave that map ID another file the client already has → **share**/**adopt** that file.
-     The old file is deleted if no pool uses it (**delete**), unless the client had it before the ladder
-     did (**untrack**);
+     The old file is deleted if no pool uses it (**delete**). If the client had the old file before the
+     ladder did, it is kept: when both are the same playable map (see _Duplicates_) it gets the ladder's
+     version and the other file is deleted (**share**, **delete**), otherwise it is only untracked
+     (**untrack**);
    - a top-level map file with this content → **adopt** (untracked file) or **share** (file already
      used by another pool with exactly the same hash, e.g. the same map in RA2 and YR);
    - a tracked file of the same pool entry (`LadderMap.id`) whose old map ID left every pool it was

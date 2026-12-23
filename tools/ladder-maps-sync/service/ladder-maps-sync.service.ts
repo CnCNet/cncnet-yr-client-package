@@ -1,4 +1,4 @@
-import { readdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { copyFile, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 import { parse as parseIni } from 'js-ini';
@@ -84,6 +84,16 @@ class LocalMapIndex {
             .sort();
     }
 
+    /** True if both files are the same playable map */
+    isSameMap(a: string, b: string): boolean {
+        const fingerprint = this.fingerprints.get(a);
+        return fingerprint !== undefined && fingerprint === this.fingerprints.get(b);
+    }
+
+    getFingerprint(file: string): string | undefined {
+        return this.fingerprints.get(file);
+    }
+
     /** Groups of two or more files with the same fingerprint */
     duplicateGroups(): string[][] {
         const groups = new Map<string, string[]>();
@@ -145,6 +155,8 @@ export class LadderMapsSyncService {
     private readonly deletedFiles = new Set<string>();
     /** Files installed in this run -> the downloaded map in the temp directory (what a dry run would write) */
     private readonly installed = new Map<string, string>();
+    /** Dry run only: files that would get the content of another file in the maps directory -> that file's path */
+    private readonly moved = new Map<string, string>();
     private readonly reportedOrphans = new Set<string>();
     /** GameModes of the pools fetched successfully in this run */
     private fetchedGameModes = new Set<string>();
@@ -312,7 +324,7 @@ export class LadderMapsSyncService {
         const currentFile = this.metadata.findByPoolMapId(pool.name, mapId);
 
         if (currentFile) {
-            const path = this.mapPath(currentFile);
+            const path = this.contentPath(currentFile);
             const fileExists = existsSync(path);
 
             const entry = this.metadata.get(currentFile)!;
@@ -456,11 +468,19 @@ export class LadderMapsSyncService {
     /**
      * The pool's map ID now serves a file the client already has as `target`. Moves this pool's membership
      * there. If no pool uses `currentFile` any more it is deleted, unless the client had it before the
-     * ladder did (adopted): then it stays as a normal, untracked map.
+     * ladder did (adopted). Then `target` moves into `currentFile` if both are the same playable map, so
+     * the client's own file stays; otherwise `currentFile` stays as a normal, untracked map.
      */
     private async moveToExistingFile(run: PoolRun, map: LadderMap, currentFile: string, target: string): Promise<void> {
         const { pool, result } = run;
-        const wasAdopted = this.metadata.get(currentFile)?.adopted === true;
+        const entry = this.metadata.get(currentFile);
+        const wasAdopted = entry?.adopted === true;
+        const isLastPool = Object.keys(entry?.pools ?? {}).every((name) => name === pool.name);
+        if (wasAdopted && isLastPool && this.canReplace(currentFile, target, map.hash)) {
+            await this.moveIntoClientFile(run, map, target, currentFile);
+            return;
+        }
+
         const remaining = this.metadata.removeMembership(currentFile, pool.name);
         this.adoptOrQueue(run, map, null); // finds target
         if (remaining > 0) {
@@ -483,6 +503,69 @@ export class LadderMapsSyncService {
         this.deletedFiles.add(currentFile);
         this.index.remove(currentFile);
         this.log(run, { ...action, type: 'delete', detail: `the ladder now uses ${target}.map` });
+        result.deletedMaps++;
+    }
+
+    /** True if `copy`, a file the sync added, can move into the client's own file of the same map */
+    private canReplace(clientFile: string, copy: string, hash: string): boolean {
+        const entry = this.metadata.get(copy);
+        if (!entry || entry.adopted || !this.index.isSameMap(clientFile, copy)) {
+            return false;
+        }
+        // A pool that no longer serves this hash is about to change the copy itself.
+        return Object.entries(entry.pools).every(([name, membership]) => {
+            const apiMaps = this.apiByPool.get(name);
+            return !apiMaps || apiMaps.find((m) => m.map.id === membership.mapId)?.hash === hash;
+        });
+    }
+
+    /** Puts the ladder's `copy` into the client's own file of the same map, for all pools, and deletes the copy */
+    private async moveIntoClientFile(run: PoolRun, map: LadderMap, copy: string, clientFile: string): Promise<void> {
+        const { pool, result } = run;
+        if (this.dryRun) {
+            this.moved.set(clientFile, this.contentPath(copy));
+        } else {
+            await copyFile(this.mapPath(copy), this.mapPath(clientFile));
+            const [copyImage, clientImage] = [copy, clientFile].map((file) => join(this.mapsDir, `${file}.png`));
+            if (existsSync(copyImage!) && !existsSync(clientImage!)) {
+                await copyFile(copyImage!, clientImage!);
+            }
+            await this.deleteMapFiles(copy);
+        }
+
+        const fingerprint = this.index.getFingerprint(copy)!;
+        this.index.set(clientFile, map.hash, fingerprint);
+        this.index.remove(copy);
+        this.deletedFiles.add(copy);
+
+        this.metadata.removeMembership(clientFile, pool.name);
+        this.metadata.renameToAdopted(copy, clientFile);
+        this.metadata.addMembership(
+            clientFile,
+            pool.name,
+            map.map.id,
+            map.id,
+            pool.gameMode,
+            map.hash,
+            map.map.name,
+            true,
+        );
+
+        const pools = Object.keys(this.metadata.get(clientFile)!.pools).join(', ');
+        const action = { pool: pool.name, mapName: map.map.name };
+        this.log(run, {
+            ...action,
+            type: 'share',
+            file: `${clientFile}.map`,
+            detail: `now holds the ladder's version from ${copy}.map; one file now serves ${pools}`,
+        });
+        this.log(run, {
+            ...action,
+            type: 'delete',
+            file: `${copy}.map`,
+            detail: `same map as the client's own ${clientFile}.map`,
+        });
+        result.adoptedMaps++;
         result.deletedMaps++;
     }
 
@@ -802,7 +885,8 @@ export class LadderMapsSyncService {
                         return false; // orphans are old versions, about to be pruned
                     }
                     if (same.includes(other)) {
-                        return true;
+                        // Untracked: a duplicate to fix in the client (see findDuplicates), not on the ladder.
+                        return this.metadata.get(other) !== null;
                     }
                     // Listed under different titles: deliberate variants (e.g. "Tour of Egypt [NO PYRAMID]").
                     const title = titles.get(file);
@@ -900,6 +984,11 @@ export class LadderMapsSyncService {
             }
             run.result.similarMaps.sort((a, b) => b.overlap - a.overlap);
         }
+    }
+
+    /** Where to read what <file>.map holds after this run's changes so far (a dry run doesn't write them) */
+    private contentPath(file: string): string {
+        return (this.dryRun && (this.installed.get(file) ?? this.moved.get(file))) || this.mapPath(file);
     }
 
     /** True if <file>.map exists, or was installed earlier in this run (a dry run doesn't write it) */
@@ -1079,7 +1168,7 @@ export class LadderMapsSyncService {
                 continue;
             }
             // A dry run doesn't write downloaded maps: judge them by the downloaded copy.
-            const path = (this.dryRun && this.installed.get(file)) || this.mapPath(file);
+            const path = this.contentPath(file);
             if (!existsSync(path)) {
                 continue;
             }
