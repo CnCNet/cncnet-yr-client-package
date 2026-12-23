@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "lastSync": "2026-12-10T03:39:20.891Z",
+  "lastSync": "2026-12-23T03:38:46.254Z",
   "syncedPools": {
     "blitz": {
       "gameMode": "Blitz"
@@ -898,18 +898,6 @@
       "originalName": "Genies Wish",
       "adopted": true
     },
-    "4_golden_state_valley_2-4": {
-      "hash": "977d712c135aba5a48bd173cac1a769eaf17dbad",
-      "pools": {
-        "RA2": {
-          "mapId": 1072,
-          "qmMapId": 5087,
-          "gameMode": "RA2 Ladder"
-        }
-      },
-      "downloadedAt": "2026-12-09T22:51:36.430Z",
-      "originalName": "goldvall.map"
-    },
     "4_heck_freezes_over_le": {
       "hash": "5f9289c6eb5c062be6d2f4fe5eded3a873274f18",
       "pools": {
@@ -1297,7 +1285,7 @@
       "originalName": "Sunset Riders",
       "adopted": true
     },
-    "4_tiburon_le": {
+    "4_tiburon": {
       "hash": "51800e7e14903254a0823a6d3dce618bce6cffeb",
       "pools": {
         "YR": {
@@ -1306,8 +1294,9 @@
           "gameMode": "YR Ladder"
         }
       },
-      "downloadedAt": "2026-12-09T22:51:39.658Z",
-      "originalName": "Tiburon LE"
+      "downloadedAt": "2026-12-23T03:38:45.422Z",
+      "originalName": "Tiburon LE",
+      "adopted": true
     },
     "4_tour_of_egypt": {
       "hash": "505144bb15081227f2fc8db1b2f378207cf4756e",
@@ -2708,6 +2697,19 @@
       },
       "downloadedAt": "2026-12-09T22:51:34.987Z",
       "originalName": "coldest.map",
+      "adopted": true
+    },
+    "goldvall": {
+      "hash": "977d712c135aba5a48bd173cac1a769eaf17dbad",
+      "pools": {
+        "RA2": {
+          "mapId": 1072,
+          "qmMapId": 5087,
+          "gameMode": "RA2 Ladder"
+        }
+      },
+      "downloadedAt": "2026-12-23T03:38:45.337Z",
+      "originalName": "goldvall.map",
       "adopted": true
     },
     "jungleof": {
