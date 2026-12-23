@@ -48,7 +48,8 @@ export class IniFile {
         const content = await fsPromises.readFile(filePath, {
             encoding: 'utf-8',
         });
-        const iniObject = parseIni(content, {
+        // js-ini rejects section headers followed by a comment, e.g. "[E1] ; GI 20% slower" (seen in ladder maps)
+        const iniObject = parseIni(content.replace(/^(\s*\[[^\]\r\n]*\])[ \t]*;[^\r\n]*/gm, '$1'), {
             autoTyping: false,
         });
         return new IniFile(filePath, iniObject, packagePath);
