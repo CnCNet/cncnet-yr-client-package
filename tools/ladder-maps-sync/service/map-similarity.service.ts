@@ -152,6 +152,19 @@ export class MapSimilarityService {
             .replace(/[^\p{L}\p{N}]/gu, '');
     }
 
+    /** True if two ladder names are the same map, ignoring its version ("Tubac v3 - blitz", "Red valley (jan 2023)") */
+    isSameName(a: string, b: string): boolean {
+        const [nameA, nameB] = [a, b].map((name) =>
+            this.normalizeName(
+                name
+                    .replace(/\.map$/i, '')
+                    .replace(/\([^)]*\)/g, '')
+                    .replace(/[\s_]+v\.?\d.*$/i, ''),
+            ),
+        );
+        return nameA !== '' && nameA === nameB;
+    }
+
     /** Map files store a cell as Y * 1000 + X */
     private parseCell(cell: string): { x: number; y: number } {
         const value = Number(cell);

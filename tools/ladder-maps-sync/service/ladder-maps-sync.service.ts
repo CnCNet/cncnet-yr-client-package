@@ -389,10 +389,17 @@ export class LadderMapsSyncService {
         }
 
         // A new map ID in a pool entry we track: admins swapped the entry to a new version of the map.
-        // Rewrite the old version's file in place, unless another pool still needs its content.
+        // Rewrite the old version's file in place, unless another pool still needs its content. If the name
+        // changed, the entry was reused for a different map, which must not replace the old one.
         const slotFile = this.metadata.findByPoolQmMapId(pool.name, map.id);
         const slotEntry = slotFile ? this.metadata.get(slotFile) : null;
-        if (slotFile && slotEntry && existsSync(this.mapPath(slotFile)) && this.isLeavingAllPools(slotEntry)) {
+        if (
+            slotFile &&
+            slotEntry &&
+            this.mapSimilarityService.isSameName(slotEntry.originalName ?? '', map.map.name) &&
+            existsSync(this.mapPath(slotFile)) &&
+            this.isLeavingAllPools(slotEntry)
+        ) {
             const oldId = slotEntry.pools[pool.name]!.mapId;
             return {
                 pool,
@@ -409,19 +416,24 @@ export class LadderMapsSyncService {
     /**
      * Two tracked files with exactly the same hash are the same bytes, so one file can serve every pool
      * (e.g. Blitz and Blitz 2v2 listing the same map under two map IDs). Moves this pool's membership
-     * to the first such file in filename order, and deletes `currentFile` if no pool uses it any more.
+     * to the first such file in filename order, or to one the client had before the ladder did (adopted),
+     * and deletes `currentFile` if no pool uses it any more. An adopted `currentFile` always stays.
      * @returns true if the membership was moved
      */
     private async mergeIntoSharedFile(run: PoolRun, map: LadderMap, currentFile: string): Promise<boolean> {
         const { pool, result } = run;
-        const shared = this.index
+        if (this.metadata.get(currentFile)?.adopted) {
+            return false;
+        }
+        const candidates = this.index
             .findAll(map.hash)
-            .find(
+            .filter(
                 (file) =>
                     !this.deletedFiles.has(file) &&
                     this.metadata.get(file)?.hash === map.hash &&
                     existsSync(this.mapPath(file)),
             );
+        const shared = candidates.find((file) => this.metadata.get(file)?.adopted) ?? candidates[0];
         if (!shared || shared === currentFile) {
             return false;
         }
@@ -622,19 +634,49 @@ export class LadderMapsSyncService {
     private async installMap(run: PoolRun, item: PendingMap): Promise<void> {
         const { pool, result } = run;
         const { map } = item;
+        let { kind, file: itemFile } = item;
+
+        if (kind === 'update') {
+            // An earlier download may have moved the file, or used it for another map of this pool.
+            const heldId = this.metadata.get(itemFile!)?.pools[pool.name]?.mapId;
+            if (heldId === undefined || (heldId !== map.map.id && run.maps.some((m) => m.map.id === heldId))) {
+                kind = 'new';
+                itemFile = null;
+            }
+        }
 
         // Another pool may have written this exact content earlier in phase 2 (maps shared by RA2 and YR).
         const alreadyWritten = this.findUsableFile(map.hash);
-        if (alreadyWritten && (item.kind === 'new' || alreadyWritten === item.file)) {
-            this.adoptOrQueue(run, map, null);
+        if (alreadyWritten) {
+            if (kind === 'new' || alreadyWritten === itemFile) {
+                this.adoptOrQueue(run, map, null);
+            } else {
+                await this.moveToExistingFile(run, map, itemFile!, alreadyWritten);
+            }
             return;
         }
 
         try {
             const prepared = await this.extraction.prepare(map.hash, map.map.name, pool);
 
-            if (item.kind === 'update') {
-                const file = item.file!;
+            // Phase 1 decided on the update. Since then another pool may have started to use the file, or
+            // may have written its own version into it.
+            const otherUsers = kind === 'update' ? this.poolsNeedingContent(itemFile!, pool.name, map.hash) : [];
+            if (otherUsers.length > 0) {
+                this.metadata.removeMembership(itemFile!, pool.name);
+                this.log(run, {
+                    type: 'detach',
+                    pool: pool.name,
+                    mapName: map.map.name,
+                    file: `${itemFile}.map`,
+                    detail: `still used by ${otherUsers.join(', ')} with different content`,
+                });
+                kind = 'new';
+                itemFile = null;
+            }
+
+            if (kind === 'update') {
+                const file = itemFile!;
                 await this.writeMap(prepared, file, map);
                 this.metadata.addMembership(
                     file,
@@ -696,7 +738,7 @@ export class LadderMapsSyncService {
                 return;
             }
 
-            let target = item.file ?? prepared.generatedName;
+            let target = itemFile ?? prepared.generatedName;
             let type: SyncAction['type'] = 'new';
             let detail: string | undefined;
             let preexisting = false;
@@ -1014,6 +1056,20 @@ export class LadderMapsSyncService {
         );
     }
 
+    /** Other pools that use the file and don't serve this hash. Pools the map has left don't count. */
+    private poolsNeedingContent(file: string, poolName: string, hash: string): string[] {
+        return Object.entries(this.metadata.get(file)?.pools ?? {})
+            .filter(([name, membership]) => {
+                if (name === poolName) {
+                    return false;
+                }
+                const apiMaps = this.apiByPool.get(name);
+                const served = apiMaps?.find((m) => m.map.id === membership.mapId);
+                return !apiMaps || (served !== undefined && served.hash !== hash);
+            })
+            .map(([name]) => name);
+    }
+
     /** Phase 3: drop memberships of maps no longer in the pool. */
     private async removeLeftMaps(run: PoolRun): Promise<void> {
         const { pool, maps, result } = run;
@@ -1035,8 +1091,14 @@ export class LadderMapsSyncService {
 
             const mapName = entry.originalName ?? file;
             const remaining = this.metadata.removeMembership(file, pool.name);
+            // The client's own map (old Blitz copies are named blitz_*), or one that was in a pool whose
+            // removed maps stay in the client.
+            const keep = entry.keepWhenRemoved || (entry.adopted && !/^blitz_/i.test(file));
 
             if (remaining > 0) {
+                if (!pool.deleteRemovedMaps) {
+                    this.metadata.setKeepWhenRemoved(file);
+                }
                 this.log(run, {
                     type: 'leave',
                     pool: pool.name,
@@ -1044,7 +1106,7 @@ export class LadderMapsSyncService {
                     file: `${file}.map`,
                     detail: 'removed from pool; file kept for other pools',
                 });
-            } else if (pool.deleteRemovedMaps) {
+            } else if (pool.deleteRemovedMaps && !keep) {
                 if (!this.dryRun) {
                     await this.deleteMapFiles(file);
                 }
