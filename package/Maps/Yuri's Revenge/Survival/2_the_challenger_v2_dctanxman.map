@@ -1649,7 +1649,7 @@ Name=A003
 Group=-1
 
 [01000140]
-0=15,DCTANXMANBEAG
+0=12,DCTANXMANBEAG
 Name=A004
 Group=-1
 
@@ -16049,7 +16049,7 @@ VeteranAbilities=STRONGER,FIREPOWER,ROF
 01000348=8,80,1,01000216,0,0,0,0,Z,80,1,01000217,0,0,0,0,AA,80,1,01000216,0,0,0,0,AB,80,1,01000217,0,0,0,0,AC,80,1,01000218,0,0,0,0,AD,80,1,01000219,0,0,0,0,V,80,1,01000222,0,0,0,0,W,80,1,01000223,0,0,0,0,X
 01000350=12,107,1,01000352,0,0,0,0,O,107,1,01000352,0,0,0,0,P,107,1,01000352,0,0,0,0,M,107,1,01001194,0,0,0,0,K,107,1,01000352,0,0,0,0,AE,107,1,01001194,0,0,0,0,S,107,1,01000353,0,0,0,0,Q,107,1,01000353,0,0,0,0,R,107,1,01000353,0,0,0,0,N,107,1,01001195,0,0,0,0,L,107,1,01000353,0,0,0,0,AG,107,1,01001195,0,0,0,0,T
 01000367=4,53,2,01001045,0,0,0,0,A,53,2,01001047,0,0,0,0,A,53,2,01001049,0,0,0,0,A,53,2,01001095,0,0,0,0,A
-01000369=3,107,1,01000362,0,0,0,0,AE,107,1,01000363,0,0,0,0,AG,107,1,01000366,0,0,0,0,AF
+01000369=3,107,1,01000362,0,0,0,0,AF,107,1,01000363,0,0,0,0,AE,107,1,01000366,0,0,0,0,AG
 01000638=1,118,0,0,0,0,0,0,A
 01000640=6,80,1,01000371,0,0,0,0,P,80,1,01000372,0,0,0,0,Q,80,1,01000379,0,0,0,0,R,80,1,01000380,0,0,0,0,S,80,1,01000375,0,0,0,0,T,80,1,01000376,0,0,0,0,M
 01000642=6,80,1,01000373,0,0,0,0,Z,80,1,01000374,0,0,0,0,AA,80,1,01000379,0,0,0,0,AB,80,1,01000380,0,0,0,0,AC,80,1,01000375,0,0,0,0,AD,80,1,01000376,0,0,0,0,W
@@ -16264,7 +16264,7 @@ VeteranAbilities=STRONGER,FIREPOWER,ROF
 01001091=12,107,1,01000267,0,0,0,0,V,107,1,01000267,0,0,0,0,Z,107,1,01000267,0,0,0,0,W,107,1,01000267,0,0,0,0,U,107,1,01000267,0,0,0,0,AH,107,1,01000267,0,0,0,0,AC,107,1,01000268,0,0,0,0,AA,107,1,01000268,0,0,0,0,AB,107,1,01000268,0,0,0,0,X,107,1,01000268,0,0,0,0,V,107,1,01000268,0,0,0,0,AJ,107,1,01000268,0,0,0,0,AD
 01001093=12,107,1,01000354,0,0,0,0,V,107,1,01000354,0,0,0,0,Z,107,1,01000354,0,0,0,0,W,107,1,01001196,0,0,0,0,U,107,1,01000354,0,0,0,0,AH,107,1,01001196,0,0,0,0,AC,107,1,01000355,0,0,0,0,AA,107,1,01000355,0,0,0,0,AB,107,1,01000355,0,0,0,0,X,107,1,01000355,0,0,0,0,V,107,1,01001197,0,0,0,0,AJ,107,1,01001197,0,0,0,0,AD
 01001095=2,107,1,01000357,0,0,0,0,CO,107,1,01000358,0,0,0,0,CP
-01001097=3,107,1,01000366,0,0,0,0,AI,107,1,01000365,0,0,0,0,AJ,107,1,01000364,0,0,0,0,AH
+01001097=3,107,1,01000366,0,0,0,0,AH,107,1,01000365,0,0,0,0,AI,107,1,01000364,0,0,0,0,AJ
 01001099=3,107,1,01000885,0,0,0,0,AI,107,1,01000884,0,0,0,0,AJ,107,1,01000883,0,0,0,0,AH
 01001101=5,107,1,01000633,0,0,0,0,CO,107,1,01000634,0,0,0,0,AH,107,1,01000635,0,0,0,0,AJ,107,1,01000636,0,0,0,0,CP,107,1,01000637,0,0,0,0,AI
 01001103=2,107,1,01000660,0,0,0,0,AH,107,1,01000661,0,0,0,0,AJ
@@ -17018,7 +17018,7 @@ Crewed=yes
 Points=20
 UIName=NOSTR:B-2 Spirit Stealth Bomber
 Fighter=yes
-Primary=Maverick2
+Primary=SpiritNukeBomb
 Category=AirPower
 DieSound=
 Landable=yes
@@ -17039,7 +17039,7 @@ VoiceAttack=BlackEagleAttackCommand
 VoiceSelect=BlackEagleSelect
 AirportBound=yes
 CanRetaliate=no
-ElitePrimary=Maverick2E
+ElitePrimary=SpiritNukeBomb
 MoveToShroud=yes
 MovementZone=Fly
 Prerequisite=RADAR,CATECH01
@@ -17798,7 +17798,7 @@ Weapon1=Comet
 Category=AFV
 DieSound=GenVehicleDie
 IsTilter=yes
-Strength=250
+Strength=275
 Warpable=no
 Explosion=INVISO
 Locomotor={4A582741-9839-11d1-B709-00A024DDAFD1}
@@ -17856,7 +17856,7 @@ Soylent=1000
 Category=AFV
 DieSound=GenVehicleDie
 IsTilter=yes
-Strength=300
+Strength=275
 Explosion=INVISO
 Locomotor={4A582741-9839-11d1-B709-00A024DDAFD1}
 MaxDebris=1
@@ -18474,7 +18474,7 @@ SubjectToElevation=no
 01001341=1,36,0,1
 
 [FA2spVersionControl]
-Version=779
+Version=783
 
 [FLAKT]
 TargetDistanceCoefficient=-1
@@ -20552,8 +20552,8 @@ Size=0,0,80,100
 Theater=Urban
 LocalSize=2,5,76,92
 
-[Maverick2X]
-ROF=80
+[Maverick2EX]
+ROF=30
 Burst=2
 Range=6
 Speed=90
@@ -20562,8 +20562,8 @@ Report=BlackEagleAttack
 Warhead=ORCAAP
 Projectile=AirToGroundMissile
 
-[Maverick2EX]
-ROF=30
+[Maverick2X]
+ROF=80
 Burst=2
 Range=6
 Speed=90
@@ -20792,6 +20792,18 @@ TechLevel=1
 PercentBuilt=0
 PlayerControl=no
 
+[NukeBombWH]
+Wall=yes
+Wood=yes
+Verses=100%,100%,100%,100%,100%,100%,100%,100%,75%,100%,100%
+AnimList=MININUKE
+InfDeath=2
+CellSpread=2
+ProneDamage=90%
+Conventional=yes
+PercentAtMax=.8
+PenetratesBunker=yes
+
 [NukePayloadX]
 Range=30
 Speed=10
@@ -20848,7 +20860,7 @@ MaxDebris=1
 CrateGoodie=no
 
 [PDPLANE]
-Image=SHAD
+Image=cplane
 Speed=30
 LegalTarget=no
 
@@ -21334,6 +21346,16 @@ TiberiumSpreads=yes
 TiberiumExplosive=no
 DestroyableBridges=yes
 
+[SpiritNukeBomb]
+ROF=10
+Burst=1
+Range=9
+Speed=70
+Damage=400
+Report=BlackEagleAttack
+Warhead=NukeBombWH
+Projectile=AirToGroundMissile
+
 [Structures]
 0=Neutral,CAFARM02,256,63,24,0,None,1,0,1,0,0,None,None,None,0,0
 1=Neutral,CAFARM02,256,72,24,0,None,1,0,1,0,0,None,None,None,0,0
@@ -21403,7 +21425,7 @@ Soylent=1000
 Category=AFV
 DieSound=GenVehicleDie
 IsTilter=yes
-Strength=450
+Strength=400
 Explosion=INVISO
 Locomotor={4A582741-9839-11d1-B709-00A024DDAFD1}
 MaxDebris=1
@@ -22868,6 +22890,7 @@ ProneDamage=100%
 202=HEEX
 203=DiskWHX
 204=NUKE2
+205=NukeBombWH
 
 [Waypoints]
 0=95077
@@ -23170,4 +23193,4 @@ UIDescription=NOSTR:Build Limit 10
 TargetDistanceCoefficient=-1
 
 [Digest]
-1=xoVDfjhvQL8n4JdeFhebHcqk3vQ=
+1=8zYhfy7kfigqrZvW/21HcJji1rk=

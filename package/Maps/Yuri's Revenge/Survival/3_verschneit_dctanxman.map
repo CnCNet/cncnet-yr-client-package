@@ -3226,7 +3226,6 @@ MinDebris=1
 01000061=2,127,0,200,0,0,0,0,A,53,2,01000111,0,0,0,0,A
 01000063=11,53,2,01000059,0,0,0,0,A,53,2,01000061,0,0,0,0,A,53,2,01000019,0,0,0,0,A,53,2,01000021,0,0,0,0,A,53,2,01000037,0,0,0,0,A,53,2,01000046,0,0,0,0,A,53,2,01000055,0,0,0,0,A,19,7,NukeSiren,0,0,0,0,A,53,2,01000071,0,0,0,0,A,53,2,01000073,0,0,0,0,A,53,2,01000129,0,0,0,0,A
 01000065=2,11,4,NOSTR:Welcome To Verschneit,0,0,0,0,A,11,4,NOSTR:Let The Onslaught Start,0,0,0,0,A
-01000067=4,11,4,NOSTR:Map Made By Dctanxman,0,0,0,0,A,11,4,NOSTR:You Can Download,0,0,0,0,A,11,4,NOSTR:All My Original Maps,0,0,0,0,A,11,4,NOSTR:On...CnCnet.org/forums,0,0,0,0,A
 01000069=1,11,4,NOSTR:Map Made By Dctanxman,0,0,0,0,A
 01000071=4,80,1,01000089,0,0,0,0,AF,80,1,01000100,0,0,0,0,AF,53,2,01000087,0,0,0,0,A,53,2,01000163,0,0,0,0,A
 01000073=1,118,0,0,0,0,0,0,A
@@ -3487,10 +3486,10 @@ MaxDebris=1
 CrateGoodie=no
 
 [CombatDamage]
-V3EliteWarhead=V3EWH
-DMislEliteWarhead=DMISLEWH
-CMislEliteWarhead=CMISLEWH
 BridgeStrength=9000000
+V3EliteWarhead=V3EWH
+CMislEliteWarhead=CMISLEWH
+DMislEliteWarhead=DMISLEWH
 
 [CometWH]
 AnimList=INVISO
@@ -3567,7 +3566,6 @@ AnimList=INVISO
 01000061=1,13,0,1303
 01000063=1,13,0,600
 01000065=1,13,0,5
-01000067=1,13,0,600
 01000069=1,13,0,1899
 01000071=1,13,0,800
 01000073=1,13,0,200
@@ -3598,7 +3596,7 @@ AnimList=INVISO
 01000173=1,61,2,0,CALBFGL
 
 [FA2spVersionControl]
-Version=70
+Version=71
 
 [FLAKT]
 Speed=6
@@ -3612,9 +3610,11 @@ TargetDistanceCoefficient=-1
 
 [ForcedOptions]
 chkNoSpy=false
+chkCrates=true
 chkNoYuri=false
 chkRA2Mode=false
 cmbCredits=0
+chkBrutalAI=true
 chkMultiEng=false
 chkNoFrance=false
 chkRedeplMCV=true
@@ -3626,11 +3626,9 @@ chkDestrBridges=false
 chkNoDogEngiEat=false
 chkNoStolenTech=false
 cmbStartingUnits=0
+chkNoYuriNoFrance=false
 cmbCratesModifier=1
 chkNoSpawnPreviews=false
-chkCrates=true
-chkNoYuriNoFrance=false
-chkBrutalAI=true
 
 [French]
 IQ=0
@@ -5582,7 +5580,7 @@ TargetDistanceCoefficient=-1
 
 [Map]
 Size=0,0,85,90
-Theater=SNOW
+Theater=Snow
 LocalSize=2,6,81,80
 
 [NABNKR]
@@ -5959,7 +5957,6 @@ TargetDistanceCoefficient=-1
 01000062=0,Win 1,01000061
 01000064=0,Start-Waves-600 1,01000063
 01000066=0,Text-1 1,01000065
-01000068=2,CnCnet 1,01000067
 01000070=0,Text-2 1,01000069
 01000072=0,Surpise1 1,01000071
 01000074=2,Clear-all-smudges 1,01000073
@@ -6294,7 +6291,6 @@ TargetDistanceCoefficient=-1
 01000061=Americans,<none>,Win,1,1,1,1,0
 01000063=Americans,<none>,Start-Waves-600,0,1,1,1,0
 01000065=Americans,<none>,Text-1,0,1,1,1,0
-01000067=Americans,<none>,CnCnet,0,1,1,1,0
 01000069=Americans,<none>,Text-2,0,1,1,1,0
 01000071=Americans,<none>,Surpise1,1,1,1,1,0
 01000073=Americans,<none>,Clear-all-smudges,1,1,1,1,0
@@ -6489,4 +6485,4 @@ JumpjetSpeed=10
 TargetDistanceCoefficient=-1
 
 [Digest]
-1=8XX3EGTsWdvfSagul7iTEBB2vH0=
+1=N5SY58+5pfOFrSCRRxrOucuQGTs=

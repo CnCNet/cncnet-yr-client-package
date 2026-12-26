@@ -4,26 +4,26 @@ Run these commands from `tools/` with Node.js 26 after `npm ci`.
 
 ```sh
 npm run mix-packer
-npm run mix-packer -- --game yr --layout extended
+npm run mix-packer -- --game yr --layout classic
 npm run mix-packer -- --game ts --inDir /path/to/MixSource --outDir /path/to/MIX
 npm run mix-packer -- --game ra1 --inDir /path/to/assets --outDir /path/to/output --no-lmd
 ```
 
-The default command builds Basic Classic MIX archives for Yuri's Revenge from
-`game-assets/` into `package/`. Use `--layout extended` to reproduce the previous
-header format. Run `npm run csf-converter` first if you changed any CSF sources.
+The default command builds extended MIX archives for Yuri's Revenge from
+`game-assets/` into `package/`. Use `--layout classic` for classic headers.
+Run `npm run csf-converter` first if you changed any CSF sources.
 
 ## Options
 
-| Option           | Default   | Description                                                             |
-| ---------------- | --------- | ----------------------------------------------------------------------- |
-| `--game`, `-g`   | `yr`      | Select a profile from `game-profiles.ts`.                               |
-| `--inDir`, `-i`  | Required  | Search recursively for directories ending in `.pack`.                   |
-| `--outDir`, `-o` | Required  | Write top-level archives here.                                          |
-| `--nameFormat`   | Profile   | Compute file IDs using `padded-crc32`, `rol1`, `rol3` or `ror6`.        |
-| `--xccGameId`    | Profile   | Write a decimal game ID from 0 to 255 to the XCC database.              |
-| `--layout`       | `classic` | Select `classic` or `extended` for all archives, including nested ones. |
-| `--no-lmd`       | Off       | Omit the embedded XCC local mix database.                               |
+| Option           | Default  | Description                                                             |
+| ---------------- | -------- | ----------------------------------------------------------------------- |
+| `--game`, `-g`   | `yr`     | Select a profile from `game-profiles.ts`.                               |
+| `--inDir`, `-i`  | Required | Search recursively for directories ending in `.pack`.                   |
+| `--outDir`, `-o` | Required | Write top-level archives here.                                          |
+| `--nameFormat`   | Profile  | Compute file IDs using `padded-crc32`, `rol1`, `rol3` or `ror6`.        |
+| `--xccGameId`    | Profile  | Write a decimal game ID from 0 to 255 to the XCC database.              |
+| `--layout`       | Profile  | Select `classic` or `extended` for all archives, including nested ones. |
+| `--no-lmd`       | Off      | Omit the embedded XCC local mix database.                               |
 
 The npm script supplies `--game yr --inDir ../../game-assets --outDir ../../package`.
 You can override these arguments after `--`. When running `node index.ts` directly,
@@ -32,19 +32,20 @@ provide both paths. Relative paths start at the working directory of the packer
 
 ## Game profiles
 
-| Profile | Game           | Name format    | XCC ID |
-| ------- | -------------- | -------------- | ------ |
-| `yr`    | Yuri's Revenge | `padded-crc32` | 5      |
-| `ts`    | Tiberian Sun   | `padded-crc32` | 2      |
-| `ra1`   | Red Alert      | `rol1`         | 1      |
-| `td`    | Tiberian Dawn  | `rol1`         | 0      |
+| Profile | Game           | Name format    | XCC ID | Default layout |
+| ------- | -------------- | -------------- | ------ | -------------- |
+| `yr`    | Yuri's Revenge | `padded-crc32` | 5      | `extended`     |
+| `ts`    | Tiberian Sun   | `padded-crc32` | 2      | `extended`     |
+| `ra1`   | Red Alert      | `rol1`         | 1      | `extended`     |
+| `td`    | Tiberian Dawn  | `rol1`         | 0      | `classic`      |
 
 Tiberian Dawn (`--game td`) supports only `--layout classic`. The packer rejects
 `--layout extended` for this profile before writing any archives.
 
-Profiles define the supported layouts, filename ID algorithm and XCC game ID. Explicit
-`--nameFormat` and `--xccGameId` values override them. The `yr` profile retains
-the existing XCC ID of 5. Use `--xccGameId 6` if you need that ID instead.
+Each profile defines its default layout, filename ID algorithm and XCC game ID.
+Use `--layout` to select another supported
+layout or `--nameFormat` and `--xccGameId` to override the other defaults.
+The `yr` profile keeps XCC ID 5. Use `--xccGameId 6` if needed.
 
 ## Input and output
 

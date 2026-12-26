@@ -771,9 +771,9 @@ PercentBuilt=0
 PlayerControl=no
 
 [Basic]
-Name=[4] Golden State Valley
+Name=Golden State Valley (2-4)
 Percent=0
-GameMode=Battle,YR Ladder Maps,RA2 Ladder Maps
+GameMode=standard
 HomeCell=98
 InitTime=10000
 Official=no

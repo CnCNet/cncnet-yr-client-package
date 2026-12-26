@@ -398,9 +398,9 @@ MaxDebris=8
 MinDebris=4
 TechLevel=2
 BaseNormal=yes
-BuildLimit=3,-5
+BuildLimit=-12
 Capturable=false
-DebrisAnims=Dbris1sm,Dbris1lg,Dbris4sm,Dbris5sm,Dbris4lg,Dbris7sm,Dbris8sm,Dbris5lg,Dbris4lg
+DebrisAnim=Dbris1sm,Dbris1lg,Dbris4sm,Dbris5sm,Dbris4lg,Dbris7sm,Dbris8sm,Dbris5lg,Dbris4lg
 Unsellable=true
 AIBuildThis=yes
 DeathWeapon=OilExplosion
@@ -1067,7 +1067,7 @@ PercentBuilt=0
 PlayerControl=no
 
 [Basic]
-Name=[2] Pirate Bay - Blitz (v1.4)
+Name=[2] Pirate Bay - Blitz (v1.3)
 Author=Burg
 Briefing=Blitz Mod@Crate top spawns a disk@Crates middle give money@Paradrop also grants +200 power
 Percent=0

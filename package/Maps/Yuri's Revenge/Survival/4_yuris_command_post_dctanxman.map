@@ -1358,7 +1358,6 @@ Range=15
 01000028=4,21,6,Mis_xS3_YuriLeave,0,0,0,0,A,53,2,01000074,0,0,0,0,A,46,0,0,0,0,0,0,A,112,0,0,0,0,0,0,CV
 01000030=2,55,0,5,0,0,0,0,CV,11,4,NOSTR:Kill The YuriPrime To Win,0,0,0,0,A
 01000032=2,11,4,NOSTR:Welcome To...,0,0,0,0,A,11,4,NOSTR:Yuris Command Post,0,0,0,0,A
-01000034=4,11,4,NOSTR:Map Made By Dctanxman,0,0,0,0,A,11,4,NOSTR:You Can Download,0,0,0,0,A,11,4,NOSTR:All My Original Maps,0,0,0,0,A,11,4,NOSTR:On...CnCnet.org/forums,0,0,0,0,A
 01000036=1,21,6,Mis_xS5_YuriWarnsPlayer,0,0,0,0,A
 01000038=1,21,6,Mis_xs6_YuriScreamTaunt,0,0,0,0,A
 01000040=1,21,6,Mis_xS3_YuriEveryoneAttack,0,0,0,0,A
@@ -1684,7 +1683,6 @@ Range=8
 01000028=1,8,0,0
 01000030=1,13,0,530
 01000032=1,13,0,90
-01000034=1,13,0,902
 01000036=1,13,0,15
 01000038=1,13,0,105
 01000040=1,13,0,1
@@ -1754,7 +1752,7 @@ Range=8
 01000189=1,13,0,1
 
 [FA2spVersionControl]
-Version=63
+Version=64
 
 [Flare]
 Range=15
@@ -1762,9 +1760,11 @@ Damage=11
 
 [ForcedOptions]
 chkNoSpy=false
+chkCrates=false
 chkNoYuri=false
 chkRA2Mode=false
 cmbCredits=0
+chkBrutalAI=true
 chkMultiEng=false
 chkNoFrance=false
 chkRedeplMCV=false
@@ -1776,15 +1776,13 @@ chkBuildOffAlly=false
 chkDestrBridges=false
 chkNoDogEngiEat=false
 chkNoStolenTech=false
+chkSuperWeapons=true
 chkIngameAllying=false
 cmbStartingUnits=10
+chkNoYuriNoFrance=false
 cmbCratesModifier=0
 chkNoSpawnPreviews=false
 cmbSuperWeaponsModifier=2
-chkCrates=false
-chkSuperWeapons=true
-chkNoYuriNoFrance=false
-chkBrutalAI=true
 
 [French]
 IQ=0
@@ -4160,7 +4158,6 @@ Explosion=PDFXCLD
 01000029=0,Win 1,01000028
 01000031=2,Radar@99 1,01000030
 01000033=0,MapByDctanxman 1,01000032
-01000035=2,CnCnet 1,01000034
 01000037=0,YuriTaunt1 1,01000036
 01000039=0,YuriTaunt2 1,01000038
 01000041=0,YuriTauntgate1 1,01000040
@@ -4403,7 +4400,6 @@ Explosion=PDFXCLD
 01000028=Americans,<none>,Win,1,1,1,1,0
 01000030=Americans,<none>,Radar@99,0,1,1,1,0
 01000032=Americans,<none>,MapByDctanxman,0,1,1,1,0
-01000034=Americans,<none>,CnCnet,0,1,1,1,0
 01000036=Americans,<none>,YuriTaunt1,0,1,1,1,0
 01000038=Americans,<none>,YuriTaunt2,0,1,1,1,0
 01000040=Americans,<none>,YuriTauntgate1,1,1,1,1,0
@@ -4653,4 +4649,4 @@ PercentBuilt=0
 PlayerControl=no
 
 [Digest]
-1=DVLKt+ByVD7hOPDAIYE/ETHPg5I=
+1=0GYg9BjdgA3YL1k0IseARAlAxhA=

@@ -2212,7 +2212,6 @@ Anim=INVISO
 01000014=5,121,0,4475,0,0,0,0,A,121,0,4476,0,0,0,0,A,121,0,4477,0,0,0,0,A,121,0,4478,0,0,0,0,A,121,0,4479,0,0,0,0,A
 01000016=3,27,0,3300,0,0,0,0,A,103,4,vox:csof013,0,0,0,0,A,21,6,EVA_TimerStarted,0,0,0,0,A
 01000018=2,11,4,NOSTR:Welcome To...,0,0,0,0,A,11,4,NOSTR:Stand Your Ground,0,0,0,0,A
-01000020=4,11,4,NOSTR:Map Made By Dctanxman,0,0,0,0,A,11,4,NOSTR:You Can Download,0,0,0,0,A,11,4,NOSTR:All My Original Maps,0,0,0,0,A,11,4,NOSTR:On...CnCnet.org/forums,0,0,0,0,A
 01000022=2,11,4,NOSTR:Thanks For Playing,0,0,0,0,A,11,4,NOSTR:Good Game!!!,0,0,0,0,A
 01000065=12,107,1,01000046,0,0,0,0,K,107,1,01000046,0,0,0,0,L,107,1,01000046,0,0,0,0,M,107,1,01000046,0,0,0,0,N,107,1,01000046,0,0,0,0,O,107,1,01000046,0,0,0,0,P,107,1,01000046,0,0,0,0,Q,107,1,01000046,0,0,0,0,R,107,1,01000046,0,0,0,0,S,107,1,01000046,0,0,0,0,T,107,1,01000046,0,0,0,0,U,107,1,01000046,0,0,0,0,V
 01000067=12,107,1,01000047,0,0,0,0,K,107,1,01000047,0,0,0,0,L,107,1,01000047,0,0,0,0,M,107,1,01000047,0,0,0,0,N,107,1,01000047,0,0,0,0,O,107,1,01000047,0,0,0,0,P,107,1,01000047,0,0,0,0,Q,107,1,01000047,0,0,0,0,R,107,1,01000047,0,0,0,0,S,107,1,01000047,0,0,0,0,T,107,1,01000047,0,0,0,0,U,107,1,01000047,0,0,0,0,V
@@ -2639,8 +2638,8 @@ Anim=INVISO
 
 [CombatDamage]
 V3EliteWarhead=V3EWH
-DMislEliteWarhead=DMISLEWH
 CMislEliteWarhead=CMISLEWH
+DMislEliteWarhead=DMISLEWH
 OpenToppedRangeBonus=3
 OpenToppedDamageMultiplier=1.8
 
@@ -2856,7 +2855,6 @@ AnimList=INVISO
 01000014=1,13,0,1
 01000016=1,13,0,300
 01000018=1,13,0,15
-01000020=1,13,0,601
 01000022=1,13,0,3608
 01000065=1,13,0,300
 01000067=1,13,0,400
@@ -2993,7 +2991,7 @@ AnimList=INVISO
 01000350=1,13,0,3485
 
 [FA2spVersionControl]
-Version=79
+Version=80
 
 [FLAKT]
 Speed=6
@@ -3044,9 +3042,11 @@ Anim=INVISO
 
 [ForcedOptions]
 chkNoSpy=false
+chkCrates=true
 chkNoYuri=false
 chkRA2Mode=false
 cmbCredits=0
+chkBrutalAI=true
 chkMultiEng=false
 chkNoFrance=false
 chkRedeplMCV=false
@@ -3058,15 +3058,13 @@ chkBuildOffAlly=false
 chkDestrBridges=false
 chkNoDogEngiEat=false
 chkNoStolenTech=false
+chkSuperWeapons=false
 chkIngameAllying=false
 cmbStartingUnits=10
+chkNoYuriNoFrance=false
 cmbCratesModifier=1
 chkNoSpawnPreviews=false
 cmbSuperWeaponsModifier=3
-chkCrates=true
-chkSuperWeapons=false
-chkNoYuriNoFrance=false
-chkBrutalAI=true
 
 [French]
 IQ=0
@@ -5738,7 +5736,6 @@ TargetDistanceCoefficient=-1
 01000015=0,DestroyA-E 1,01000014
 01000017=0,Timer2 1,01000016
 01000019=0,T1 1,01000018
-01000021=2,CnCnet 1,01000020
 01000023=0,T2 1,01000022
 01000066=0,001Wave1 1,01000065
 01000068=0,002Wave1 1,01000067
@@ -6052,7 +6049,6 @@ Anim=INVISO
 01000014=Americans,<none>,DestroyA-E,0,1,1,1,0
 01000016=Americans,<none>,Timer2,0,1,1,1,0
 01000018=Americans,<none>,T1,0,1,1,1,0
-01000020=Americans,<none>,CnCnet,0,1,1,1,0
 01000022=Americans,<none>,T2,0,1,1,1,0
 01000065=Americans,<none>,001Wave1,0,1,1,1,0
 01000067=Americans,<none>,002Wave1,0,1,1,1,0
@@ -6386,4 +6382,4 @@ JumpjetSpeed=10
 TargetDistanceCoefficient=-1
 
 [Digest]
-1=PqXqWAowcupFVdbf7s4fq92++QA=
+1=4bqZ9fQY9CvEFkvDoHVrWlo2AfU=

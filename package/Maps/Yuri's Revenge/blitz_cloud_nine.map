@@ -2,9 +2,440 @@
 ; Get it at http://www.westwood.com
 ; note that all comments were truncated
 
-; This FA2 uses FA2sp created by secsome
-; Get the lastest dll at https://github.com/secsome/FA2sp
-; Current version : 1.6.3.1
+[Header]
+Width=50
+Height=51
+StartX=231
+StartY=32
+Waypoint1=242,41
+Waypoint2=269,72
+Waypoint3=0,0
+Waypoint4=0,0
+Waypoint5=0,0
+Waypoint6=0,0
+Waypoint7=0,0
+Waypoint8=0,0
+NumberStartingPoints=2
+
+[AMRADR]
+Name=Allied American Airforce Command Headquarters
+TechLevel=5
+Capturable=false
+Prerequisite=GACNST,GAPILE
+RequiredHouses=British,French,Germans,Americans,Alliance
+AIBasePlanningSide=-1
+
+[BEAG]
+Name=Black Eagle
+Owner=British,French,Germans,Americans,Alliance
+RequiredHouses=Alliance,British,French,Germans,Americans
+
+[BuildingTypes]
+407=CAOILD5
+408=CAOILD6
+
+[CAOILD]
+Power=-35
+Warpable=no
+ProduceCashDelay=35
+ProduceCashAmount=30
+ProduceCashStartup=10
+
+[CAOILD5]
+Cost=1250
+Name=Tech Oil Derrick
+Armor=Steel
+Image=CAOILD
+Owner=Russians,Confederation,Africans,Arabs,YuriCountry
+Power=0
+Sight=6
+Points=500
+UIName=Name:CAOILD
+Nominal=yes
+Soylent=625
+BuildCat=Resource
+Explodes=yes
+Strength=1000
+Warpable=no
+Explosion=TWLT070,S_BANG48,S_BRNL58,S_CLSN58,S_TUMU60
+MaxDebris=8
+MinDebris=4
+TechLevel=11
+BaseNormal=no
+Capturable=false
+Unsellable=false
+AIBuildThis=yes
+DeathWeapon=OilExplosion
+DebrisAnims=DBRIS4LG,DBRIS4SM,DBRIS5LG,DBRIS5SM,DBRIS6SM,DBRIS7LG,DBRIS7SM
+LeaveRubble=no
+RadarVisible=yes
+WorkingSound=OilDerrickLoop
+Insignificant=yes
+NeedsEngineer=no
+ImmuneToRadBeam=Yes
+ImmuneToPsionics=yes
+ProduceCashDelay=35
+ProduceCashAmount=30
+ProduceCashStartup=10
+
+[CAOILD6]
+Cost=1250
+Name=Tech Oil Derrick
+Armor=Steel
+Image=CAOILD
+Owner=Russians,Confederation,Africans,Arabs,YuriCountry
+Power=0
+Sight=6
+Points=500
+UIName=Name:CAOILD
+Nominal=yes
+Soylent=625
+BuildCat=Resource
+Explodes=yes
+Strength=1000
+Warpable=no
+Explosion=TWLT070,S_BANG48,S_BRNL58,S_CLSN58,S_TUMU60
+MaxDebris=8
+MinDebris=4
+TechLevel=11
+BaseNormal=yes
+Capturable=false
+Unsellable=false
+AIBuildThis=yes
+DeathWeapon=OilExplosion
+DebrisAnims=DBRIS4LG,DBRIS4SM,DBRIS5LG,DBRIS5SM,DBRIS6SM,DBRIS7LG,DBRIS7SM
+LeaveRubble=no
+RadarVisible=yes
+WorkingSound=OilDerrickLoop
+Insignificant=yes
+NeedsEngineer=no
+ImmuneToRadBeam=Yes
+ImmuneToPsionics=yes
+ProduceCashDelay=35
+ProduceCashAmount=30
+ProduceCashStartup=10
+
+[CAPOWR]
+Capturable=no
+
+[CMIN]
+Name=Chrono Miner
+TechLevel=11
+
+[CMON]
+Name=Chrono Miner(noback)
+TechLevel=11
+
+[CombatDamage]
+BridgeStrength=99999999
+
+[DESO]
+Name=Desolater
+Owner=Russians,Confederation,Africans,Arabs,YuriCountry
+RequiredHouses=Russians,Confederation,Africans,Arabs,YuriCountry
+
+[DTRUCK]
+Name=Demolitions Truck
+Owner=Russians,Confederation,Africans,Arabs,YuriCountry
+RequiredHouses=Russians,Confederation,Africans,Arabs,YuriCountry
+
+[E1]
+BuildTimeMultiplier=1.20
+
+[GAAIRC]
+Name=Allied Airforce Command Headquarters
+TechLevel=11
+
+[GACNST]
+Name=Allied Construction Yard
+Capturable=false
+
+[GADEPT]
+Name=Allied Service Depot
+TechLevel=7
+Capturable=false
+AIBasePlanningSide=-1
+
+[GAOREP]
+Name=Allied Ore Processor
+TechLevel=10
+FactoryPlant=yes
+UnitsCostBonus=0.75
+AIBasePlanningSide=1
+
+[GAPILE]
+Name=Allied Barracks
+TechLevel=3
+Capturable=false
+AIBasePlanningSide=-1
+
+[GAPOWR]
+Name=Allied Power Plant
+TechLevel=1
+Capturable=false
+AIBasePlanningSide=-1
+BuildTimeMultiplier=0.75
+
+[GAREFN]
+Name=Allied Ore Refinery
+TechLevel=11
+
+[GAROBO]
+Name=Allied Robot Control Center
+TechLevel=9
+Capturable=false
+AIBasePlanningSide=-1
+
+[GASPYSAT]
+Name=Allied SpySat Uplink
+Capturable=false
+
+[GATECH]
+Name=Allied Battle Lab
+TechLevel=8
+Capturable=false
+AIBasePlanningSide=-1
+
+[GAWEAP]
+Name=Allied War Factory
+TechLevel=4
+Capturable=false
+Prerequisite=GAPILE,GACNST
+AIBasePlanningSide=-1
+BuildTimeMultiplier=1.15
+
+[GAYARD]
+Name=Allied Shipyard
+TechLevel=-1
+Prerequisite=PROC,POWER,GACNST
+Insignificant=yes
+AIBasePlanningSide=-1
+
+[GHOST]
+Name=ANS NS Allied Navy SEAL
+Strength=59
+
+[GTGCAN]
+Name=Allied Grand Cannon
+TechLevel=7
+BuildLimit=1
+RequiredHouses=British,French,Germans,Americans,Alliance
+
+[General]
+ThirdCrew=E2
+BuildSpeed=0.5
+YuriParaDropInf=E2
+YuriParaDropNum=9
+PrerequisiteProc=NAPSYB,CAOILD,CAOILD5,CAOILD6
+PrerequisitePower=GAPOWR,NAPOWR,NANRCT,YAPOWR,CAPOWR
+
+[GrandCannonWeapon]
+Range=11.5
+
+[HARV]
+Name=War Miner
+TechLevel=11
+
+[INPURPLAMP]
+LightRedTint=0.1
+LightBlueTint=0.1
+LightGreenTint=0.01
+LightIntensity=0.01
+LightVisibility=2000
+
+[INYELWLAMP]
+LightRedTint=0.1
+LightBlueTint=0.01
+LightGreenTint=0.1
+LightIntensity=0.01
+LightVisibility=2000
+
+[IVAN]
+Name=SCI CI Crazy Ivan
+Strength=70
+
+[NACNST]
+Name=Soviet Construction Yard
+Capturable=false
+
+[NADEPT]
+Name=Soviet Service Depot
+TechLevel=7
+Capturable=false
+AIBasePlanningSide=-1
+
+[NAHAND]
+Name=Soviet Barracks
+TechLevel=3
+Capturable=false
+AIBasePlanningSide=-1
+
+[NAINDP]
+Name=Soviet Industrial Plant
+TechLevel=10
+Capturable=false
+Prerequisite=NATECH,NACNST
+AIBasePlanningSide=-1
+
+[NANRCT]
+Name=Soviet Nuclear Reactor
+TechLevel=9
+Capturable=false
+AIBasePlanningSide=-1
+
+[NAPOWR]
+Name=Soviet Tesla Reactor
+TechLevel=1
+Capturable=false
+AIBasePlanningSide=-1
+
+[NAPSYB]
+Cost=1250
+Name=Player Buildable Oil Derrick
+Armor=Steel
+Image=CAOILD
+Owner=British,French,Germans,Americans,Alliance,Russians,Confederation,Africans,Arabs,YuriCountry
+Power=-35
+Sight=6
+Crewed=no
+UIName=Name:CAOILD
+Nominal=yes
+Powered=false
+Soylent=625
+Adjacent=3
+BuildCat=Resource
+DieSound=none
+Explodes=yes
+Strength=1000
+Warpable=no
+Explosion=TWLT070,S_BANG48,S_BRNL58,S_CLSN58,S_TUMU60
+MaxDebris=8
+MinDebris=4
+TechLevel=2
+BaseNormal=yes
+BuildLimit=-12
+Capturable=false
+DebrisAnim=Dbris1sm,Dbris1lg,Dbris4sm,Dbris5sm,Dbris4lg,Dbris7sm,Dbris8sm,Dbris5lg,Dbris4lg
+Unsellable=true
+AIBuildThis=yes
+DeathWeapon=OilExplosion
+DebrisAnims=DBRIS4LG,DBRIS4SM,DBRIS5LG,DBRIS5SM,DBRIS6SM,DBRIS7LG,DBRIS7SM
+LeaveRubble=no
+AmbientSound=OilDerrickLoop
+Prerequisite=POWER
+RadarVisible=yes
+Insignificant=yes
+NeedsEngineer=no
+DetectDisguise=no
+ImmuneToRadBeam=Yes
+ImmuneToPsionics=yes
+ProduceCashDelay=35
+DamageSmokeOffset=220, 390, 150
+ProduceCashAmount=30
+AIBasePlanningSide=-1
+HasRadialIndicator=false
+ProduceCashStartup=10
+DamageParticleSystems=SparkSys,SmallGreySSys,BigGreySmokeSys
+
+[NARADR]
+Name=Soviet Radar Tower
+TechLevel=6
+Capturable=false
+Prerequisite=NACNST,NAHAND
+AIBasePlanningSide=-1
+
+[NAREFN]
+Name=Soviet Ore Refinery
+TechLevel=11
+
+[NATECH]
+TechLevel=8
+Capturable=false
+AIBasePlanningSide=-1
+
+[NAWEAP]
+Name=Soviet War Factory
+TechLevel=5
+Capturable=false
+Prerequisite=NAHAND,NACNST
+AIBasePlanningSide=-1
+BuildTimeMultiplier=1.15
+
+[NAYARD]
+Name=SNY Soviet Shipyard
+TechLevel=-1
+Prerequisite=PROC,POWER,NACNST
+Insignificant=yes
+AIBasePlanningSide=-1
+
+[NEGLAMP]
+LightRedTint=0.03
+LightBlueTint=0.03
+LightGreenTint=0.03
+LightIntensity=-0.15
+LightVisibility=3500
+
+[ORCA]
+Name=Intruder
+TechLevel=11
+
+[OilExplosion]
+Damage=300
+
+[PCV]
+Name=Yuri Construction Vehicle
+Sight=6
+DeploysInto=NACNST
+
+[SNIPE]
+Name=Sniper
+RequiredHouses=British,French,Germans,Americans,Alliance
+
+[TERROR]
+Name=Terrorist
+RequiredHouses=Russians,Confederation,Africans,Arabs,YuriCountry
+
+[TNKD]
+Name=Tank Destroyer
+RequiredHouses=British,French,Germans,Americans,Alliance
+
+[TTNK]
+Name=Tesla Tank
+RequiredHouses=Russians,Confederation,Africans,Arabs,YuriCountry
+
+[YAGNTC]
+Name=Yuri Genetic Mutator Device
+CanC4=no
+Power=0
+Immune=yes
+Bombable=no
+Warpable=no
+BaseNormal=no
+Capturable=yes
+Unsellable=yes
+Insignificant=yes
+
+[YAPPET]
+Name=Yuri Puppet Master Psychic Dominator
+CanC4=no
+Immune=yes
+BaseNormal=no
+Capturable=yes
+Unsellable=yes
+Insignificant=yes
+
+[YuriCountry]
+IQ=0
+Edge=North
+Color=DarkRed
+Allies=YuriCountry
+Country=YuriCountry
+Credits=0
+NodeCount=0
+TechLevel=1
+PercentBuilt=0
+PlayerControl=no
+
 
 [Preview]
 Size=0,0,110,60
@@ -238,14 +669,6 @@ Size=0,0,110,60
 226=x6J1wAW6nS4OC8AlwFQAGoACcsAEABSAAnUAAgZiwAJ28Utb27M2wCOUwQM7wAKlwDCYyM
 227=goWKiICHh5ScnipcACASLAARAAA=
 
-[AMRADR]
-Name=Allied American Airforce Command Headquarters
-TechLevel=5
-Capturable=false
-Prerequisite=GACNST,GAPILE
-RequiredHouses=British,French,Germans,Americans,Alliance
-AIBasePlanningSide=-1
-
 [Actions]
 01000000=2,14,0,4475,0,0,0,0,A,21,6,EVA_TechBuildingCaptured,0,0,0,0,A
 01000002=2,14,0,4476,0,0,0,0,A,21,6,EVA_TechBuildingCaptured,0,0,0,0,A
@@ -317,13 +740,8 @@ IncomeMult=1.069
 PercentBuilt=0
 PlayerControl=no
 
-[BEAG]
-Name=Black Eagle
-Owner=British,French,Germans,Americans,Alliance
-RequiredHouses=Alliance,British,French,Germans,Americans
-
 [Basic]
-Name=[2] Cloud Nine Blitz 1v1 v2
+Name=[2] Cloud Nine Blitz 1v1
 Author=Speeder & RaVaGe & [RU]Polye
 Percent=0
 GameMode=standard
@@ -365,105 +783,6 @@ IncomeMult=1.069
 PercentBuilt=0
 PlayerControl=no
 
-[BuildingTypes]
-407=CAOILD5
-408=CAOILD6
-
-[CAOILD]
-Power=-35
-Warpable=no
-ProduceCashDelay=35
-ProduceCashAmount=30
-ProduceCashStartup=10
-
-[CAOILD5]
-Cost=1250
-Name=Tech Oil Derrick
-Armor=Steel
-Image=CAOILD
-Owner=Russians,Confederation,Africans,Arabs,YuriCountry
-Power=0
-Sight=6
-Points=500
-UIName=Name:CAOILD
-Nominal=yes
-Soylent=625
-BuildCat=Resource
-Explodes=yes
-Strength=1000
-Warpable=no
-Explosion=TWLT070,S_BANG48,S_BRNL58,S_CLSN58,S_TUMU60
-MaxDebris=8
-MinDebris=4
-TechLevel=11
-BaseNormal=no
-Capturable=false
-Unsellable=false
-AIBuildThis=yes
-DeathWeapon=OilExplosion
-DebrisAnims=DBRIS4LG,DBRIS4SM,DBRIS5LG,DBRIS5SM,DBRIS6SM,DBRIS7LG,DBRIS7SM
-LeaveRubble=no
-RadarVisible=yes
-WorkingSound=OilDerrickLoop
-Insignificant=yes
-NeedsEngineer=no
-ImmuneToRadBeam=Yes
-ImmuneToPsionics=yes
-ProduceCashDelay=35
-ProduceCashAmount=30
-ProduceCashStartup=10
-
-[CAOILD6]
-Cost=1250
-Name=Tech Oil Derrick
-Armor=Steel
-Image=CAOILD
-Owner=Russians,Confederation,Africans,Arabs,YuriCountry
-Power=0
-Sight=6
-Points=500
-UIName=Name:CAOILD
-Nominal=yes
-Soylent=625
-BuildCat=Resource
-Explodes=yes
-Strength=1000
-Warpable=no
-Explosion=TWLT070,S_BANG48,S_BRNL58,S_CLSN58,S_TUMU60
-MaxDebris=8
-MinDebris=4
-TechLevel=11
-BaseNormal=yes
-Capturable=false
-Unsellable=false
-AIBuildThis=yes
-DeathWeapon=OilExplosion
-DebrisAnims=DBRIS4LG,DBRIS4SM,DBRIS5LG,DBRIS5SM,DBRIS6SM,DBRIS7LG,DBRIS7SM
-LeaveRubble=no
-RadarVisible=yes
-WorkingSound=OilDerrickLoop
-Insignificant=yes
-NeedsEngineer=no
-ImmuneToRadBeam=Yes
-ImmuneToPsionics=yes
-ProduceCashDelay=35
-ProduceCashAmount=30
-ProduceCashStartup=10
-
-[CAPOWR]
-Capturable=no
-
-[CMIN]
-Name=Chrono Miner
-TechLevel=11
-
-[CMON]
-Name=Chrono Miner(noback)
-TechLevel=11
-
-[CombatDamage]
-BridgeStrength=99999999
-
 [Confederation]
 IQ=0
 Edge=North
@@ -477,22 +796,9 @@ IncomeMult=1.069
 PercentBuilt=0
 PlayerControl=no
 
-[DESO]
-Name=Desolater
-Owner=Russians,Confederation,Africans,Arabs,YuriCountry
-RequiredHouses=Russians,Confederation,Africans,Arabs,YuriCountry
-
-[DTRUCK]
-Name=Demolitions Truck
-Owner=Russians,Confederation,Africans,Arabs,YuriCountry
-RequiredHouses=Russians,Confederation,Africans,Arabs,YuriCountry
-
 [DeployScript]
 0=9,0
 Name=Deploy Script
-
-[E1]
-BuildTimeMultiplier=1.20
 
 [Events]
 01000000=1,8,0,0
@@ -513,9 +819,6 @@ DPLYmcvP2America=1,13,0,21
 PlayAnimationTrigger=1,13,0,20
 DestroyAnimationTrigger=1,13,0,1
 
-[FA2spVersionControl]
-Version=1
-
 [French]
 IQ=0
 Edge=North
@@ -529,75 +832,6 @@ IncomeMult=1.069
 PercentBuilt=0
 PlayerControl=no
 
-[GAAIRC]
-Name=Allied Airforce Command Headquarters
-TechLevel=11
-
-[GACNST]
-Name=Allied Construction Yard
-Capturable=false
-
-[GADEPT]
-Name=Allied Service Depot
-TechLevel=7
-Capturable=false
-AIBasePlanningSide=-1
-
-[GAOREP]
-Name=Allied Ore Processor
-TechLevel=10
-FactoryPlant=yes
-UnitsCostBonus=0.75
-AIBasePlanningSide=1
-
-[GAPILE]
-Name=Allied Barracks
-TechLevel=3
-Capturable=false
-AIBasePlanningSide=-1
-
-[GAPOWR]
-Name=Allied Power Plant
-TechLevel=1
-Capturable=false
-AIBasePlanningSide=-1
-BuildTimeMultiplier=0.75
-
-[GAREFN]
-Name=Allied Ore Refinery
-TechLevel=11
-
-[GAROBO]
-Name=Allied Robot Control Center
-TechLevel=9
-Capturable=false
-AIBasePlanningSide=-1
-
-[GASPYSAT]
-Name=Allied SpySat Uplink
-Capturable=false
-
-[GATECH]
-Name=Allied Battle Lab
-TechLevel=8
-Capturable=false
-AIBasePlanningSide=-1
-
-[GAWEAP]
-Name=Allied War Factory
-TechLevel=4
-Capturable=false
-Prerequisite=GAPILE,GACNST
-AIBasePlanningSide=-1
-BuildTimeMultiplier=1.15
-
-[GAYARD]
-Name=Allied Shipyard
-TechLevel=-1
-Prerequisite=PROC,POWER,GACNST
-Insignificant=yes
-AIBasePlanningSide=-1
-
 [GDI]
 IQ=0
 Edge=North
@@ -609,24 +843,6 @@ NodeCount=0
 TechLevel=1
 PercentBuilt=0
 PlayerControl=no
-
-[GHOST]
-Name=ANS NS Allied Navy SEAL
-Strength=59
-
-[GTGCAN]
-Name=Allied Grand Cannon
-TechLevel=7
-BuildLimit=1
-RequiredHouses=British,French,Germans,Americans,Alliance
-
-[General]
-ThirdCrew=E2
-BuildSpeed=0.5
-YuriParaDropInf=E2
-YuriParaDropNum=9
-PrerequisiteProc=NAPSYB,CAOILD,CAOILD5,CAOILD6
-PrerequisitePower=GAPOWR,NAPOWR,NANRCT,YAPOWR,CAPOWR
 
 [Germans]
 IQ=0
@@ -640,28 +856,6 @@ TechLevel=1
 IncomeMult=1.069
 PercentBuilt=0
 PlayerControl=no
-
-[GrandCannonWeapon]
-Range=11.5
-
-[HARV]
-Name=War Miner
-TechLevel=11
-
-[Header]
-Width=50
-Height=51
-StartX=231
-StartY=32
-Waypoint1=242,41
-Waypoint2=269,72
-Waypoint3=0,0
-Waypoint4=0,0
-Waypoint5=0,0
-Waypoint6=0,0
-Waypoint7=0,0
-Waypoint8=0,0
-NumberStartingPoints=2
 
 [Houses]
 0=Americans
@@ -677,24 +871,6 @@ NumberStartingPoints=2
 10=Nod
 11=Neutral
 12=Special
-
-[INPURPLAMP]
-LightRedTint=0.1
-LightBlueTint=0.1
-LightGreenTint=0.01
-LightIntensity=0.01
-LightVisibility=2000
-
-[INYELWLAMP]
-LightRedTint=0.1
-LightBlueTint=0.01
-LightGreenTint=0.1
-LightIntensity=0.01
-LightVisibility=2000
-
-[IVAN]
-Name=SCI CI Crazy Ivan
-Strength=70
 
 [IsoMapPack5]
 1=Ug8AIAE3AAEAgAAFBAA2AAIA//9TAQQANygpADgoKwA1AANUA0gAbQUDKKwAJykAOEAExQ
@@ -1382,151 +1558,30 @@ Strength=70
 683=AAA=
 
 [Lighting]
-Red=0.800000
-Blue=0.850000
-Green=0.800000
-Level=0.020000
+Red=0.760000
+Blue=0.785000
+Green=0.600000
+Level=0.032000
 Ground=0.000000
-IonRed=0.800000
-Ambient=0.930000
-IonBlue=1.000000
-IonGreen=0.800000
+IonRed=0.600000
+Ambient=0.750000
+IonBlue=0.900000
+IonGreen=0.900000
 IonLevel=0.032000
 IonGround=0.000000
-IonAmbient=0.550000
+IonAmbient=0.500000
 DominatorRed=0.850000
 DominatorBlue=0.300000
 DominatorGreen=0.200000
 DominatorLevel=0.000000
 DominatorGround=0.000000
 DominatorAmbient=1.500000
-DominatorAmbientChangeRate=0.001000
+DominatorAmbientChangeRate=0.009000
 
 [Map]
 Size=0,0,55,60
 Theater=SNOW
 LocalSize=2,4,51,48
-
-[NACNST]
-Name=Soviet Construction Yard
-Capturable=false
-
-[NADEPT]
-Name=Soviet Service Depot
-TechLevel=7
-Capturable=false
-AIBasePlanningSide=-1
-
-[NAHAND]
-Name=Soviet Barracks
-TechLevel=3
-Capturable=false
-AIBasePlanningSide=-1
-
-[NAINDP]
-Name=Soviet Industrial Plant
-TechLevel=10
-Capturable=false
-Prerequisite=NATECH,NACNST
-AIBasePlanningSide=-1
-
-[NANRCT]
-Name=Soviet Nuclear Reactor
-TechLevel=9
-Capturable=false
-AIBasePlanningSide=-1
-
-[NAPOWR]
-Name=Soviet Tesla Reactor
-TechLevel=1
-Capturable=false
-AIBasePlanningSide=-1
-
-[NAPSYB]
-Cost=1250
-Name=Player Buildable Oil Derrick
-Armor=Steel
-Image=CAOILD
-Owner=British,French,Germans,Americans,Alliance,Russians,Confederation,Africans,Arabs,YuriCountry
-Power=-35
-Sight=6
-Crewed=no
-UIName=Name:CAOILD
-Nominal=yes
-Powered=false
-Soylent=625
-Adjacent=3
-BuildCat=Resource
-DieSound=none
-Explodes=yes
-Strength=1000
-Warpable=no
-Explosion=TWLT070,S_BANG48,S_BRNL58,S_CLSN58,S_TUMU60
-MaxDebris=8
-MinDebris=4
-TechLevel=2
-BaseNormal=yes
-BuildLimit=-12
-Capturable=false
-DebrisAnims=Dbris1sm,Dbris1lg,Dbris4sm,Dbris5sm,Dbris4lg,Dbris7sm,Dbris8sm,Dbris5lg,Dbris4lg
-Unsellable=true
-AIBuildThis=yes
-DeathWeapon=OilExplosion
-DebrisAnims=DBRIS4LG,DBRIS4SM,DBRIS5LG,DBRIS5SM,DBRIS6SM,DBRIS7LG,DBRIS7SM
-LeaveRubble=no
-AmbientSound=OilDerrickLoop
-Prerequisite=POWER
-RadarVisible=yes
-Insignificant=yes
-NeedsEngineer=no
-DetectDisguise=no
-ImmuneToRadBeam=Yes
-ImmuneToPsionics=yes
-ProduceCashDelay=35
-DamageSmokeOffset=220, 390, 150
-ProduceCashAmount=30
-AIBasePlanningSide=-1
-HasRadialIndicator=false
-ProduceCashStartup=10
-DamageParticleSystems=SparkSys,SmallGreySSys,BigGreySmokeSys
-
-[NARADR]
-Name=Soviet Radar Tower
-TechLevel=6
-Capturable=false
-Prerequisite=NACNST,NAHAND
-AIBasePlanningSide=-1
-
-[NAREFN]
-Name=Soviet Ore Refinery
-TechLevel=11
-
-[NATECH]
-TechLevel=8
-Capturable=false
-AIBasePlanningSide=-1
-
-[NAWEAP]
-Name=Soviet War Factory
-TechLevel=5
-Capturable=false
-Prerequisite=NAHAND,NACNST
-AIBasePlanningSide=-1
-BuildTimeMultiplier=1.15
-
-[NAYARD]
-Name=SNY Soviet Shipyard
-TechLevel=-1
-Prerequisite=PROC,POWER,NACNST
-Insignificant=yes
-AIBasePlanningSide=-1
-
-[NEGLAMP]
-LightRedTint=0.03
-LightBlueTint=0.03
-LightGreenTint=0.03
-LightIntensity=-0.15
-LightVisibility=3500
 
 [Neutral]
 IQ=0
@@ -1552,44 +1607,29 @@ TechLevel=1
 PercentBuilt=0
 PlayerControl=no
 
-[ORCA]
-Name=Intruder
-TechLevel=11
-
-[OilExplosion]
-Damage=300
-
 [OverlayDataPack]
-1=BwAAIIEA/v8fAIASAAAggQD+OxgAgQn+/wEA/8QFPBiANQAAIIEA4wAAhAYKCgzOFgCBCf
-2=7qAQCBBSAD//oDLQCDAwoKzzwE/+sBPATSJgj/AAY8Bv7EEQCANAAAIIEA/ksEAIQGCgoM
-3=/vwBAIEFIAP++gEA/wACTAaEAwoKCf7SDwDATASBDv78AQD/3gNMBoAtAAAggQDeAACEAw
-4=oKCf4WGAD/AAIlAP8SAjwYhAYKCgz+6gEAzzwcgQUgA/6sAQCALwAAIIEA+AAAgQnOKwCB
-5=BSAD/ugBAM88AIMDCgrPPAL+2QEA/+sBUQL/FQgnBP7EEQCABwAAIIEA/v8fAIAHAAAggQ
-6=D+/x8AgAcAACCBAP7/HwCABwAAIIEA/v8fAIAHAAAggQD+/x8AgAcAACCBAP7/HwCABwAA
-7=IIEA/v8fAIAHAAAggQD+/x8AgAcAACCBAP7/HwCABwAAIIEA/v8fAIAHAAAggQD+/x8AgA
-8=cAACCBAP7/HwCABwAAIIEA/v8fAIAHAAAggQD+/x8AgAcAACCBAP7/HwCABwAAIIEA/v8f
-9=AIAHAAAggQD+/x8AgAcAACCBAP7/HwCABwAAIIEA/v8fAIAHAAAggQD+/x8AgAcAACCBAP
-10=7/HwCABwAAIIEA/v8fAIAHAAAggQD+/x8AgAcAACCBAP7/HwCABwAAIIEA/v8fAIAHAAAg
-11=gQD+/x8AgA==
+1=BQAAIP4AIACADAAAIP48GACBCf/DBz0WgDYAACD+JwAAhAYKCgz+EQAAgQn+6gEAgQUgA/
+2=/6Ay0AgwMKCs88BP/rATwE/hUAAP8ABjwG/sQRAIAqAAAg/kwEAIQGCgoM/vwBAIEFIAP/
+3=+gNSBIQDCgoJ/tIPAMBMBIEO/9oFUASAKgAAIP4iAACEAwoKCf4WGAD/AAIlAP8SAjwYhA
+4=YKCgz//AFSGoEFIAP+rAEAgC8AACD+PAAAgQn+EQAAgQUgA/7oAQDPPACDAwoKzzwC/+sB
+5=YwD+7gEA/wAIPAT+xBEAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+ACAAgA
+6=UAACD+ACAAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+ACAA
+7=gAUAACD+ACAAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+AC
+8=AAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+
+9=ACAAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+ACAAgAUAACD+ACAAgA==
 
 [OverlayPack]
-1=DQAAIIH//jgY/4Gx/sYH/4AfAAAggf/+SRL/ga7+9gH/grCv/vkD/4EZ/v8B///EBTwYgE
-2=0AACCB/90AAIGtIAaBAgABcBSBsDAHgRn+6gH/Af3IKgBAAf/sAzwAyigA//IBNQTSJgj/
-3=AAY8Bv70A/+Br/4QAv+Bqf7WBf/DIQD+4gX/gEQAACCB//5LBP+BAgAB/vwB/wH9//4DTw
-4=T//wFNBP70A/+Bqf7qBf+Br/72A///SQBMCoGx/rYB/8xMCIGq/vAB///eAUwIgC0AACCB
-5=/94AAIECAAH+OwT/ga7+2hP/gRn+/wH//xICPBj/7gEiANA8HCAD/qwB/4A2AAAggf/4AA
-6=CBGc4rAIECIAP+6AH/AgCBr8xAAAAB/uoB/888AP7uAf//AAg8BP7tAf+BrP7WD/+ABwAA
-7=IIH//v8f/4AHAAAggf/+/x//gAcAACCB//7/H/+ABwAAIIH//v8f/4AHAAAggf/+/x//gA
-8=cAACCB//7/H/+ABwAAIIH//v8f/4AHAAAggf/+/x//gAcAACCB//7/H/+ABwAAIIH//v8f
-9=/4AHAAAggf/+/x//gAcAACCB//7/H/+ABwAAIIH//v8f/4AHAAAggf/+/x//gAcAACCB//
-10=7/H/+ABwAAIIH//v8f/4AHAAAggf/+/x//gAcAACCB//7/H/+ABwAAIIH//v8f/4AHAAAg
-11=gf/+/x//gAcAACCB//7/H/+ABwAAIIH//v8f/4AHAAAggf/+/x//gAcAACCB//7/H/+ABw
-12=AAIIH//v8f/4AHAAAggf/+/x//gA==
-
-[PCV]
-Name=Yuri Construction Vehicle
-Sight=6
-DeploysInto=NACNST
+1=CwAAIP45GP+Bsf7GB/+AGQAAIP5KEv+Brv72Af+CsK/++QP/gRn/wwc9FoBVAAAg/iEA/4
+2=Gt/gUA//4EAAL+CgD/gbD+BgD/gRn+6gH/Af3IKgD+BwD//+wDPADKKAD/8gE1BP4VAP//
+3=AAY8Bv70A/+Br/4QAv+Bqf7WBf/DIQD+4gX/gDkAACD+TAT//gQAAv/9AVACIAP/+wNSBP
+4=//AU0E/vQD/4Gp/uoF/4Gv/z8EVgCBsf/FAZYGgar/zgNcBoAoAAAg/iIA//4EAAL+OwT/
+5=ga7+2hP/gRn/EQQ9Fv/uASIA0DwcIAP+rAH/gDYAACD+PAD/gRn+EQD/gQIgA/7oAf8CAI
+6=GvzEAA/gMAAv/tAVIA/v0B//8ACDwE/u0B/4Gs/tYP/4AFAAAg/gAg/4AFAAAg/gAg/4AF
+7=AAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg/4
+8=AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg
+9=/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/g
+10=Ag/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg/gAg/4AFAAAg
+11=/gAg/4A=
 
 [Russians]
 IQ=0
@@ -1603,10 +1643,6 @@ TechLevel=1
 IncomeMult=1.069
 PercentBuilt=0
 PlayerControl=no
-
-[SNIPE]
-Name=Sniper
-RequiredHouses=British,French,Germans,Americans,Alliance
 
 [ScriptTypes]
 0=DeployScript
@@ -1650,10 +1686,6 @@ DestroyableBridges=yes
 5001=Neutral,GASPYSAT,5000,5000,31,64,TagCHANGEtoPlayerA,1,0,1,0,0,None,None,None,0,0
 5002=Neutral,GASPYSAT,5000,5000,35,64,TagCHANGEtoPlayerB,1,0,1,0,0,None,None,None,0,0
 
-[TERROR]
-Name=Terrorist
-RequiredHouses=Russians,Confederation,Africans,Arabs,YuriCountry
-
 [TFAlliedMCV]
 0=1,AMCV
 Name=Allied MCV
@@ -1668,10 +1700,6 @@ Group=-1
 0=1,PCV
 Name=Yuri MCV
 Group=-1
-
-[TNKD]
-Name=Tank Destroyer
-RequiredHouses=British,French,Germans,Americans,Alliance
 
 [TTAMCVPA]
 Max=5
@@ -1740,10 +1768,6 @@ MindControlDecision=0
 OnlyTargetHouseEnemy=no
 TransportsReturnOnUnload=no
 AreTeamMembersRecruitable=no
-
-[TTNK]
-Name=Tesla Tank
-RequiredHouses=Russians,Confederation,Africans,Arabs,YuriCountry
 
 [TTSMCVPA]
 Max=5
@@ -2458,38 +2482,8 @@ DestroyAnimationTrigger=Neutral,<none>,Play animation,0,1,1,1,0
 0=54027
 1=59085
 
-[YAGNTC]
-Name=Yuri Genetic Mutator Device
-CanC4=no
-Power=0
-Immune=yes
-Bombable=no
-Warpable=no
-BaseNormal=no
-Capturable=yes
-Unsellable=yes
-Insignificant=yes
 
-[YAPPET]
-Name=Yuri Puppet Master Psychic Dominator
-CanC4=no
-Immune=yes
-BaseNormal=no
-Capturable=yes
-Unsellable=yes
-Insignificant=yes
-
-[YuriCountry]
-IQ=0
-Edge=North
-Color=DarkRed
-Allies=YuriCountry
-Country=YuriCountry
-Credits=0
-NodeCount=0
-TechLevel=1
-PercentBuilt=0
-PlayerControl=no
 
 [Digest]
-1=x1/Jc3dI/5PzxeQh+gS1m3PKH4Y=
+1=ZDS2COxypdC+bIhZRC2ryxJs6D4=
+

@@ -43,7 +43,7 @@ test('nested packs are built first and only their generated archives enter the p
         { destination: parent, files: [included, nested] },
     ];
     assert.deepEqual(getPackTargets(input, output), expected);
-    const result = run('--no-lmd');
+    const result = run('--no-lmd', '--layout', 'classic');
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(getPackTargets(input, output), expected);
     assert.equal(fs.readFileSync(parent).readUInt16LE(0), 2);
