@@ -4660,7 +4660,7 @@ Size=0,0,400,203
 [Basic]
 Name=WW5 PRO GIGA [ Final Version ]
 Percent=0
-GameMode=standard, meatgrind, navalwar, nukewar, airwar, megawealth, duel, cooperative, teamgame
+GameMode=standard, Mod Maps
 Briefing=@                                =========================@                                       - - WW5 PRO GIGA - -@                                ========================= @@ - Added new ☭ SOVIET ☭ custom units@@ - ☭ TRUST ME — CAPTURE THE GIGA IN THE CENTER! ☭.@@ - Added several audiovisual settings to improve visual feedback.@@@These adjustments are map-specific.@ By [SEVEN]
 HomeCell=98
 InitTime=10000
