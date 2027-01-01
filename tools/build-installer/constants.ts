@@ -42,6 +42,7 @@ export function createConstants(workingDir: string) {
             packagePath,
             setupIconPath,
             licenseFilePath,
+            innoResourcesPath,
             versionFilePath,
             preUpdateExecFilePath,
             updateExecFilePath,
